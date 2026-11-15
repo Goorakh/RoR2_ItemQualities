@@ -7,22 +7,12 @@ namespace ItemQualities.Items
     public sealed class QualityTierItemBodyBehavior : QualityItemBodyBehavior
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server | QualityItemBehaviorUsageFlags.Client)]
-        private static ItemQualityGroup GetItemGroup()
-        {
-            return ItemQualitiesContent.ItemQualityGroups.QualityTier;
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static float getScale(QualityTier qualityTier)
-        {
-            return Mathf.Max(1f, 1.35f + Mathf.Log((int)qualityTier + 1, 4f));
-        }
+        private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.QualityTier;
 
         private Collider _collider;
         private CameraTargetParams _cameraTargetParams;
         private Interactor _interactor;
 
-        private Transform _modelScaleTransform;
         private Transform _modelOffsetTransform;
 
         private ItemQualityCounts _previousStack;
@@ -36,7 +26,7 @@ namespace ItemQualities.Items
             ModelLocator modelLocator = Body.modelLocator;
             if (modelLocator)
             {
-                _modelScaleTransform = modelLocator.modelTransform;
+                Transform modelScaleTransform = modelLocator.modelTransform;
 
                 Transform modelOffsetTransform = null;
                 if (modelLocator.modelTransform && modelLocator.modelTransform.parent && modelLocator.modelTransform.parent != Body.transform)
@@ -47,9 +37,9 @@ namespace ItemQualities.Items
                 {
                     modelOffsetTransform = modelLocator.modelParentTransform;
                 }
-                else if (_modelScaleTransform && _modelScaleTransform.IsChildOf(modelLocator.transform))
+                else if (modelScaleTransform && modelScaleTransform.IsChildOf(modelLocator.transform))
                 {
-                    modelOffsetTransform = _modelScaleTransform;
+                    modelOffsetTransform = modelScaleTransform;
                 }
 
                 if (modelOffsetTransform && modelOffsetTransform != Body.transform && modelOffsetTransform.parent)
@@ -61,7 +51,7 @@ namespace ItemQualities.Items
 
         private void OnDisable()
         {
-            setStack(default);
+            setStack(ItemQualityCounts.zero);
         }
 
         protected override void OnStacksChanged()
@@ -76,8 +66,8 @@ namespace ItemQualities.Items
             if (_previousStack == newStack)
                 return;
 
-            float previousScale = getScale(_previousStack.HighestQuality);
-            float newScale = getScale(newStack.HighestQuality);
+            float previousScale = QualityTierItem.GetBodyScale(_previousStack.HighestQuality);
+            float newScale = QualityTierItem.GetBodyScale(newStack.HighestQuality);
 
             float scaleMult = newScale / previousScale;
 
@@ -85,11 +75,6 @@ namespace ItemQualities.Items
 
             if (Mathf.Abs(1f - scaleMult) < Mathf.Epsilon)
                 return;
-
-            if (_modelScaleTransform)
-            {
-                _modelScaleTransform.localScale *= scaleMult;
-            }
 
             if (_modelOffsetTransform)
             {
