@@ -23,7 +23,7 @@ namespace ItemQualities.Items
 
             if (!c.TryFindNext(out ILCursor[] foundCursors,
                                x => x.MatchCallOrCallvirt<CharacterBody>(nameof(CharacterBody.GetBuffCount)),
-                               x => x.MatchCallOrCallvirt(CommonReflectionCache.List<VineOrb.SplitDebuffInformation>.Add)))
+                               x => x.MatchCallOrCallvirt(StaticReflectionCache.List<VineOrb.SplitDebuffInformation>.Add)))
             {
                 Log.PatchError(il, "Failed to find patch location");
                 return;

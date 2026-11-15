@@ -557,7 +557,7 @@ namespace ItemQualities
             ILCursor c = new ILCursor(il);
             
             if (!c.TryGotoNext(MoveType.After,
-                               x => x.MatchCallOrCallvirt(CommonReflectionCache.WeightedSelection<PickupIndex>.Evaluate)))
+                               x => x.MatchCallOrCallvirt(StaticReflectionCache.WeightedSelection<PickupIndex>.Evaluate)))
             {
                 Log.PatchError(il, "Failed to find patch location");
                 return;
@@ -581,15 +581,8 @@ namespace ItemQualities
 
                 ILCursor c = new ILCursor(il);
 
-                MethodInfo nextElementUniformPickupIndexList = typeof(Xoroshiro128Plus).GetMethods().FirstOrDefault(m => m.Name == nameof(Xoroshiro128Plus.NextElementUniform) && m.GetParameters().Length == 1 && m.GetParameters()[0].ParameterType.IsGenericType && m.GetParameters()[0].ParameterType.GetGenericTypeDefinition() == typeof(List<>))?.MakeGenericMethod(typeof(PickupIndex));
-                if (nextElementUniformPickupIndexList == null)
-                {
-                    Log.PatchError(il, "Failed to find method Xoroshiro128Plus.NextElementUniform<T>(List<T>)");
-                    return;
-                }
-
                 if (!c.TryGotoNext(MoveType.After,
-                                   x => x.MatchCallOrCallvirt(nextElementUniformPickupIndexList)))
+                                   x => x.MatchCallOrCallvirt(StaticReflectionCache.Xoroshiro128Plus.NextElementUniform_List.OfType<PickupIndex>.Method)))
                 {
                     Log.PatchError(il, "Failed to find patch location");
                     return;

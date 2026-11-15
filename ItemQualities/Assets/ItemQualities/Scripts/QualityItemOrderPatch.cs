@@ -103,7 +103,7 @@ namespace ItemQualities
                                x => x.MatchLdarg(0),
                                x => x.MatchLdfld<Inventory>(nameof(Inventory.itemAcquisitionOrder)),
                                x => x.MatchLdarg(out itemIndexParameterIndex),
-                               x => x.MatchCallOrCallvirt(CommonReflectionCache.List<ItemIndex>.Add)))
+                               x => x.MatchCallOrCallvirt(StaticReflectionCache.List<ItemIndex>.Add)))
             {
                 Log.PatchError(il, "Failed to find patch location");
                 return;
