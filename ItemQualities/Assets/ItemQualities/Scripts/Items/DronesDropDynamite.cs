@@ -138,19 +138,14 @@ namespace ItemQualities.Items
         [SystemInitializer]
         private static void Init()
         {
-            On.RoR2.Items.DronesDropDynamiteBehaviour.OnServerMasterSummonGlobal += DronesDropDynamiteBehaviour_OnServerMasterSummonGlobal;
+            On.RoR2.Items.DronesDropDynamiteBehaviour.OnMasterSpawned += DronesDropDynamiteBehaviour_OnMasterSpawned;
         }
 
-        private static void DronesDropDynamiteBehaviour_OnServerMasterSummonGlobal(On.RoR2.Items.DronesDropDynamiteBehaviour.orig_OnServerMasterSummonGlobal orig, DronesDropDynamiteBehaviour self, MasterSummon.MasterSummonReport summonReport)
+        private static void DronesDropDynamiteBehaviour_OnMasterSpawned(On.RoR2.Items.DronesDropDynamiteBehaviour.orig_OnMasterSpawned orig, DronesDropDynamiteBehaviour self, SpawnCard.SpawnResult spawnResult)
         {
-            orig(self, summonReport);
+            orig(self, spawnResult);
 
-            if (!self.body || !self.body.master || summonReport.leaderMasterInstance != self.body.master)
-            {
-                return;
-            }
-
-            if (!summonReport.summonMasterInstance)
+            if (!spawnResult.spawnedInstance || !spawnResult.spawnedInstance.TryGetComponent(out CharacterMaster droneMaster))
             {
                 return;
             }
@@ -161,7 +156,7 @@ namespace ItemQualities.Items
                 return;
             }
 
-            summonReport.summonMasterInstance.inventory.GiveItemPermanent(ItemQualitiesContent.ItemQualityGroups.QualityTier.GetItemIndex(qualityTier));
+            droneMaster.inventory.GiveItemPermanent(ItemQualitiesContent.ItemQualityGroups.QualityTier.GetItemIndex(qualityTier));
         }
     }
 }

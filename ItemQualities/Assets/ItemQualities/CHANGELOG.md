@@ -1,3 +1,8 @@
+## \<Next Version\> Changes:
+
+* Box of Dynamite:
+    * Fixed unintentionally applying quality tier to every spawned minion.
+
 ## 0.8.6 Changes:
 
 * Added quality items to AI blacklist:
