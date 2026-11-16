@@ -1,5 +1,8 @@
 ## \<Next Version\> Changes:
 
+* Empathy Cores:
+    * Reduced volume of the cores
+
 * Box of Dynamite:
     * Fixed unintentionally applying quality tier to every spawned minion.
 
