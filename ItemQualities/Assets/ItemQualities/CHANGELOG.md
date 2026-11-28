@@ -1,5 +1,9 @@
 ## \<Next Version\> Changes:
 
+* Added quality items to AI blacklist:
+  * Ben's Raincoat
+  * Genesis Loop
+
 * Empathy Cores:
     * Reduced volume of the cores
 
