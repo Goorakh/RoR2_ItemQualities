@@ -142,7 +142,7 @@ namespace ItemQualities
             FriendUnitPunt puntState = new FriendUnitPunt
             {
                 Punter = interactorBody.gameObject,
-                AimRay = interactorBody.inputBank.GetAimRay()
+                AimRay = interactorBody.inputBank.GetCameraAimRay().ray
             };
 
             if (_bodyStateMachine.SetInterruptState(puntState, InterruptPriority.Frozen))
