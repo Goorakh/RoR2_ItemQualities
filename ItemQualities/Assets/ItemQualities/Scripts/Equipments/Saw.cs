@@ -56,7 +56,7 @@ namespace ItemQualities.Equipments
 
                 MethodReference fireSingleSawMethodRef = null;
                 if (!c.TryGotoNext(MoveType.Before,
-                                   x => x.MatchCallOrCallvirt(out fireSingleSawMethodRef) && fireSingleSawMethodRef != null && fireSingleSawMethodRef.Name.StartsWith("<FireSaw>g__FireSingleSaw|")))
+                                   x => matchCallFireSingleSaw(x, out fireSingleSawMethodRef)))
                 {
                     Log.PatchError(il, "Failed to find FireSaw FireSingleSaw local method");
                 }
@@ -88,8 +88,23 @@ namespace ItemQualities.Equipments
             }
         }
 
+        private static bool matchCallFireSingleSaw(Instruction instruction, out MethodReference method)
+        {
+            method = null;
+            return instruction != null &&
+                   instruction.MatchCallOrCallvirt(out method) &&
+                   method != null &&
+                   method.Name.StartsWith("<FireSaw>g__FireSingleSaw|");
+        }
+
         private static void EquipmentSlot_FireSaw_FireSingleSaw(ILContext il)
         {
+            if (!il.Method.TryFindParameter<CharacterBody>(out ParameterDefinition firingBodyParameter))
+            {
+                Log.PatchError(il, $"Failed to find firingBody parameter");
+                return;
+            }
+
             ILCursor c = new ILCursor(il);
 
             if (!c.TryGotoNext(MoveType.After,
@@ -100,12 +115,13 @@ namespace ItemQualities.Equipments
                 return;
             }
 
-            c.Emit(OpCodes.Ldarg_0);
-            c.EmitDelegate<Func<GameObject, EquipmentSlot, GameObject>>(getProjectilePrefab);
+            c.Emit(OpCodes.Ldarg, firingBodyParameter);
+            c.EmitDelegate<Func<GameObject, CharacterBody, GameObject>>(getProjectilePrefab);
 
-            static GameObject getProjectilePrefab(GameObject prefab, EquipmentSlot equipmentSlot)
+            static GameObject getProjectilePrefab(GameObject prefab, CharacterBody firingBody)
             {
-                QualityTier qualityTier = equipmentSlot.GetCurrentEquipmentActionQualityTier();
+                EquipmentSlot equipmentSlot = firingBody ? firingBody.equipmentSlot : null;
+                QualityTier qualityTier = equipmentSlot ? equipmentSlot.GetCurrentEquipmentActionQualityTier() : QualityTier.None;
                 GameObject qualityPrefab = ArrayUtils.GetSafe(_qualitySawProjectilePrefabs, (int)qualityTier);
 
                 return qualityPrefab ? qualityPrefab : prefab;
@@ -116,30 +132,46 @@ namespace ItemQualities.Equipments
         {
             ILCursor c = new ILCursor(il);
 
-            // IL_0044: ldarg.0
-            // IL_0045: ldarg.0
-            // IL_0046: call      instance class RoR2.CharacterBody RoR2.EquipmentSlot::get_characterBody()
-            // IL_004B: ldloca.s  V_0
-            // IL_004D: call      instance valuetype [UnityEngine.CoreModule]UnityEngine.Vector3 [UnityEngine.CoreModule]UnityEngine.Ray::get_origin()
-            // IL_0052: ldloc.1
-            // IL_0053: call      instance void RoR2.EquipmentSlot::'<FireSaw>g__FireSingleSaw|96_0'(class RoR2.CharacterBody, valuetype [UnityEngine.CoreModule]UnityEngine.Vector3, valuetype [UnityEngine.CoreModule]UnityEngine.Quaternion)
-            //     this.<FireSaw>g__FireSingleSaw|96_0(this.characterBody, aimRay.origin, quaternion * Quaternion.Euler(0f, num, 0f));
-
             VariableDefinition sawRotationVar = null;
-            Instruction afterFireMiddleSawInstruction = null;
-            if (!c.TryGotoNext(MoveType.AfterLabel,
-                               x => x.MatchLdarg(0),
-                               x => x.MatchLdarg(0),
-                               x => x.MatchCallOrCallvirt<EquipmentSlot>("get_" + nameof(EquipmentSlot.characterBody)),
-                               x => x.MatchLdloca(out _), // aimRay
-                               x => x.MatchCallOrCallvirt<Ray>("get_" + nameof(Ray.origin)),
-                               x => x.MatchLdloc<Quaternion>(il, out sawRotationVar),
-                               x => x.MatchCallOrCallvirt(out _), // call FireSingleSaw
-                               x => x.MatchAny(out afterFireMiddleSawInstruction)))
+            if (!c.TryFindNext(out _,
+                               x => x.MatchCallOrCallvirt<Quaternion>(nameof(Quaternion.LookRotation)),
+                               x => x.MatchStloc<Quaternion>(il, out sawRotationVar)))
             {
-                Log.PatchError(il, "Failed to find patch location");
+                Log.PatchError(il, $"Failed to find sawRotation variable");
+            }
+
+            /*
+             *  // cameraAimRay.ray.direction = quaternion * Vector3.forward;
+             *  IL_0054: dup
+             *  IL_0055: ldloc.1
+             *  IL_0056: call      valuetype [UnityEngine.CoreModule]UnityEngine.Vector3 [UnityEngine.CoreModule]UnityEngine.Vector3::get_forward()
+             *  IL_005B: call      valuetype [UnityEngine.CoreModule]UnityEngine.Vector3 [UnityEngine.CoreModule]UnityEngine.Quaternion::op_Multiply(valuetype [UnityEngine.CoreModule]UnityEngine.Quaternion, valuetype [UnityEngine.CoreModule]UnityEngine.Vector3)
+             *  IL_0060: call      instance void [UnityEngine.CoreModule]UnityEngine.Ray::set_direction(valuetype [UnityEngine.CoreModule]UnityEngine.Vector3)
+
+             *  // EquipmentSlot.<FireSaw>g__FireSingleSaw|108_0(this.characterBody, in cameraAimRay);
+             *  IL_0065: ldarg.0
+             *  IL_0066: call      instance class RoR2.CharacterBody RoR2.EquipmentSlot::get_characterBody()
+             *  IL_006B: ldloca.s  V_0
+             *  IL_006D: call      void RoR2.EquipmentSlot::'<FireSaw>g__FireSingleSaw|108_0'(class RoR2.CharacterBody, valuetype RoR2.InputBankTest/AimRayInfo&)
+             */
+
+            if (!c.TryGotoNext(MoveType.After,
+                               x => matchCallFireSingleSaw(x, out _)))
+            {
+                Log.PatchError(il, $"Failed to find first FireSingleSaw call");
                 return;
             }
+
+            Instruction beforeFireMiddleSawInstruction = c.Next;
+
+            if (!c.TryGotoNext(MoveType.After,
+                               x => matchCallFireSingleSaw(x, out _)))
+            {
+                Log.PatchError(il, $"Failed to find middle FireSingleSaw call");
+                return;
+            }
+
+            Instruction afterFireMiddleSawInstruction = c.Next;
 
             VariableDefinition sawAngleVar = null;
             if (!c.Clone().TryGotoNext(x => x.MatchLdcR4(out _),
@@ -149,6 +181,8 @@ namespace ItemQualities.Equipments
             {
                 Log.Warning("Failed to find sawAngle variable");
             }
+
+            c.Goto(beforeFireMiddleSawInstruction, MoveType.AfterLabel);
 
             VariableDefinition numMiddleSawsVar = il.AddVariable<int>();
             VariableDefinition rotationPerSawVar = il.AddVariable<Quaternion>();
