@@ -2,9 +2,11 @@
 using Mono.Cecil.Cil;
 using MonoMod.Cil;
 using MonoMod.RuntimeDetour;
+using R2API;
 using RoR2;
 using System;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 
 namespace ItemQualities.Items
@@ -12,6 +14,14 @@ namespace ItemQualities.Items
     internal static class QualityTierItem
     {
         private static readonly int _overrideQualityRampIndex = -1;
+
+        private static readonly float[] _qualityTierScaleMultipliers = new float[(int)QualityTier.Count];
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float GetBodyScale(QualityTier qualityTier)
+        {
+            return qualityTier != QualityTier.None ? _qualityTierScaleMultipliers[(int)qualityTier] : 1f;
+        }
 
         [SystemInitializer]
         private static void Init()
@@ -33,6 +43,27 @@ namespace ItemQualities.Items
             }
 
             MasterSummon.onServerMasterSummonGlobal += onServerMasterSummonGlobal;
+
+            for (int i = 0; i < (int)QualityTier.Count; i++)
+            {
+                _qualityTierScaleMultipliers[i] = 1.35f + Mathf.Log(i + 1, 4f);
+            }
+
+            RecalculateStatsAPI.GetStatCoefficients += RecalculateStatsAPI_GetStatCoefficients;
+        }
+
+        private static void RecalculateStatsAPI_GetStatCoefficients(CharacterBody sender, RecalculateStatsAPI.StatHookEventArgs args)
+        {
+            if (!sender.inventory)
+            {
+                return;
+            }
+
+            QualityTier qualityTier = sender.inventory.GetItemCountsEffective(ItemQualitiesContent.ItemQualityGroups.QualityTier).HighestQuality;
+            if (qualityTier != QualityTier.None)
+            {
+                args.desiredScaleTotalMult *= GetBodyScale(qualityTier);
+            }
         }
 
         private static void onServerMasterSummonGlobal(MasterSummon.MasterSummonReport summonReport)

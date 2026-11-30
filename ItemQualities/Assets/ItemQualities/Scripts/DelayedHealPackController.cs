@@ -36,6 +36,11 @@ namespace ItemQualities
 
                 delayedHealPackController.setBehaviorsEnabled(false);
 
+                if (delayedHealPackPrefab.TryGetComponent(out AkEvent akEvent))
+                {
+                    Destroy(akEvent);
+                }
+
                 args.ContentPack.networkedObjectPrefabs.Add(delayedHealPackPrefab);
             });
 

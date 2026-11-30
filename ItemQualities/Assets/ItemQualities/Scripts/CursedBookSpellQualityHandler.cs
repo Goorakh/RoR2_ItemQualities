@@ -40,7 +40,7 @@ namespace ItemQualities
              */
 
             if (!c.TryGotoNext(MoveType.After,
-                               x => x.MatchCallOrCallvirt(CommonReflectionCache.WeightedSelection<PickupIndex>.Evaluate)))
+                               x => x.MatchCallOrCallvirt(StaticReflectionCache.WeightedSelection<PickupIndex>.Evaluate)))
             {
                 Log.PatchError(il, "Failed to find patch location");
                 return;

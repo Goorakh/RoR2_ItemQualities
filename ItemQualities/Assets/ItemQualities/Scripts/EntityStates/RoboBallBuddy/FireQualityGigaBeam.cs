@@ -25,6 +25,14 @@ namespace EntityStates.RoboBallBuddy
                 _impactEffectPrefab = impactEffectPrefab.InstantiateClone("QualityGigaBeamImpact", false);
                 _impactEffectPrefab.transform.localScale = Vector3.one * 4f;
 
+                EffectComponent effectComponent = _impactEffectPrefab.GetComponent<EffectComponent>();
+
+                // In order for SetObjectOutputVolume to work, the sound must be played on the object itself, EffectComponent and most builtin components use PointSoundManager, which creates a separate object that plays the sound
+                _impactEffectPrefab.AddComponent<SimplePlaySoundOnEnable>().soundEventName = effectComponent.soundName;
+                effectComponent.soundName = string.Empty;
+
+                _impactEffectPrefab.AddComponent<SetObjectOutputVolume>().volume = 0.3f;
+
                 args.ContentPack.effectDefs.Add(new EffectDef(_impactEffectPrefab));
             });
 

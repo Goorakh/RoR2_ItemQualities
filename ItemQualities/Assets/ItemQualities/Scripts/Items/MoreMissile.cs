@@ -20,7 +20,7 @@ namespace ItemQualities.Items
         [SystemInitializer]
         private static void Init()
         {
-            IL.RoR2.MissileUtils.FireMissile_Vector3_CharacterBody_ProcChainMask_GameObject_float_bool_GameObject_DamageColorIndex_Vector3_float_bool += MissileUtils_FireMissile;
+            IL.RoR2.MissileUtils.FireMissile_FireProjectileInfo += MissileUtils_FireMissile;
             IL.RoR2.GlobalEventManager.ProcessHitEnemy += GlobalEventManager_ProcessHitEnemy;
         }
 
@@ -43,16 +43,6 @@ namespace ItemQualities.Items
 
         private static void MissileUtils_FireMissile(ILContext il)
         {
-            if (!il.Method.TryFindParameter<CharacterBody>("attackerBody", out ParameterDefinition attackerBodyParameter))
-            {
-                Log.PatchError(il, "Failed to find attackerBody parameter");
-            }
-
-            if (!il.Method.TryFindParameter<ProcChainMask>(out ParameterDefinition procChainMaskParameter))
-            {
-                Log.PatchError(il, "Failed to find ProcChainMaskParameter");
-            }
-
             ILCursor c = new ILCursor(il);
 
             if (!c.TryGotoNext(MoveType.Before,
@@ -62,44 +52,26 @@ namespace ItemQualities.Items
                 return;
             }
 
-            if (attackerBodyParameter != null)
-            {
-                c.Emit(OpCodes.Ldarg, attackerBodyParameter);
-            }
-            else
-            {
-                c.Emit(OpCodes.Ldnull);
-            }
+            c.EmitDelegate<Func<FireProjectileInfo, FireProjectileInfo>>(tryFireExtraMissiles);
 
-            if (procChainMaskParameter != null)
+            // The two extra missiles that ICBM already spawns will still be fired, and we fill in the gap between them with our additional missiles
+            // If the additional missile count is odd (such that the entire gap between the bonus missiles will be an even number when adding the base missile projectile), we offset the base missile rotation to fit, and return it to the original FireProjectile call
+            static FireProjectileInfo tryFireExtraMissiles(FireProjectileInfo missileProjectileInfo)
             {
-                c.Emit(OpCodes.Ldarg, procChainMaskParameter);
-            }
-            else
-            {
-                c.EmitDefaultValue<ProcChainMask>();
-            }
-
-            c.EmitDelegate<Func<FireProjectileInfo, CharacterBody, ProcChainMask, FireProjectileInfo>>(tryFireExtraMissiles);
-
-            static FireProjectileInfo tryFireExtraMissiles(FireProjectileInfo missileProjectileInfo, CharacterBody attackerBody, ProcChainMask procChainMask)
-            {
-                if (!attackerBody && missileProjectileInfo.owner)
-                {
-                    attackerBody = missileProjectileInfo.owner.GetComponent<CharacterBody>();
-                }
-
+                CharacterBody attackerBody = missileProjectileInfo.owner ? missileProjectileInfo.owner.GetComponent<CharacterBody>() : null;
                 Inventory attackerInventory = attackerBody ? attackerBody.inventory : null;
 
-                int additionalMissileCount = RollAdditionalMissileCount(attackerBody, procChainMask.HasProc(ProcType.SureProc));
+                int additionalMissileCount = RollAdditionalMissileCount(attackerBody, missileProjectileInfo.procChainMask.HasProc(ProcType.SureProc));
                 if (additionalMissileCount > 0)
                 {
                     Vector3 initialDirection = missileProjectileInfo.rotation * Vector3.forward;
 
-                    // Intentionally using position as a fallback axis instead of forward to match vanilla behavior
-                    Vector3 missileRotationAxis = attackerBody.inputBank ? attackerBody.inputBank.aimDirection : attackerBody.transform.position;
+                    Vector3 missileRotationAxis = attackerBody.inputBank ? attackerBody.inputBank.aimDirection : attackerBody.transform.forward;
 
+                    // The number of missiles that will be spawned in between the two vanilla ICBM missiles, including the original projectile that is being duplicated
                     int middleMissileCount = additionalMissileCount + 1;
+
+                    // The total number of missiles that will be spawned
                     int totalMissileCount = middleMissileCount + 2;
                     for (int i = 0; i < middleMissileCount; i++)
                     {

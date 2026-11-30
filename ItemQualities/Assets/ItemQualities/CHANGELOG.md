@@ -1,3 +1,22 @@
+## 0.8.7 Changes:
+
+* Fixed for 1.5.1
+
+* Added quality items to AI blacklist:
+  * Ben's Raincoat
+  * Genesis Loop
+
+* Empathy Cores:
+    * Reduced volume of the cores
+
+* Box of Dynamite:
+    * Fixed unintentionally applying quality tier to every spawned minion.
+
+* Weeping Fungus:
+    * Removed healing orb spawn sound.
+
+* Fixed some characters with a quality tier not becoming bigger.
+
 ## 0.8.6 Changes:
 
 * Added quality items to AI blacklist:

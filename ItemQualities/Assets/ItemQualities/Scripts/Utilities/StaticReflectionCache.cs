@@ -1,10 +1,11 @@
 ﻿using System;
+using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
 namespace ItemQualities.Utilities
 {
-    internal static class CommonReflectionCache
+    internal static class StaticReflectionCache
     {
         public static class GameObject
         {
@@ -75,6 +76,33 @@ namespace ItemQualities.Utilities
                 if (Add == null)
                 {
                     Log.Error($"Failed to find method List<{typeof(T).FullName}>.Add({typeof(T).FullName})");
+                }
+            }
+        }
+
+        public static class Xoroshiro128Plus
+        {
+            public static class NextElementUniform_List
+            {
+                public static readonly MethodInfo Method;
+
+                static NextElementUniform_List()
+                {
+                    Method = typeof(global::Xoroshiro128Plus).GetMethods(BindingFlags.Instance | BindingFlags.Public).FirstOrDefault(m => m.Name == nameof(global::Xoroshiro128Plus.NextElementUniform) && m.GetParameters().Length == 1 && m.GetParameters()[0].ParameterType.IsGenericType && m.GetParameters()[0].ParameterType.GetGenericTypeDefinition() == typeof(System.Collections.Generic.List<>));
+                    if (Method == null)
+                    {
+                        Log.Error("Failed to find method Xoroshiro128Plus.NextElementUniform<T>(List<T>)");
+                    }
+                }
+
+                public static class OfType<T>
+                {
+                    public static readonly MethodInfo Method;
+
+                    static OfType()
+                    {
+                        Method = NextElementUniform_List.Method?.MakeGenericMethod(typeof(T));
+                    }
                 }
             }
         }

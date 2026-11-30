@@ -55,7 +55,7 @@ namespace ItemQualities.Items
 
             ProgressPartition soundBankProgress = progress.AddPartition();
             ProgressPartition masterPrefabsProgress = progress.AddPartition();
-
+            
             // 433AAE3B-3D70-49D4-9913-A0CE38969717: Boss_SolusWing
             AsyncOperationHandle<WwiseBankReference> solusWingBankLoad = Addressables.LoadAssetAsync<WwiseBankReference>(Wwise._433AAE3B_3D70_49D4_9913_A0CE38969717_asset);
             yield return solusWingBankLoad.AsProgressCoroutine(soundBankProgress);
@@ -153,6 +153,8 @@ namespace ItemQualities.Items
 
                     SkillLocator skillLocator = bodyPrefab.GetComponent<SkillLocator>();
                     skillLocator.secondary = secondarySkill;
+
+                    bodyPrefab.AddComponent<SetObjectOutputVolume>().volume = 0.3f;
 
                     args.ContentPack.bodyPrefabs.Add(bodyPrefab);
                     master.bodyPrefab = bodyPrefab;

@@ -107,7 +107,7 @@ namespace ItemQualities.Items
                                       (armorReductionOnHit.EpicCount * 15f) +
                                       (armorReductionOnHit.LegendaryCount * 20f);
 
-            Ray aimRay = Body.inputBank.GetAimRay();
+            Ray aimRay = Body.inputBank.GetCameraAimRay().ray;
 
             new BulletAttack
             {
