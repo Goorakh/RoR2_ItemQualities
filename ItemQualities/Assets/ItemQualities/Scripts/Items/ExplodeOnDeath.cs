@@ -1213,7 +1213,7 @@ namespace ItemQualities.Items
 
             IL.EntityStates.FalseSonBoss.PrimeDevastator.DetonateAuthority += getSimpleBlastAttackRadiusManipulator(emitGetEntityStateAttackerBody);
 
-            IL.EntityStates.GolemMonster.ClapState.FixedUpdate += getSimpleBlastAttackRadiusManipulator(emitGetEntityStateAttackerBody);
+            IL.EntityStates.GolemMonster.ClapState.DoAttack += getSimpleBlastAttackRadiusManipulator(emitGetEntityStateAttackerBody);
 
             IL.EntityStates.GolemMonster.FireLaser.OnEnter += FireLaser_OnEnter_ReplaceRadius;
 
@@ -1226,7 +1226,7 @@ namespace ItemQualities.Items
             IL.EntityStates.ImpBossMonster.GroundPound.OnEnter += getSimpleBlastAttackRadiusManipulator(emitGetEntityStateAttackerBody);
             IL.EntityStates.ImpBossMonster.GroundPound.FixedUpdate += ImpBoss_GroundPound_FixedUpdate_ReplaceEffectRadius;
 
-            IL.EntityStates.ParentMonster.GroundSlam.FixedUpdate += getSimpleBlastAttackRadiusManipulator(emitGetEntityStateAttackerBody);
+            IL.EntityStates.ParentMonster.GroundSlam.DoAttackAuthority += getSimpleBlastAttackRadiusManipulator(emitGetEntityStateAttackerBody);
 
             IL.EntityStates.AimThrowableBaseAimOnly.PopulateTrajectoryInfo += AimThrowableBaseAimOnly_PopulateTrajectoryInfo;
 

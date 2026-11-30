@@ -29,7 +29,8 @@ namespace ItemQualities.Items
             {
                 QualityTier qualityTier = orbCharges.HighestQuality;
 
-                Ray aimRay = bodyStats.Body.inputBank.GetAimRay();
+                InputBankTest.AimRayInfo cameraAimRay = bodyStats.Body.inputBank.GetCameraAimRay();
+                ref Ray aimRay = ref cameraAimRay.ray;
 
                 ProjectileManager.instance.FireProjectile(new FireProjectileInfo
                 {
@@ -40,6 +41,7 @@ namespace ItemQualities.Items
                     damage = 0f,
                     crit = bodyStats.Body.RollCrit(),
                     damageColorIndex = DamageColorIndex.Bleed,
+                    ghostOriginPosition = cameraAimRay.muzzleOrigin,
                 });
 
                 bodyStats.Body.RemoveBuff(ItemQualitiesContent.BuffQualityGroups.TeleportOnLowHealthOrbCharge.GetBuffIndex(qualityTier));
