@@ -1,4 +1,6 @@
-## \<Next Version\> Changes:
+## 0.8.7 Changes:
+
+* Fixed for 1.5.1
 
 * Added quality items to AI blacklist:
   * Ben's Raincoat
