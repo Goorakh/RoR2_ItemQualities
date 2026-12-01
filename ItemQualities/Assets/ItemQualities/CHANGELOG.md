@@ -1,3 +1,7 @@
+## \<Next Version\> Changes
+
+* Fixed quality Milky Chrysalis not working.
+
 ## 0.8.7 Changes:
 
 * Fixed for 1.5.1

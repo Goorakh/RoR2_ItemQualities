@@ -26,8 +26,15 @@ namespace ItemQualities.Equipments
             });
 
             On.RoR2.EquipmentSlot.FireJetpack += EquipmentSlot_FireJetpack;
+            On.RoR2.JetpackController.HasJetpackInInventory += JetpackController_HasJetpackInInventory;
 
             GlobalEventManager.onServerDamageDealt += onServerDamageDealt;
+        }
+
+        private static bool JetpackController_HasJetpackInInventory(On.RoR2.JetpackController.orig_HasJetpackInInventory orig, JetpackController self)
+        {
+            return orig(self) ||
+                   (self.targetBody && self.targetBody.inventory && self.targetBody.inventory.HasAnyQualityEquipment(ItemQualitiesContent.EquipmentQualityGroups.Jetpack.GroupIndex));
         }
 
         private static bool EquipmentSlot_FireJetpack(On.RoR2.EquipmentSlot.orig_FireJetpack orig, EquipmentSlot self)
