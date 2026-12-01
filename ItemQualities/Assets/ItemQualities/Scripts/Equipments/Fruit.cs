@@ -16,7 +16,12 @@ namespace ItemQualities.Equipments
 
         private static void CharacterBody_AddTimedBuff_BuffDef_float(On.RoR2.CharacterBody.orig_AddTimedBuff_BuffDef_float orig, CharacterBody self, BuffDef buffDef, float duration)
         {
-            if (buffDef && !buffDef.isHidden && !buffDef.isCooldown && !buffDef.isDebuff && !buffDef.isDOT)
+            if (buffDef &&
+                !buffDef.isHidden &&
+                !buffDef.isCooldown &&
+                !buffDef.isDebuff &&
+                !buffDef.isDOT &&
+                buffDef != RoR2Content.Buffs.MedkitHeal)
             {
                 EquipmentIndex currentEquipmentIndex = EquipmentIndex.None;
                 QualityTier currentEquipmentQualityTier = QualityTier.None;

@@ -9,6 +9,9 @@
 * Remote Caffeinator:
     * Fixed Hex of Misfortune activating off of the automatic purchases.
 
+* Foreign Fruit:
+    * Fixed Medkit heal delay being increased by temporary health.
+
 * Power Elixir:
     * Fixed missing projectile model.
 
