@@ -7,7 +7,7 @@ using MonoMod.Cil;
 using R2API;
 using RoR2;
 using RoR2.Projectile;
-using RoR2BepInExPack.GameAssetPaths.Version_1_39_0;
+using RoR2BepInExPack.GameAssetPathsBetter;
 using System;
 using System.Collections;
 using UnityEngine;
@@ -75,6 +75,17 @@ namespace ItemQualities.Equipments
         private static void Init()
         {
             IL.RoR2.EquipmentSlot.FireVendingMachine += EquipmentSlot_FireVendingMachine;
+            On.RoR2.Items.RandomDebuffOnInteractBehaviour.RollChanceForDebuff += RandomDebuffOnInteractBehaviour_RollChanceForDebuff;
+        }
+
+        private static void RandomDebuffOnInteractBehaviour_RollChanceForDebuff(On.RoR2.Items.RandomDebuffOnInteractBehaviour.orig_RollChanceForDebuff orig, RoR2.Items.RandomDebuffOnInteractBehaviour self, Interactor interactor, IInteractable interactable, GameObject interactableObject)
+        {
+            if (interactableObject && interactableObject.TryGetComponent(out InteractOnTimer interactOnTimer) && interactOnTimer.IsPerformingAutomaticInteraction)
+            {
+                return;
+            }
+
+            orig(self, interactor, interactable, interactableObject);
         }
 
         private static void EquipmentSlot_FireVendingMachine(ILContext il)

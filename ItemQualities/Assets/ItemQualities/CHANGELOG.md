@@ -6,6 +6,9 @@
 * Death Mark:
     * Fixed summoned ghosts not granting souls.
 
+* Remote Caffeinator:
+    * Fixed Hex of Misfortune activating off of the automatic purchases.
+
 * Power Elixir:
     * Fixed missing projectile model.
 

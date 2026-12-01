@@ -9,6 +9,8 @@ namespace ItemQualities
         [Min(0f)]
         public float InteractInterval = 1f;
 
+        public bool IsPerformingAutomaticInteraction { get; private set; }
+
         private IInteractable _interactable;
         private PurchaseInteraction _interactableAsPurchaseInteraction;
 
@@ -81,7 +83,15 @@ namespace ItemQualities
 
                 if (_interactable.GetInteractability(interactor) == Interactability.Available)
                 {
-                    interactor.AttemptInteraction(gameObject);
+                    IsPerformingAutomaticInteraction = true;
+                    try
+                    {
+                        interactor.AttemptInteraction(gameObject);
+                    }
+                    finally
+                    {
+                        IsPerformingAutomaticInteraction = false;
+                    }
                 }
 
                 if (_interactableAsPurchaseInteraction)
