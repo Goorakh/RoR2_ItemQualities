@@ -1,3 +1,4 @@
+using HG;
 using ItemQualities.ContentManagement;
 using ItemQualities.Utilities;
 using ItemQualities.Utilities.Extensions;
@@ -25,6 +26,10 @@ namespace ItemQualities.Items
             laserTurbineTracerEffectLoad.OnSuccess(laserTurbineTracerEffectPrefab =>
             {
                 tracerEffectPrefab = laserTurbineTracerEffectPrefab.InstantiateClone("ArmorReductionOnHitQualityTracer", false);
+
+                VFXAttributes vfxAttributes = tracerEffectPrefab.EnsureComponent<VFXAttributes>();
+                vfxAttributes.vfxIntensity = VFXAttributes.VFXIntensity.Medium;
+                vfxAttributes.vfxPriority = VFXAttributes.VFXPriority.Medium;
 
                 if (tracerEffectPrefab.ExpectComponent(out Tracer tracer))
                 {
