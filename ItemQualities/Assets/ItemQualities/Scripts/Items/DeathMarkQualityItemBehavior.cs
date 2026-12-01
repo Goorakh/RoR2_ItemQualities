@@ -1,12 +1,14 @@
+using HG;
 using ItemQualities.Utilities;
 using ItemQualities.Utilities.Extensions;
 using RoR2;
 using RoR2BepInExPack.GameAssetPathsBetter;
+using System.Linq;
 using UnityEngine;
 
 namespace ItemQualities.Items
 {
-    public class DeathMarkQualityItemBehavior : QualityItemBodyBehavior
+    public sealed class DeathMarkQualityItemBehavior : QualityItemBodyBehavior
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server | QualityItemBehaviorUsageFlags.Client)]
         private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.DeathMark;
@@ -29,10 +31,10 @@ namespace ItemQualities.Items
 
         private void OnEnable()
         {
-            _railgunnerBank?.Load();
-
             if (++instanceCount == 1)
             {
+                _railgunnerBank?.Load();
+
                 GlobalEventManager.onServerCharacterExecuted += OnServerCharacterExecuted;
                 MasterSummon.onServerMasterSummonGlobal += OnServerMasterSummonGlobal;
             }
@@ -40,10 +42,10 @@ namespace ItemQualities.Items
 
         private void OnDisable()
         {
-            _railgunnerBank?.Unload();
-
             if (--instanceCount == 0)
             {
+                _railgunnerBank?.Unload();
+
                 GlobalEventManager.onServerCharacterExecuted -= OnServerCharacterExecuted;
                 MasterSummon.onServerMasterSummonGlobal -= OnServerMasterSummonGlobal;
             }
@@ -56,13 +58,14 @@ namespace ItemQualities.Items
                 return;
             }
 
-            if (!report.summonBodyInstance || !report.summonBodyInstance.IsGhost())
+            if (!report.summonMasterInstance ||
+                !report.summonMasterInstance.inventory ||
+                !Util.HasAnyItemWithTag(report.summonMasterInstance.inventory, ItemTag.Ghost))
             {
                 return;
             }
 
             ItemQualityCounts deathMark = report.leaderBodyInstance.inventory.GetItemCountsEffective(ItemQualitiesContent.ItemQualityGroups.DeathMark);
-
             if (deathMark.TotalQualityCount > 0)
             {
                 report.leaderBodyInstance.AddUnmanagedBuff(ItemQualitiesContent.Buffs.DeathMarkSouls);

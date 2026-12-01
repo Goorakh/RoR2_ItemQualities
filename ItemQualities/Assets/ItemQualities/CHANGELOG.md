@@ -1,8 +1,13 @@
 ## \<Next Version\> Changes
 
-* Fixed quality Milky Chrysalis not working.
+* Milky Chrysalis:
+    * Fixed flight behavior not working for the quality equipments.
 
-* Fixed missing projectile model for quality Power Elixir
+* Death Mark:
+    * Fixed summoned ghosts not granting souls.
+
+* Power Elixir:
+    * Fixed missing projectile model.
 
 ## 0.8.7 Changes:
 
