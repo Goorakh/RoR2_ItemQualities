@@ -2,6 +2,8 @@
 
 * Fixed quality Milky Chrysalis not working.
 
+* Fixed missing projectile model for quality Power Elixir
+
 ## 0.8.7 Changes:
 
 * Fixed for 1.5.1
