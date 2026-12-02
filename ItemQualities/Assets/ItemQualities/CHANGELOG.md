@@ -1,3 +1,7 @@
+## \<Next Version\> Changes:
+
+* Quality Boss Printers will no longer appear before stage 4.
+
 ## 0.8.8 Changes
 
 * Milky Chrysalis:
