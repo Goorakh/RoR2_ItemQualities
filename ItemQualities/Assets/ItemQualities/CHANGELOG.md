@@ -1,4 +1,8 @@
-## \<Next Version\> Changes
+## \<Next Version (dev)\> Changes:
+
+* Updated models of chests and printers to have glowing lights to match equipment barrels.
+
+## \<Next Version (main)\> Changes:
 
 * Milky Chrysalis:
     * Fixed flight behavior not working for the quality equipments.
