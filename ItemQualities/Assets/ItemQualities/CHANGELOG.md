@@ -2,6 +2,8 @@
 
 * Updated models of chests and printers to have glowing lights to match equipment barrels.
 
+* Quality Boss Printers will no longer appear before stage 4.
+
 ## \<Next Version (main)\> Changes:
 
 * Milky Chrysalis:

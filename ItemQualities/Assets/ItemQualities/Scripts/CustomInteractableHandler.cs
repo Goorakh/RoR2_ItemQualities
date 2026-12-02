@@ -247,13 +247,13 @@ namespace ItemQualities
                     addedQualityDuplicatorMilitary = true;
                 }
 
-                if (duplicatorWildCard != null && !addedQualityDuplicatorWild)
+                if (duplicatorMilitaryCard != null && !addedQualityDuplicatorWild)
                 {
                     DirectorCard qualityDuplicatorWildCard = new DirectorCard
                     {
                         spawnCard = ItemQualitiesContent.SpawnCards.QualityDuplicatorWild,
-                        selectionWeight = duplicatorWildCard.selectionWeight,
-                        minimumStageCompletions = duplicatorWildCard.minimumStageCompletions
+                        selectionWeight = duplicatorWildCard != null ? duplicatorWildCard.selectionWeight : duplicatorMilitaryCard.selectionWeight,
+                        minimumStageCompletions = 3
                     };
 
                     ArrayUtils.ArrayAppend(ref category.cards, qualityDuplicatorWildCard);
