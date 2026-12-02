@@ -154,12 +154,12 @@ MonoBehaviour:
   m_Script: {fileID: -1699741063, guid: 951ce57ad999ac1f040a4dceb5f8b763, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  forcedAnimatorAtStart: {fileID: 0}
   _modelTransform: {fileID: 7458798797186231787}
   modelVisibility: {fileID: 0}
   modelBaseTransform: {fileID: 8725080910940658247}
-  modelScaleCompensation: 1
-  initialScale: {x: 0, y: 0, z: 0}
   autoUpdateModelTransform: 1
+  compensateForInitialScale: 1
   dontDetatchFromParent: 0
   noCorpse: 0
   dontReleaseModelOnDeath: 0
@@ -182,7 +182,9 @@ MonoBehaviour:
   m_Script: {fileID: 871971028, guid: 951ce57ad999ac1f040a4dceb5f8b763, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  useForPingHighlight: 0
   targetRenderer: {fileID: 3317176645935739434}
+  targetRendererList: []
   strength: 1
   highlightColor: 0
   CustomColor: {r: 1, g: 0, b: 1, a: 1}
@@ -211,6 +213,7 @@ MonoBehaviour:
   closingState:
     _typeName: EntityStates.Barrel.Closing, RoR2, Version=0.0.0.0, Culture=neutral,
       PublicKeyToken=null
+  storageType: 1
   tier1Chance: 0.8
   tier2Chance: 0.2
   tier3Chance: 0.01
@@ -222,6 +225,7 @@ MonoBehaviour:
       m_Calls: []
   dropCount: 0
   isCommandChest: 0
+  isChestOpened: 0
   isChestReset: 0
   ppc: {fileID: 0}
 --- !u!114 &8458698778161061511
@@ -270,6 +274,12 @@ MonoBehaviour:
   requiredExpansion: {fileID: 0}
   lastActivator: {fileID: 0}
   lockGameObject: {fileID: 0}
+  onSetAvailable:
+    m_PersistentCalls:
+      m_Calls: []
+  onSetUnavailable:
+    m_PersistentCalls:
+      m_Calls: []
   onPurchase:
     m_PersistentCalls:
       m_Calls:
@@ -387,12 +397,14 @@ MonoBehaviour:
   dodgeState:
     _typeName: 
   breakoutStateMachineName: 
+  suppressBreakout: 0
   massOverride: 80
   damageOverride: -1
   damageTypeOverride:
     damageType: 0
     damageTypeExtended: 0
     damageSource: 0
+    attackIdentityIndex: 0
   collisionToDisable:
   - {fileID: 3138972088746793619}
   renderersToDisable:
@@ -413,11 +425,17 @@ MonoBehaviour:
   maxDurability: 0
   orientToFloor: 1
   durability: 0
+  totalRendererBounds:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0, y: 0, z: 0}
+  distOffCenter: 0
   useSkillHighlightRenderers: 0
   skillHighlightRenderers: []
   isVoid: 0
+  overrideBody: 0
   bestName: 
   portraitIcon: {fileID: 0}
+  hauntedInteractableTrigger: {fileID: 0}
 --- !u!1 &2725420401685469595
 GameObject:
   m_ObjectHideFlags: 0
@@ -577,6 +595,26 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 8a3c32e62ce4ebd4fa2ab408ba6299b4, type: 3}
       propertyPath: m_ConstrainProportionsScale
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3602675105796147158, guid: 8a3c32e62ce4ebd4fa2ab408ba6299b4, type: 3}
+      propertyPath: m_AABB.m_Center.y
+      value: 0.8695526
+      objectReference: {fileID: 0}
+    - target: {fileID: -3602675105796147158, guid: 8a3c32e62ce4ebd4fa2ab408ba6299b4, type: 3}
+      propertyPath: m_AABB.m_Center.z
+      value: -0.0032359362
+      objectReference: {fileID: 0}
+    - target: {fileID: -3602675105796147158, guid: 8a3c32e62ce4ebd4fa2ab408ba6299b4, type: 3}
+      propertyPath: m_AABB.m_Extent.x
+      value: 1.14
+      objectReference: {fileID: 0}
+    - target: {fileID: -3602675105796147158, guid: 8a3c32e62ce4ebd4fa2ab408ba6299b4, type: 3}
+      propertyPath: m_AABB.m_Extent.y
+      value: 2.1506653
+      objectReference: {fileID: 0}
+    - target: {fileID: -3602675105796147158, guid: 8a3c32e62ce4ebd4fa2ab408ba6299b4, type: 3}
+      propertyPath: m_AABB.m_Extent.z
+      value: 1.17
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 8a3c32e62ce4ebd4fa2ab408ba6299b4, type: 3}
       propertyPath: m_Name

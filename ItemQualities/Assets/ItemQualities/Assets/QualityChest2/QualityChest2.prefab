@@ -684,20 +684,28 @@ PrefabInstance:
       value: 3.823876
       objectReference: {fileID: 0}
     - target: {fileID: -657318870092398803, guid: ff5c4d564d66ff94693f8f8acf888aec, type: 3}
+      propertyPath: m_AABB.m_Center.x
+      value: -0.07678747
+      objectReference: {fileID: 0}
+    - target: {fileID: -657318870092398803, guid: ff5c4d564d66ff94693f8f8acf888aec, type: 3}
       propertyPath: m_AABB.m_Center.y
-      value: 2.8371613
+      value: 3.5639048
       objectReference: {fileID: 0}
     - target: {fileID: -657318870092398803, guid: ff5c4d564d66ff94693f8f8acf888aec, type: 3}
       propertyPath: m_AABB.m_Center.z
-      value: 0.4302802
+      value: 0.18800831
+      objectReference: {fileID: 0}
+    - target: {fileID: -657318870092398803, guid: ff5c4d564d66ff94693f8f8acf888aec, type: 3}
+      propertyPath: m_AABB.m_Extent.x
+      value: 3.5942612
       objectReference: {fileID: 0}
     - target: {fileID: -657318870092398803, guid: ff5c4d564d66ff94693f8f8acf888aec, type: 3}
       propertyPath: m_AABB.m_Extent.y
-      value: 2.8400466
+      value: 3.8682709
       objectReference: {fileID: 0}
     - target: {fileID: -657318870092398803, guid: ff5c4d564d66ff94693f8f8acf888aec, type: 3}
       propertyPath: m_AABB.m_Extent.z
-      value: 3.823876
+      value: 5.2050724
       objectReference: {fileID: 0}
     - target: {fileID: 316608133821084258, guid: ff5c4d564d66ff94693f8f8acf888aec, type: 3}
       propertyPath: m_RootOrder
