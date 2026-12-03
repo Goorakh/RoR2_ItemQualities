@@ -45,17 +45,11 @@ namespace ItemQualities.Items
             }
 
             CharacterBody attackerBody = damageInfo.attacker ? damageInfo.attacker.GetComponent<CharacterBody>() : null;
-            BodyIndex attackerBodyIndex = attackerBody ? attackerBody.bodyIndex : BodyIndex.None;
-            SurvivorIndex attackerSurvivorIndex = SurvivorCatalog.GetSurvivorIndexFromBodyIndex(attackerBodyIndex);
 
             bool isVoidDamageType = damageInfo.damageType.HasModdedDamageType(DamageTypes.Void);
             bool attackerIsVoidBody = attackerBody && (attackerBody.bodyFlags & CharacterBody.BodyFlags.Void) != 0;
 
-            // If DamageSourceForEnemies is not installed, let any damage count for non-survivor attackers since we (probably) have no tracking for skill damage
-            bool attackIsSkillDamageEstimate = damageInfo.damageType.IsDamageSourceSkillBased ||
-                                               (!DamageSourceForEnemies.Enabled && (attackerSurvivorIndex == SurvivorIndex.None));
-
-            bool isVoidAttack = isVoidDamageType || (attackerIsVoidBody && attackIsSkillDamageEstimate);
+            bool isVoidAttack = isVoidDamageType || (attackerIsVoidBody && damageInfo.damageType.IsDamageSourceSkillBased);
             if (isVoidAttack)
             {
                 BuffQualityCounts bearVoidFog = victim.body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.BearVoidFog);
