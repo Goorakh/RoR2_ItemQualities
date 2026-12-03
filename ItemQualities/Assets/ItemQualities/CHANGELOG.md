@@ -1,4 +1,4 @@
-## \<Next Version\> Changes
+## 0.8.8 Changes
 
 * Milky Chrysalis:
     * Fixed flight behavior not working for the quality equipments.
