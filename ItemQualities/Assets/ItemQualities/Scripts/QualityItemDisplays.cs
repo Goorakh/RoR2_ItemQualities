@@ -17,10 +17,11 @@ namespace ItemQualities
             orig(self);
 
             Inventory inventory = self.body ? self.body.inventory : null;
-            bool shouldDisplayQualityTier = inventory && !self.body.isPlayerControlled;
 
             foreach (CharacterModel.ParentedPrefabDisplay prefabDisplay in self.parentedPrefabDisplays)
             {
+                bool shouldDisplayQualityTier = inventory && !self.body.isPlayerControlled;
+
                 QualityTier prefabDisplayQualityTier;
                 if (prefabDisplay.itemIndex != ItemIndex.None)
                 {
@@ -40,7 +41,12 @@ namespace ItemQualities
                         continue;
                     }
 
+                    EquipmentQualityGroup equipmentGroup = QualityCatalog.GetEquipmentQualityGroup(equipmentGroupIndex);
+
+                    EliteDef eliteDef = EliteCatalog.GetEliteDefFromEquipmentIndex(equipmentGroup.BaseEquipmentIndex);
+
                     prefabDisplayQualityTier = inventory ? inventory.GetActiveEquipmentQualityTier() : QualityTier.None;
+                    shouldDisplayQualityTier |= prefabDisplayQualityTier != QualityTier.None && eliteDef != null; // Always display ramps on quality elite displays
                 }
                 else
                 {

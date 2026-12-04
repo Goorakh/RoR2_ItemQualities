@@ -13,6 +13,12 @@ namespace ItemQualities
 
         public readonly bool IsPlayerAffiliation => TeamAffiliation == TeamIndex.Player || (Master && Master.playerCharacterMasterController);
 
+        public PickupRollInfo(CharacterMaster master)
+            : this(master, master ? master.teamIndex : TeamIndex.None)
+        {
+
+        }
+
         public PickupRollInfo(CharacterMaster master, TeamIndex teamAffiliation) : this()
         {
             Master = master;

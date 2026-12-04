@@ -92,6 +92,29 @@ namespace ItemQualities.Items
             {
                 ItemQualityCounts qualityTierItems = body.inventory.GetItemCountsEffective(ItemQualitiesContent.ItemQualityGroups.QualityTier);
                 QualityTier bodyQualityTier = qualityTierItems.HighestQuality;
+
+                if (body.isElite)
+                {
+                    QualityTier eliteQualityTier = QualityTier.None;
+
+                    foreach (BuffIndex buffIndex in BuffCatalog.eliteBuffIndices)
+                    {
+                        if (body.HasBuff(buffIndex))
+                        {
+                            QualityTier eliteBuffQualityTier = QualityCatalog.GetQualityTier(buffIndex);
+                            if (eliteBuffQualityTier > eliteQualityTier)
+                            {
+                                eliteQualityTier = eliteBuffQualityTier;
+                            }
+                        }
+                    }
+
+                    if (eliteQualityTier > bodyQualityTier)
+                    {
+                        bodyQualityTier = eliteQualityTier;
+                    }
+                }
+
                 if (bodyQualityTier > QualityTier.None)
                 {
                     QualityTierDef qualityTierDef = QualityCatalog.GetQualityTierDef(bodyQualityTier);

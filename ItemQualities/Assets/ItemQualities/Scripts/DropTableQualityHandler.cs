@@ -121,6 +121,11 @@ namespace ItemQualities
 
         public static PickupIndex RollQuality(PickupIndex pickupIndex, Xoroshiro128Plus rng, in PickupRollInfo rollInfo, Func<PickupIndex, bool> isPickupAllowedFunc = null)
         {
+            return RollQuality(pickupIndex, rng, Configs.General.GlobalQualityChance.Value / 100f, rollInfo, isPickupAllowedFunc);
+        }
+
+        public static PickupIndex RollQuality(PickupIndex pickupIndex, Xoroshiro128Plus rng, float baseQualityChance01, in PickupRollInfo rollInfo, Func<PickupIndex, bool> isPickupAllowedFunc = null)
+        {
             if (!rollInfo.IsPlayerAffiliation)
             {
                 isPickupAllowedFunc ??= pickupCheckNotAIBlacklist;
@@ -134,7 +139,7 @@ namespace ItemQualities
             PickupIndex qualityPickupIndex = pickupIndex;
             QualityTier currentPickupQualityTier = QualityCatalog.GetQualityTier(qualityPickupIndex);
 
-            if (rng.nextNormalizedFloat <= 1f - Mathf.Pow(1f - (Configs.General.GlobalQualityChance.Value / 100f), 1 + rollInfo.Luck))
+            if (rng.nextNormalizedFloat <= 1f - Mathf.Pow(1f - baseQualityChance01, 1 + rollInfo.Luck))
             {
                 for (int i = rollInfo.Luck; i >= 0; i--)
                 {
