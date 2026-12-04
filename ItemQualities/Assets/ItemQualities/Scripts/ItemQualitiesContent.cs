@@ -832,6 +832,8 @@ namespace ItemQualities
             public static EquipmentQualityGroup Fruit;
 
             public static EquipmentQualityGroup Gateway;
+
+            public static EquipmentQualityGroup EliteEarthEquipment;
         }
 
         public static class BuffQualityGroups
@@ -895,6 +897,10 @@ namespace ItemQualities
             public static BuffQualityGroup KnurlCooldown;
 
             public static BuffQualityGroup ParentEggOverheat;
+
+            public static BuffQualityGroup EliteEarth;
+
+            public static BuffQualityGroup EliteEarthArmor;
         }
 
         public static class Buffs
@@ -963,6 +969,8 @@ namespace ItemQualities
             public static GameObject ChemicalBurnEffect;
 
             public static GameObject HealingPotionOrbEffect;
+            
+            public static GameObject EliteEarthArmor;
         }
 
         public static class NetworkedPrefabs

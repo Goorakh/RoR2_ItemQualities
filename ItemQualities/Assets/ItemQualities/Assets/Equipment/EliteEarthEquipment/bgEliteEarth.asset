@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28dc28c3bd85e2445a8cd55d97de1dde, type: 3}
+  m_Name: bgEliteEarth
+  m_EditorClassIdentifier: 
+  BaseBuffReference:
+    m_AssetGUID: 600d908ce31f71b478b75ebd696e7be4
+    m_SubObjectName: 
+    m_SubObjectType: 
+  BaseBuff: {fileID: 0}
+  _uncommonBuff: {fileID: 11400000, guid: fa2e75847e0603541928d2f516a0eed8, type: 2}
+  _rareBuff: {fileID: 11400000, guid: 2ce683879501df149a27f3ea341e06ac, type: 2}
+  _epicBuff: {fileID: 11400000, guid: 10bd8c3af5da0d44d9a5a280935558b1, type: 2}
+  _legendaryBuff: {fileID: 11400000, guid: 1c69a433bef6e684cb726c445b55c7a0, type: 2}
+  InheritBaseBuffBehavior: 1
