@@ -1,10 +1,10 @@
-## \<Next Version (dev)\> Changes:
+## \<Next Version\> Changes:
 
 * Updated models of chests and printers to have glowing lights to match equipment barrels.
 
 * Quality Boss Printers will no longer appear before stage 4.
 
-## \<Next Version (main)\> Changes:
+## 0.8.8 Changes
 
 * Milky Chrysalis:
     * Fixed flight behavior not working for the quality equipments.
