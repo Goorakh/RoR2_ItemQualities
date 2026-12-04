@@ -21,7 +21,7 @@ using Path = System.IO.Path;
 
 namespace ItemQualities
 {
-    [CreateAssetMenu(menuName = "ItemQualities/Items/ItemQualityGroup")]
+    [CreateAssetMenu(menuName = "ItemQualities/QualityGroups/ItemQualityGroup")]
     public sealed class ItemQualityGroup : ScriptableObject, IAsyncContentLoadCallback
     {
         [HideInInspector]
