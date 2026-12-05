@@ -17,7 +17,8 @@ namespace ItemQualities.Items
         [ContentInitializer]
         private static IEnumerator LoadContent(ContentInitializerArgs args)
         {
-            AsyncOperationHandle<GameObject> critAtLowerElevationFullEffectLoad = AddressableUtil.LoadTempAssetAsync<GameObject>(RoR2_DLC3_Items_CritAtLowerElevation.CritAtLowerElevationFullEffect_prefab);
+            // Keep the effect loaded as referenced assets (materials, meshes) may be missing otherwise if the effect is unloaded
+            AsyncOperationHandle<GameObject> critAtLowerElevationFullEffectLoad = AddressableUtil.LoadAssetAsync<GameObject>(RoR2_DLC3_Items_CritAtLowerElevation.CritAtLowerElevationFullEffect_prefab);
             critAtLowerElevationFullEffectLoad.OnSuccess(critAtLowerElevationFullEffect =>
             {
                 _forceDownEffectPrefab = critAtLowerElevationFullEffect.InstantiateClone("CritAtLowerElevationQualityForceDownEffect", false);
