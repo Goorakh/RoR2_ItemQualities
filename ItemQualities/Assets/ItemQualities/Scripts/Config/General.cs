@@ -24,7 +24,7 @@ namespace ItemQualities
 
                 GlobalQualityChance = configFile.Bind(new ConfigDefinition(SectionName, "Global Quality Chance"), 4f, new ConfigDescription("The % chance for an item not from a quality chest to be of quality", new AcceptableValueRange<float>(0f, 100f)));
 
-                EliteQualityChance = configFile.Bind(new ConfigDefinition(SectionName, "Elite Quality Chance"), 25f, new ConfigDescription("The % chance for an elite to be of quality", new AcceptableValueRange<float>(0f, 100f)));
+                EliteQualityChance = configFile.Bind(new ConfigDefinition(SectionName, "Elite Quality Chance"), 30f, new ConfigDescription("The % chance for an elite to be of quality", new AcceptableValueRange<float>(0f, 100f)));
             }
 
             [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
