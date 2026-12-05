@@ -4,6 +4,9 @@
 
 * Quality Boss Printers will no longer appear before stage 4.
 
+* Hiker's Boots:
+    * Fixed proc effect sometimes appearing with a missing pink texture.
+
 ## 0.8.8 Changes
 
 * Milky Chrysalis:
