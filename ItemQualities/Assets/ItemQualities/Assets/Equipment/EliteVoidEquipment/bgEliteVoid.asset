@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28dc28c3bd85e2445a8cd55d97de1dde, type: 3}
+  m_Name: bgEliteVoid
+  m_EditorClassIdentifier: 
+  BaseBuffReference:
+    m_AssetGUID: b911cb50d17e37a4fbbdc0ee1aca4fa8
+    m_SubObjectName: 
+    m_SubObjectType: 
+  BaseBuff: {fileID: 0}
+  _uncommonBuff: {fileID: 11400000, guid: 1ce3780622056c44188084a3ee8f7758, type: 2}
+  _rareBuff: {fileID: 11400000, guid: afc27b115593f32428a2b3294d1f0c51, type: 2}
+  _epicBuff: {fileID: 11400000, guid: e9a20c0496486414f9e383dcbb768609, type: 2}
+  _legendaryBuff: {fileID: 11400000, guid: 21dfa7bb91412a64682fdde3195b69d1, type: 2}
+  InheritBaseBuffBehavior: 1

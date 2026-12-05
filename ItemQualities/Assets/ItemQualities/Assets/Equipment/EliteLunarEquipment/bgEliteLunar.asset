@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28dc28c3bd85e2445a8cd55d97de1dde, type: 3}
+  m_Name: bgEliteLunar
+  m_EditorClassIdentifier: 
+  BaseBuffReference:
+    m_AssetGUID: 52fc68b6b6ccc444b8512d8a747b5715
+    m_SubObjectName: 
+    m_SubObjectType: 
+  BaseBuff: {fileID: 0}
+  _uncommonBuff: {fileID: 11400000, guid: 87d054f21151f2c41bdb287c6cc4137d, type: 2}
+  _rareBuff: {fileID: 11400000, guid: 22a19f9b6494084499cc53a7cc8393cd, type: 2}
+  _epicBuff: {fileID: 11400000, guid: b8eaf44d82492794699dace2721e7c91, type: 2}
+  _legendaryBuff: {fileID: 11400000, guid: c30e6a3f51bdf3249837ae2fea732454, type: 2}
+  InheritBaseBuffBehavior: 1

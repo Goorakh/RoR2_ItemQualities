@@ -834,6 +834,28 @@ namespace ItemQualities
             public static EquipmentQualityGroup Gateway;
 
             public static EquipmentQualityGroup EliteEarthEquipment;
+
+            public static EquipmentQualityGroup EliteFireEquipment;
+
+            public static EquipmentQualityGroup EliteHauntedEquipment;
+
+            public static EquipmentQualityGroup EliteIceEquipment;
+
+            public static EquipmentQualityGroup EliteLightningEquipment;
+
+            public static EquipmentQualityGroup EliteLunarEquipment;
+
+            public static EquipmentQualityGroup ElitePoisonEquipment;
+
+            public static EquipmentQualityGroup EliteVoidEquipment;
+
+            public static EquipmentQualityGroup EliteAurelioniteEquipment;
+
+            public static EquipmentQualityGroup EliteBeadEquipment;
+
+            public static EquipmentQualityGroup EliteCollectiveEquipment;
+
+            public static EquipmentQualityGroup EliteDeathEquipment;
         }
 
         public static class BuffQualityGroups
@@ -901,6 +923,28 @@ namespace ItemQualities
             public static BuffQualityGroup EliteEarth;
 
             public static BuffQualityGroup EliteEarthArmor;
+
+            public static BuffQualityGroup EliteFire;
+
+            public static BuffQualityGroup EliteHaunted;
+
+            public static BuffQualityGroup EliteIce;
+
+            public static BuffQualityGroup EliteLightning;
+
+            public static BuffQualityGroup EliteLunar;
+
+            public static BuffQualityGroup ElitePoison;
+
+            public static BuffQualityGroup EliteVoid;
+
+            public static BuffQualityGroup EliteAurelionite;
+
+            public static BuffQualityGroup EliteBead;
+
+            public static BuffQualityGroup EliteCollective;
+
+            public static BuffQualityGroup EliteDeath;
         }
 
         public static class Buffs

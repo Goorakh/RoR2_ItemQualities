@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b84a7ecea3032f46b69ce07519836ca, type: 3}
+  m_Name: egEliteHauntedEquipment
+  m_EditorClassIdentifier: 
+  BaseEquipmentReference:
+    m_AssetGUID: e0cb1a7d6e97bb14d9256eabaf1c0b9b
+    m_SubObjectName: 
+    m_SubObjectType: 
+  BaseEquipment: {fileID: 0}
+  _uncommonEquipment: {fileID: 11400000, guid: 778ca5d0b7c1027419a2966cb2923851, type: 2}
+  _rareEquipment: {fileID: 11400000, guid: c90661196757cef45a3fc5adad7fe454, type: 2}
+  _epicEquipment: {fileID: 11400000, guid: 8dba8ed3b39f62a4e8b470e09ebd8501, type: 2}
+  _legendaryEquipment: {fileID: 11400000, guid: bf7b85fb6addbd9429367110629ba09f, type: 2}

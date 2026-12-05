@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b84a7ecea3032f46b69ce07519836ca, type: 3}
+  m_Name: egEliteBeadEquipment
+  m_EditorClassIdentifier: 
+  BaseEquipmentReference:
+    m_AssetGUID: 8e33f06887d0c2d4795d76929129dbc7
+    m_SubObjectName: 
+    m_SubObjectType: 
+  BaseEquipment: {fileID: 0}
+  _uncommonEquipment: {fileID: 11400000, guid: c0bade4ffc48fb24f82ec5ae3fead3b1, type: 2}
+  _rareEquipment: {fileID: 11400000, guid: fc1659d678caab34eaa4bec6e7db0aa0, type: 2}
+  _epicEquipment: {fileID: 11400000, guid: f4cb7b417bf6e2a458974a52a88a07ba, type: 2}
+  _legendaryEquipment: {fileID: 11400000, guid: d4d6b3c679af51b4ea3ec7ded6ec20f8, type: 2}

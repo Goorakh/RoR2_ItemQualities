@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b84a7ecea3032f46b69ce07519836ca, type: 3}
+  m_Name: egEliteIceEquipment
+  m_EditorClassIdentifier: 
+  BaseEquipmentReference:
+    m_AssetGUID: 4fc94356fd66a3142ae700bb460d1d8c
+    m_SubObjectName: 
+    m_SubObjectType: 
+  BaseEquipment: {fileID: 0}
+  _uncommonEquipment: {fileID: 11400000, guid: 87dabba3850b0e24686a26c57988eee4, type: 2}
+  _rareEquipment: {fileID: 11400000, guid: 2e9df35d6dd9e4645af1eae0af065212, type: 2}
+  _epicEquipment: {fileID: 11400000, guid: 68976108c662bfb42b2b41b588afc971, type: 2}
+  _legendaryEquipment: {fileID: 11400000, guid: 031da565c99df17449947ba539439c4d, type: 2}

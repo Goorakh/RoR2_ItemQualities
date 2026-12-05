@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b84a7ecea3032f46b69ce07519836ca, type: 3}
+  m_Name: egEliteLunarEquipment
+  m_EditorClassIdentifier: 
+  BaseEquipmentReference:
+    m_AssetGUID: 3ce4d6625eb1f2a4ba4e37b91c003334
+    m_SubObjectName: 
+    m_SubObjectType: 
+  BaseEquipment: {fileID: 0}
+  _uncommonEquipment: {fileID: 11400000, guid: 488160c43f65de540a22c053034b4219, type: 2}
+  _rareEquipment: {fileID: 11400000, guid: e1af8d1012ec51c4cafeef67bdf7f6e7, type: 2}
+  _epicEquipment: {fileID: 11400000, guid: a81e5480ad3b12d45886fe1e8f93e77f, type: 2}
+  _legendaryEquipment: {fileID: 11400000, guid: ee822d69f203cce488574ac3cf3cbaf4, type: 2}

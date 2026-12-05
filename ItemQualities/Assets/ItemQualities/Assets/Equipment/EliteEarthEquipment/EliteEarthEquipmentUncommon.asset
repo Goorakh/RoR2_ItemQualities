@@ -31,7 +31,7 @@ MonoBehaviour:
   unlockableDef: {fileID: 0}
   colorIndex: 5
   canDrop: 0
-  dropOnDeathChance: 0.00030003
+  dropOnDeathChance: 0.00025
   canBeRandomlyTriggered: 0
   enigmaCompatible: 0
   enigmaRequiresSpecialHandling: 0

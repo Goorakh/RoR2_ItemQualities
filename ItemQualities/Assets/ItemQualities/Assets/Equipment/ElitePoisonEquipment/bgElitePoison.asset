@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28dc28c3bd85e2445a8cd55d97de1dde, type: 3}
+  m_Name: bgElitePoison
+  m_EditorClassIdentifier: 
+  BaseBuffReference:
+    m_AssetGUID: edcdcc4005d4e7a469c763671d3cb26e
+    m_SubObjectName: 
+    m_SubObjectType: 
+  BaseBuff: {fileID: 0}
+  _uncommonBuff: {fileID: 11400000, guid: 4f76abc64433b82498cce13df275bd9c, type: 2}
+  _rareBuff: {fileID: 11400000, guid: 573139056dce44a47b594097aec4bbdf, type: 2}
+  _epicBuff: {fileID: 11400000, guid: 589bf9861b2613e489679926abdc4b10, type: 2}
+  _legendaryBuff: {fileID: 11400000, guid: 4e25b2495895c6f47a67c87406649f6c, type: 2}
+  InheritBaseBuffBehavior: 1
