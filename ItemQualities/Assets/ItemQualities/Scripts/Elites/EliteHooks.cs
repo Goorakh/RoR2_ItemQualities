@@ -71,29 +71,24 @@ namespace ItemQualities.Elites
 
                                         master.inventory.SetEquipmentIndex(qualityEquipmentIndex, equipmentLocation);
 
-                                        int boostDamageCount = 0;
                                         int boostHpCount = 0;
                                         switch (newEquipmentQualityTier)
                                         {
                                             case QualityTier.Uncommon:
-                                                boostDamageCount = 5;
-                                                boostHpCount = 5;
+                                                boostHpCount = 15;
                                                 break;
                                             case QualityTier.Rare:
-                                                boostDamageCount = 10;
-                                                boostHpCount = 10;
-                                                break;
-                                            case QualityTier.Epic:
-                                                boostDamageCount = 15;
                                                 boostHpCount = 20;
                                                 break;
-                                            case QualityTier.Legendary:
-                                                boostDamageCount = 20;
+                                            case QualityTier.Epic:
                                                 boostHpCount = 30;
+                                                break;
+                                            case QualityTier.Legendary:
+                                                boostHpCount = 40;
                                                 break;
                                         }
 
-                                        master.inventory.GiveItemPermanent(RoR2Content.Items.BoostDamage, boostDamageCount);
+                                        master.inventory.GiveItemPermanent(RoR2Content.Items.BoostDamage, 5);
                                         master.inventory.GiveItemPermanent(RoR2Content.Items.BoostHp, boostHpCount);
                                     }
                                 }
