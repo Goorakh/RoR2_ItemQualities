@@ -434,11 +434,11 @@
       "hash": "eb9c1bba74d98e416a870eb8e0fd885800659f58"
     },
     "riskofthunder-ror2importextensions": {
-      "version": "https://github.com/risk-of-thunder/RoR2ImportExtensions.git#1.7.1",
+      "version": "https://github.com/risk-of-thunder/RoR2ImportExtensions.git#1.7.3",
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "b8704d045fd4c32e83778bf3e1792d6e0cf76e00"
+      "hash": "38fa4fe9c8dc16eb7986eaafcdd56e6a7a40a8ca"
     },
     "rune580-risk_of_options": {
       "version": "file:Risk_Of_Options",
