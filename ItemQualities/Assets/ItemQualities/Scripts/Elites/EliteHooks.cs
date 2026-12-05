@@ -1,8 +1,6 @@
-﻿using ItemQualities.Items;
-using ItemQualities.Utilities.Extensions;
+﻿using ItemQualities.Utilities.Extensions;
 using Mono.Cecil.Cil;
 using MonoMod.Cil;
-using R2API;
 using RoR2;
 using System;
 
@@ -14,8 +12,6 @@ namespace ItemQualities.Elites
         internal static void Init()
         {
             SpawnCard.onSpawnedServerGlobal += onSpawnedServerGlobal;
-
-            RecalculateStatsAPI.GetStatCoefficients += getStatCoefficients;
 
             IL.RoR2.Util.GetBestBodyName += Util_GetBestBodyName;
             IL.RoR2.GlobalEventManager.OnCharacterDeath += GlobalEventManager_OnCharacterDeath;
@@ -96,26 +92,6 @@ namespace ItemQualities.Elites
                         }
                     }
                 };
-            }
-        }
-
-        private static void getStatCoefficients(CharacterBody sender, RecalculateStatsAPI.StatHookEventArgs args)
-        {
-            if (!sender.inventory)
-            {
-                return;
-            }
-
-            EquipmentState currentEquipment = sender.inventory.GetEquipment(sender.inventory.activeEquipmentLocation);
-            EquipmentIndex currentEquipmentIndex = currentEquipment.equipmentIndex;
-            QualityTier currentEquipmentQualityTier = QualityCatalog.GetQualityTier(currentEquipmentIndex);
-            if (currentEquipmentIndex != EquipmentIndex.None && currentEquipmentQualityTier != QualityTier.None)
-            {
-                EliteDef currentEliteDef = EliteCatalog.GetEliteDefFromEquipmentIndex(currentEquipmentIndex);
-                if (currentEliteDef != null)
-                {
-                    args.desiredScaleTotalMult *= QualityTierItem.GetBodyScale(currentEquipmentQualityTier);
-                }
             }
         }
 

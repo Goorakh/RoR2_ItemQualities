@@ -2,11 +2,9 @@
 using Mono.Cecil.Cil;
 using MonoMod.Cil;
 using MonoMod.RuntimeDetour;
-using R2API;
 using RoR2;
 using System;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using UnityEngine;
 
 namespace ItemQualities.Items
@@ -15,19 +13,9 @@ namespace ItemQualities.Items
     {
         private static readonly int _overrideQualityRampIndex = -1;
 
-        private static readonly float[] _qualityTierScaleMultipliers = new float[(int)QualityTier.Count];
-        
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float GetBodyScale(QualityTier qualityTier)
-        {
-            return qualityTier != QualityTier.None ? _qualityTierScaleMultipliers[(int)qualityTier] : 1f;
-        }
-
         [SystemInitializer]
         private static void Init()
         {
-            On.RoR2.Util.GetBestBodyName += Util_GetBestBodyName;
-
             MethodInfo characterModelUpdateMaterialsMethod = typeof(CharacterModel).GetMethod(nameof(CharacterModel.UpdateMaterials), BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly);
             if (characterModelUpdateMaterialsMethod != null)
             {
@@ -41,91 +29,6 @@ namespace ItemQualities.Items
             {
                 Log.Error("Failed to find CharacterModel.UpdateMaterials method");
             }
-
-            MasterSummon.onServerMasterSummonGlobal += onServerMasterSummonGlobal;
-
-            for (int i = 0; i < (int)QualityTier.Count; i++)
-            {
-                _qualityTierScaleMultipliers[i] = 1.35f + Mathf.Log(i + 1, 4f);
-            }
-
-            RecalculateStatsAPI.GetStatCoefficients += RecalculateStatsAPI_GetStatCoefficients;
-        }
-
-        private static void RecalculateStatsAPI_GetStatCoefficients(CharacterBody sender, RecalculateStatsAPI.StatHookEventArgs args)
-        {
-            if (!sender.inventory)
-            {
-                return;
-            }
-
-            QualityTier qualityTier = sender.inventory.GetItemCountsEffective(ItemQualitiesContent.ItemQualityGroups.QualityTier).HighestQuality;
-            if (qualityTier != QualityTier.None)
-            {
-                args.desiredScaleTotalMult *= GetBodyScale(qualityTier);
-            }
-        }
-
-        private static void onServerMasterSummonGlobal(MasterSummon.MasterSummonReport summonReport)
-        {
-            if (!summonReport.summonMasterInstance || !summonReport.summonMasterInstance.inventory)
-                return;
-
-            GameObject summonerBodyObject = summonReport.masterSummon?.summonerBodyObject;
-            CharacterBody summonerBody = summonerBodyObject ? summonerBodyObject.GetComponent<CharacterBody>() : null;
-            if (!summonerBody || !summonerBody.inventory)
-                return;
-
-            ItemQualityCounts qualityTierCounts = summonerBody.inventory.GetItemCountsEffective(ItemQualitiesContent.ItemQualityGroups.QualityTier);
-            QualityTier summonerQualityTier = qualityTierCounts.HighestQuality;
-            if (summonerQualityTier != QualityTier.None)
-            {
-                summonReport.summonMasterInstance.inventory.GiveItemPermanent(ItemQualitiesContent.ItemQualityGroups.QualityTier.GetItemIndex(summonerQualityTier));
-            }
-        }
-
-        private static string Util_GetBestBodyName(On.RoR2.Util.orig_GetBestBodyName orig, GameObject bodyObject)
-        {
-            string bodyName = orig(bodyObject);
-
-            if (bodyObject && bodyObject.TryGetComponent(out CharacterBody body) && body.inventory)
-            {
-                ItemQualityCounts qualityTierItems = body.inventory.GetItemCountsEffective(ItemQualitiesContent.ItemQualityGroups.QualityTier);
-                QualityTier bodyQualityTier = qualityTierItems.HighestQuality;
-
-                if (body.isElite)
-                {
-                    QualityTier eliteQualityTier = QualityTier.None;
-
-                    foreach (BuffIndex buffIndex in BuffCatalog.eliteBuffIndices)
-                    {
-                        if (body.HasBuff(buffIndex))
-                        {
-                            QualityTier eliteBuffQualityTier = QualityCatalog.GetQualityTier(buffIndex);
-                            if (eliteBuffQualityTier > eliteQualityTier)
-                            {
-                                eliteQualityTier = eliteBuffQualityTier;
-                            }
-                        }
-                    }
-
-                    if (eliteQualityTier > bodyQualityTier)
-                    {
-                        bodyQualityTier = eliteQualityTier;
-                    }
-                }
-
-                if (bodyQualityTier > QualityTier.None)
-                {
-                    QualityTierDef qualityTierDef = QualityCatalog.GetQualityTierDef(bodyQualityTier);
-                    if (!string.IsNullOrWhiteSpace(qualityTierDef.modifierToken))
-                    {
-                        bodyName = Language.GetStringFormatted(qualityTierDef.modifierToken, bodyName);
-                    }
-                }
-            }
-
-            return bodyName;
         }
 
         private static void CharacterModel_UpdateMaterials(ILContext il)
