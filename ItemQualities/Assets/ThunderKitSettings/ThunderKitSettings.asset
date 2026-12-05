@@ -33,4 +33,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1d58b8e0adaf6c34a950ace973d60783, type: 2}
   - {fileID: 11400000, guid: fcf9683296aedc34cb3ebb4cf02e8761, type: 2}
   QuickAccessManifests: []
-  ImportConfiguration: {fileID: 11400000, guid: 338f2b915351c9d409e5ff8058883b2b, type: 2}
+  ImportConfiguration: {fileID: 11400000, guid: 55bcc42cc60bafe418f3a3ab389e783c, type: 2}
