@@ -35,3 +35,7 @@ MonoBehaviour:
     _hexRepresentation: ac961d30836210440afb45f06c794458
   - k_templateName: SerializedFieldCollectionElement
     _hexRepresentation: ca7c7b3395fd2514b9ce70ae31afd247
+  - k_templateName: AdvancedDropdownElement
+    _hexRepresentation: 7fae48d609dfc3c4b997a81345338bf6
+  - k_templateName: BaseGameAssetReferenceTDrawer
+    _hexRepresentation: 60caa778f75edc34f8936b2edd1f6cf6

@@ -7,13 +7,13 @@
       "dependencies": {}
     },
     "com.passivepicasso.thunderkit": {
-      "version": "https://github.com/PassivePicasso/ThunderKit.git#9.1.4",
+      "version": "https://github.com/PassivePicasso/ThunderKit.git#9.6.0",
       "depth": 0,
       "source": "git",
       "dependencies": {
         "com.unity.scriptablebuildpipeline": "1.16.1"
       },
-      "hash": "fe80b83a95945205dcc3da6f300d55d4561eb9a0"
+      "hash": "51b0bcf6c8345c49c7490691e8c0ab2e16f99b60"
     },
     "com.unity.2d.sprite": {
       "version": "1.0.0",
