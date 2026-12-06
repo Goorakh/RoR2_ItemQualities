@@ -19,8 +19,8 @@ MonoBehaviour:
     m_SubObjectType: 
   cooldown: -1
   nameToken: 
-  pickupToken: EQUIPMENT_ELITEPOISONEQUIPMENT_LEGENDARY_PICKUP
-  descriptionToken: EQUIPMENT_ELITEPOISONEQUIPMENT_LEGENDARY_DESC
+  pickupToken: 
+  descriptionToken: 
   loreToken: 
   isConsumed: 0
   pickupIconSprite: {fileID: 21300000, guid: acaa043e57847bf4d88e1fa670ce25b7, type: 3}
