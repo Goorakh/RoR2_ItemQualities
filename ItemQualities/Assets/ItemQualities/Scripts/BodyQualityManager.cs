@@ -25,6 +25,7 @@ namespace ItemQualities
             RecalculateStatsAPI.GetStatCoefficients += getStatCoefficients;
 
             On.RoR2.Util.GetBestBodyName += Util_GetBestBodyName;
+            On.RoR2.CameraTargetParams.CalcParams += CameraTargetParams_CalcParams;
 
             MasterSummon.onServerMasterSummonGlobal += onServerMasterSummonGlobal;
 
@@ -131,6 +132,18 @@ namespace ItemQualities
             if (summonerQualityTier > summonQualityTier)
             {
                 summonReport.summonMasterInstance.inventory.GiveItemPermanent(ItemQualitiesContent.ItemQualityGroups.QualityTier.GetItemIndex(summonerQualityTier));
+            }
+        }
+
+        private static void CameraTargetParams_CalcParams(On.RoR2.CameraTargetParams.orig_CalcParams orig, CameraTargetParams self, out CharacterCameraParamsData dest)
+        {
+            orig(self, out dest);
+
+            if (self.TryGetComponent(out CharacterBody body))
+            {
+                float bodyScale = GetBodyScale(GetBodyHeldQualityTier(body));
+                dest.idealLocalCameraPos.value *= bodyScale;
+                dest.pivotVerticalOffset.value *= bodyScale;
             }
         }
 
