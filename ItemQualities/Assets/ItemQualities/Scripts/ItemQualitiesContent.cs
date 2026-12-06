@@ -986,6 +986,8 @@ namespace ItemQualities
             public static BuffDef ChemicalBurn;
 
             public static BuffDef DeathMarkSouls;
+
+            public static BuffDef EliteLightningArmorDisabled;
         }
 
         public static class Prefabs
