@@ -1074,6 +1074,8 @@ namespace ItemQualities
             public static GameObject MiniVagrantNovaBlast;
 
             public static GameObject ScytheMeleeSwing;
+
+            public static GameObject EliteVoidQualityAttachment;
         }
 
         public static class ProjectilePrefabs

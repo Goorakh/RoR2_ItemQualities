@@ -1,0 +1,242 @@
+﻿using ItemQualities.Buffs;
+using ItemQualities.Utilities;
+using ItemQualities.Utilities.Extensions;
+using Mono.Cecil;
+using Mono.Cecil.Cil;
+using MonoMod.Cil;
+using RoR2;
+using RoR2BepInExPack.GameAssetPathsBetter;
+using System;
+using UnityEngine;
+using UnityEngine.Networking;
+
+namespace ItemQualities.Elites
+{
+    internal static class Void
+    {
+        [SystemInitializer]
+        private static void Init()
+        {
+            AddressableUtil.LoadAssetAsync<GameObject>(RoR2_DLC1_VoidChest.VoidChest_prefab).OnSuccess(voidChest =>
+            {
+                VoidChestQualityController voidChestQualityController = voidChest.AddComponent<VoidChestQualityController>();
+
+                if (voidChest.ExpectComponent(out PurchaseInteraction purchaseInteraction))
+                {
+                    purchaseInteraction.onDetailedPurchaseServer.AddPersistentListener(voidChestQualityController.OnPurchaseServer);
+                }
+            });
+
+            IL.RoR2.GlobalEventManager.OnCharacterDeath += GlobalEventManager_OnCharacterDeath;
+            IL.EntityStates.VoidInfestor.Infest.FixedUpdate += Infest_FixedUpdate;
+        }
+
+        private static void GlobalEventManager_OnCharacterDeath(ILContext il)
+        {
+            if (!il.Method.TryFindParameter<DamageReport>(out ParameterDefinition damageReportParameter))
+            {
+                Log.PatchError(il, "Failed to find DamageReport parameter");
+                return;
+            }
+
+            ILCursor c = new ILCursor(il);
+
+            if (!c.TryGotoNext(MoveType.After,
+                               x => x.MatchLdsfld(typeof(DLC1Content.Buffs), nameof(DLC1Content.Buffs.EliteVoid))))
+            {
+                Log.PatchError(il, $"Failed to find EliteVoid death location");
+                return;
+            }
+
+            VariableDefinition infestorMasterVar = null;
+            if (!c.TryGotoNext(MoveType.After,
+                               x => x.MatchLdloc<CharacterMaster>(il, out infestorMasterVar),
+                               x => x.MatchCallOrCallvirt<CharacterMaster>(nameof(CharacterMaster.SpawnBodyHere))))
+            {
+                Log.PatchError(il, "Failed to find patch location");
+                return;
+            }
+
+            c.Emit(OpCodes.Ldarg, damageReportParameter);
+            c.Emit(OpCodes.Ldloc, infestorMasterVar);
+            c.EmitDelegate<Action<DamageReport, CharacterMaster>>(setupInfestorQuality);
+
+            static void setupInfestorQuality(DamageReport damageReport, CharacterMaster infestorMaster)
+            {
+                if (!damageReport.victimMaster || !damageReport.victimMaster.inventory)
+                {
+                    return;
+                }
+
+                if (!infestorMaster || !infestorMaster.inventory)
+                {
+                    return;
+                }
+
+                EquipmentState currentEquipment = damageReport.victimMaster.inventory.GetEquipment(damageReport.victimMaster.inventory.activeEquipmentLocation);
+                EquipmentIndex currentEquipmentIndex = currentEquipment.equipmentIndex;
+                EliteDef currentEliteDef = EliteCatalog.GetEliteDefFromEquipmentIndex(currentEquipmentIndex);
+                if (currentEliteDef != null)
+                {
+                    QualityTier heldEliteAspectQualityTier = QualityCatalog.GetQualityTier(currentEquipmentIndex);
+                    if (heldEliteAspectQualityTier != QualityTier.None)
+                    {
+                        infestorMaster.inventory.GiveItemPermanent(ItemQualitiesContent.ItemQualityGroups.QualityTier.GetItemIndex(heldEliteAspectQualityTier));
+                    }
+                }
+            }
+        }
+
+        private static void Infest_FixedUpdate(ILContext il)
+        {
+            ILCursor c = new ILCursor(il);
+
+            int patchCount = 0;
+
+            while (c.TryGotoNext(MoveType.After,
+                                 x => x.MatchLdfld<EliteDef>(nameof(EliteDef.eliteEquipmentDef))))
+            {
+                c.Emit(OpCodes.Ldarg_0);
+                c.EmitDelegate<Func<EquipmentDef, EntityStates.VoidInfestor.Infest, EquipmentDef>>(getEliteEquipmentDef);
+
+                static EquipmentDef getEliteEquipmentDef(EquipmentDef equipmentDef, EntityStates.VoidInfestor.Infest infestState)
+                {
+                    if (equipmentDef)
+                    {
+                        QualityTier infestorQualityTier = BodyQualityManager.GetBodyHeldQualityTier(infestState.characterBody);
+                        if (infestorQualityTier != QualityTier.None)
+                        {
+                            EquipmentIndex equipmentIndex = equipmentDef.equipmentIndex;
+                            EquipmentIndex qualityEquipmentIndex = QualityCatalog.GetEquipmentIndexOfQuality(equipmentIndex, infestorQualityTier);
+                            if (qualityEquipmentIndex != equipmentIndex)
+                            {
+                                equipmentDef = EquipmentCatalog.GetEquipmentDef(qualityEquipmentIndex);
+                                equipmentIndex = qualityEquipmentIndex;
+                            }
+                        }
+                    }
+
+                    return equipmentDef;
+                }
+            }
+
+            if (patchCount == 0)
+            {
+                Log.PatchError(il, "Failed to find patch location");
+            }
+            else
+            {
+                Log.Debug($"Found {patchCount} patch location(s)");
+            }
+        }
+
+        internal sealed class VoidChestQualityController : MonoBehaviour
+        {
+            private ChestBehavior _chestBehavior;
+            private CombatSquad _infestorCombatSquad;
+
+            private QualityTier _currentActivationQualityTier = QualityTier.None;
+
+            private void Awake()
+            {
+                _chestBehavior = GetComponent<ChestBehavior>();
+                _infestorCombatSquad = GetComponent<CombatSquad>();
+
+                _infestorCombatSquad.onMemberAddedServer += onInfestorAddedServer;
+            }
+
+            private void onInfestorAddedServer(CharacterMaster master)
+            {
+                if (_currentActivationQualityTier != QualityTier.None && master && master.inventory)
+                {
+                    master.inventory.GiveItemPermanent(ItemQualitiesContent.ItemQualityGroups.QualityTier.GetItemIndex(_currentActivationQualityTier));
+
+                    master.inventory.GiveItemPermanent(RoR2Content.Items.BoostHp, _currentActivationQualityTier switch
+                    {
+                        QualityTier.Uncommon => 5,
+                        QualityTier.Rare => 8,
+                        QualityTier.Epic => 10,
+                        QualityTier.Legendary => 15,
+                        _ => 0
+                    });
+
+                    master.inventory.GiveItemPermanent(RoR2Content.Items.HealthDecay, _currentActivationQualityTier switch
+                    {
+                        QualityTier.Uncommon => 10,
+                        QualityTier.Rare => 20,
+                        QualityTier.Epic => 30,
+                        QualityTier.Legendary => 40,
+                        _ => 0
+                    });
+                }
+            }
+
+            public void OnPurchaseServer(CostTypeDef.PayCostContext context, CostTypeDef.PayCostResults results)
+            {
+                _currentActivationQualityTier = QualityCatalog.GetQualityTier(_chestBehavior.currentPickup.pickupIndex);
+            }
+        }
+    }
+
+    public sealed class AffixVoidQualityBehavior : QualityBuffBodyBehavior
+    {
+        [BuffGroupAssociation(QualityBuffBehaviorUsageFlags.Server)]
+        private static BuffQualityGroup GetBuffGroup() => ItemQualitiesContent.BuffQualityGroups.EliteVoid;
+
+        private GameObject attachmentInstance;
+        private SphereZone attachmentSphereZone;
+
+        private void OnEnable()
+        {
+            attachmentInstance = Instantiate(ItemQualitiesContent.NetworkedPrefabs.EliteVoidQualityAttachment);
+            attachmentInstance.GetComponent<NetworkedBodyAttachment>().AttachToGameObjectAndSpawn(gameObject);
+
+            attachmentSphereZone = attachmentInstance.GetComponent<SphereZone>();
+        }
+
+        private void OnDisable()
+        {
+            if (attachmentInstance)
+            {
+                NetworkServer.Destroy(attachmentInstance);
+            }
+        }
+
+        private void FixedUpdate()
+        {
+            syncStatsToAttachment();
+        }
+
+        private void syncStatsToAttachment()
+        {
+            float radius = 0f;
+            switch (Stacks.HighestQuality)
+            {
+                case QualityTier.Uncommon:
+                    radius = 10f;
+                    break;
+                case QualityTier.Rare:
+                    radius = 20f;
+                    break;
+                case QualityTier.Epic:
+                    radius = 30f;
+                    break;
+                case QualityTier.Legendary:
+                    radius = 45f;
+                    break;
+            }
+
+            updateFogZoneRadius(Body.radius + radius);
+        }
+
+        private void updateFogZoneRadius(float radius)
+        {
+            if (Mathf.Approximately(radius, attachmentSphereZone.radius))
+            {
+                return;
+            }
+
+            attachmentSphereZone.Networkradius = radius;
+        }
+    }
+}
