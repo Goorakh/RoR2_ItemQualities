@@ -1,6 +1,7 @@
 ﻿using ItemQualities.Utilities.Extensions;
 using Mono.Cecil.Cil;
 using MonoMod.Cil;
+using R2API;
 using RoR2;
 using System;
 
@@ -11,12 +12,34 @@ namespace ItemQualities.Elites
         [SystemInitializer]
         internal static void Init()
         {
+            RecalculateStatsAPI.GetStatCoefficients += getStatCoefficients;
+
             SpawnCard.onSpawnedServerGlobal += onSpawnedServerGlobal;
 
             IL.RoR2.Util.GetBestBodyName += Util_GetBestBodyName;
             IL.RoR2.GlobalEventManager.OnCharacterDeath += GlobalEventManager_OnCharacterDeath;
 
             On.RoR2.EliteCatalog.GetEliteDefFromEquipmentIndex += EliteCatalog_GetEliteDefFromEquipmentIndex;
+        }
+
+        private static void getStatCoefficients(CharacterBody sender, RecalculateStatsAPI.StatHookEventArgs args)
+        {
+            if (!sender.inventory)
+            {
+                return;
+            }
+
+            EquipmentState currentEquipment = sender.inventory.GetEquipment(sender.inventory.activeEquipmentLocation);
+            EquipmentIndex currentEquipmentIndex = currentEquipment.equipmentIndex;
+            EliteDef currentEliteDef = EliteCatalog.GetEliteDefFromEquipmentIndex(currentEquipmentIndex);
+            if (currentEliteDef != null)
+            {
+                QualityTier heldEliteAspectQualityTier = QualityCatalog.GetQualityTier(currentEquipmentIndex);
+                if (heldEliteAspectQualityTier != QualityTier.None)
+                {
+                    args.moveSpeedMultAdd += 0.2f;
+                }
+            }
         }
 
         private static void onSpawnedServerGlobal(SpawnCard.SpawnResult spawnResult)
