@@ -4,6 +4,9 @@
 
 * Quality Boss Printers will no longer appear before stage 4.
 
+* Bustling Fungus:
+    * Fixed hitscan attacks sometimes being blocked by the shield.
+
 * Hiker's Boots:
     * Fixed proc effect sometimes appearing with a missing pink texture.
 
