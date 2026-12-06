@@ -1,7 +1,7 @@
 ﻿using ItemQualities.Utilities.Extensions;
 using RoR2;
 using RoR2.UI;
-using RoR2BepInExPack.GameAssetPaths.Version_1_39_0;
+using RoR2BepInExPack.GameAssetPathsBetter;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.UI;

@@ -9,7 +9,7 @@ using R2API;
 using RoR2;
 using RoR2.Items;
 using RoR2.Projectile;
-using RoR2BepInExPack.GameAssetPaths.Version_1_39_0;
+using RoR2BepInExPack.GameAssetPathsBetter;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
