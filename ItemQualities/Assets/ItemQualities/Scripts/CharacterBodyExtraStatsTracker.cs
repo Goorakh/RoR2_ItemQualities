@@ -467,39 +467,42 @@ namespace ItemQualities
 
         void IOnIncomingDamageServerReceiver.OnIncomingDamageServer(DamageInfo damageInfo)
         {
-            BuffQualityCounts bugBlock = Body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.BugBlock);
-            if (bugBlock.TotalQualityCount > 0 && damageInfo.damage > 0 && !damageInfo.rejected)
+            if ((damageInfo.damageType & DamageType.BypassBlock) == 0)
             {
-                bool evade = false;
-                for (QualityTier qualityTier = 0; qualityTier < QualityTier.Count; qualityTier++)
+                BuffQualityCounts bugBlock = Body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.BugBlock);
+                if (bugBlock.TotalQualityCount > 0 && damageInfo.damage > 0 && !damageInfo.rejected)
                 {
-                    // Uncommon: 10%
-                    // Rare: 20%
-                    // Epic: 30%
-                    // Legendary: 40%
-                    float evadeChance = ((int)qualityTier + 1) * 10;
-
-                    ref int buffCount = ref bugBlock[qualityTier];
-                    if (buffCount > 0 && RollUtil.CheckRoll(evadeChance, _body.master, false))
+                    bool evade = false;
+                    for (QualityTier qualityTier = 0; qualityTier < QualityTier.Count; qualityTier++)
                     {
-                        evade = true;
+                        // Uncommon: 10%
+                        // Rare: 20%
+                        // Epic: 30%
+                        // Legendary: 40%
+                        float evadeChance = ((int)qualityTier + 1) * 10;
 
-                        buffCount--;
-                        Body.RemoveBuff(ItemQualitiesContent.BuffQualityGroups.BugBlock.GetBuffIndex(qualityTier));
-                        break;
+                        ref int buffCount = ref bugBlock[qualityTier];
+                        if (buffCount > 0 && RollUtil.CheckRoll(evadeChance, _body.master, false))
+                        {
+                            evade = true;
+
+                            buffCount--;
+                            Body.RemoveBuff(ItemQualitiesContent.BuffQualityGroups.BugBlock.GetBuffIndex(qualityTier));
+                            break;
+                        }
                     }
-                }
 
-                if (evade)
-                {
-                    EffectData effectData = new EffectData
+                    if (evade)
                     {
-                        origin = damageInfo.position
-                    };
+                        EffectData effectData = new EffectData
+                        {
+                            origin = damageInfo.position
+                        };
 
-                    EffectManager.SpawnEffect(ItemQualitiesContent.Prefabs.BugBlockProcEffect, effectData, true);
+                        EffectManager.SpawnEffect(ItemQualitiesContent.Prefabs.BugBlockProcEffect, effectData, true);
 
-                    damageInfo.rejected = true;
+                        damageInfo.rejected = true;
+                    }
                 }
             }
 
