@@ -13,7 +13,7 @@ using RoR2.Items;
 using RoR2.Orbs;
 using RoR2.Projectile;
 using RoR2.VoidRaidCrab;
-using RoR2BepInExPack.GameAssetPaths.Version_1_39_0;
+using RoR2BepInExPack.GameAssetPathsBetter;
 using System;
 using System.Collections;
 using System.Collections.Generic;

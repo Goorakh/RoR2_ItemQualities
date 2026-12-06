@@ -1,6 +1,6 @@
 ﻿using R2API;
 using RoR2;
-using RoR2BepInExPack.GameAssetPaths.Version_1_39_0;
+using RoR2BepInExPack.GameAssetPathsBetter;
 using UnityEngine.AddressableAssets;
 
 namespace ItemQualities
