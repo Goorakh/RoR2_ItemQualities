@@ -1,4 +1,5 @@
-﻿using ItemQualities.Utilities;
+﻿using HG;
+using ItemQualities.Utilities;
 using ItemQualities.Utilities.Extensions;
 using Mono.Cecil.Cil;
 using MonoMod.Cil;
@@ -89,7 +90,7 @@ namespace ItemQualities.Elites
                     onAttachedBodyLost(_attachedBody);
                 }
 
-                _attachedBody = value;
+                _attachedBody = value.AsValidOrNull();
 
                 if (!ReferenceEquals(_attachedBody, null))
                 {
