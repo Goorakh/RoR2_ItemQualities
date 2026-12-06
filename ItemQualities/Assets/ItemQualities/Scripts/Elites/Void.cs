@@ -118,6 +118,8 @@ namespace ItemQualities.Elites
 
                     return equipmentDef;
                 }
+
+                patchCount++;
             }
 
             if (patchCount == 0)
