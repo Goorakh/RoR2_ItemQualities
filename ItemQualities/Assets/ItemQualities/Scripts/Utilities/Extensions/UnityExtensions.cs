@@ -114,20 +114,32 @@ namespace ItemQualities.Utilities.Extensions
 #endif
         }
 
-#if !UNITY_EDITOR
-        static class UnityEventInterface
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static void AddPersistentListener<T1, T2>(this UnityEvent<T1, T2> unityEvent, UnityAction<T1, T2> action)
         {
-            static readonly FieldInfo _unityEventBasePersistentListenersField;
+            validatePersistentListener(unityEvent, action);
 
-            static readonly Type _unityPersistentCallGroupType;
+#if UNITY_EDITOR
+            UnityEditor.Events.UnityEventTools.AddPersistentListener(unityEvent, action);
+#else
+            UnityEventInterface.AddEventPersistentListener(unityEvent, action);
+#endif
+        }
 
-            static readonly Type _unityPersistentCallType;
+#if !UNITY_EDITOR
+        private static class UnityEventInterface
+        {
+            private static readonly FieldInfo _unityEventBasePersistentListenersField;
 
-            static readonly MethodInfo _persistentCallGroupAddListenerMethod;
+            private static readonly Type _unityPersistentCallGroupType;
 
-            static readonly MethodInfo _persistentCallGroupRegisterVoidPersistentListenerMethod;
-            static readonly MethodInfo _persistentCallGroupRegisterEventPersistentListenerMethod;
-            static readonly MethodInfo _persistentCallGroupRegisterStringPersistentListenerMethod;
+            private static readonly Type _unityPersistentCallType;
+
+            private static readonly MethodInfo _persistentCallGroupAddListenerMethod;
+
+            private static readonly MethodInfo _persistentCallGroupRegisterVoidPersistentListenerMethod;
+            private static readonly MethodInfo _persistentCallGroupRegisterEventPersistentListenerMethod;
+            private static readonly MethodInfo _persistentCallGroupRegisterStringPersistentListenerMethod;
 
             static UnityEventInterface()
             {
@@ -166,7 +178,7 @@ namespace ItemQualities.Utilities.Extensions
                 }
             }
 
-            static bool tryRegisterPersistentListener(UnityEventBase unityEvent, out int index, out object persistentCallGroup)
+            private static bool tryRegisterPersistentListener(UnityEventBase unityEvent, out int index, out object persistentCallGroup)
             {
                 if (_unityEventBasePersistentListenersField == null ||
                     _persistentCallGroupAddListenerMethod == null)
@@ -227,7 +239,7 @@ namespace ItemQualities.Utilities.Extensions
                 unityEvent.SetPersistentListenerState(index, UnityEventCallState.RuntimeOnly);
             }
 
-            static void addArgumentPersistentListener<T>(UnityEvent unityEvent, MethodInfo registerMethod, UnityAction<T> action, T argument)
+            private static void addArgumentPersistentListener<T>(UnityEvent unityEvent, MethodInfo registerMethod, UnityAction<T> action, T argument)
             {
                 if (registerMethod == null ||
                     !tryRegisterPersistentListener(unityEvent, out int index, out object persistentCallGroup))
