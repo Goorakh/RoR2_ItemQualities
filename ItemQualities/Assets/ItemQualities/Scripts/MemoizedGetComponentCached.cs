@@ -10,7 +10,7 @@ namespace ItemQualities
 
         public TComponent Get(GameObject gameObject)
         {
-            if (_cachedGameObject != gameObject)
+            if (!ReferenceEquals(_cachedGameObject, gameObject))
             {
                 _cachedGameObject = gameObject;
                 _cachedComponent = gameObject ? gameObject.GetComponentCached<TComponent>() : null;
