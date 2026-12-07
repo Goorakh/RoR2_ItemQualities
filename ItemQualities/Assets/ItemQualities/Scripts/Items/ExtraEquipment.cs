@@ -188,7 +188,7 @@ namespace ItemQualities.Items
         {
             get
             {
-                ref readonly ItemQualityCounts stacks = ref Stacks;
+                ref readonly ItemQualityCounts stacks = ref base.stacks;
                 return (stacks.UncommonCount * 1) + // 10%
                        (stacks.RareCount * 2) +     // 20%
                        (stacks.EpicCount * 3) +     // 30%
@@ -204,38 +204,41 @@ namespace ItemQualities.Items
         private QualityTier previousQualityTier = QualityTier.None;
         private EquipmentLocation previousEquipmentLocation = EquipmentLocation.invalid;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
             _rng = new Xoroshiro128Plus(Run.instance.seed ^ 2495764536);
+
+            previousDroneBoostEquipmentRechargeCount = 0;
+            previousQualityTier = QualityTier.None;
+            previousEquipmentLocation = EquipmentLocation.invalid;
 
             equipmentDroneSpawners.onEquipmentLost += onEquipmentDroneSpawnerLost;
 
             onInventoryChanged();
 
-            if (Body && Body.inventory)
+            if (body && body.inventory)
             {
-                previousEquipmentLocation = Body.inventory.activeEquipmentLocation;
+                previousEquipmentLocation = body.inventory.activeEquipmentLocation;
 
-                Body.inventory.onInventoryChanged += onInventoryChanged;
-                Body.inventory.onActiveEquipmentLocationChanged += onActiveEquipmentLocationChanged;
+                body.inventory.onInventoryChanged += onInventoryChanged;
+                body.inventory.onActiveEquipmentLocationChanged += onActiveEquipmentLocationChanged;
             }
 
             MasterSummon.onServerMasterSummonGlobal += onServerMasterSummonGlobal;
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             MasterSummon.onServerMasterSummonGlobal -= onServerMasterSummonGlobal;
 
-            if (!ReferenceEquals(Body?.inventory, null))
+            if (!ReferenceEquals(body?.inventory, null))
             {
-                Body.inventory.onInventoryChanged -= onInventoryChanged;
-                Body.inventory.onActiveEquipmentLocationChanged -= onActiveEquipmentLocationChanged;
+                body.inventory.onInventoryChanged -= onInventoryChanged;
+                body.inventory.onActiveEquipmentLocationChanged -= onActiveEquipmentLocationChanged;
             }
 
             // Will invoke onEquipmentLost event for all spawners
             equipmentDroneSpawners.Resize(0, 0);
-            equipmentDroneSpawners.slotCount = 0;
 
             equipmentDroneSpawners.onEquipmentLost -= onEquipmentDroneSpawnerLost;
         }
@@ -248,15 +251,14 @@ namespace ItemQualities.Items
                 return;
             }
 
-            ref readonly ItemQualityCounts stacks = ref Stacks;
+            ref readonly ItemQualityCounts stacks = ref base.stacks;
 
-            uint slotCount = Body.inventory.equipmentSlotCount;
-            uint setCount = Body.inventory.accessibleEquipmentSetCount;
+            uint slotCount = body.inventory.equipmentSlotCount;
+            uint setCount = body.inventory.accessibleEquipmentSetCount;
 
             equipmentDroneSpawners.Resize(slotCount, setCount);
-            equipmentDroneSpawners.slotCount = slotCount;
 
-            EquipmentLocation activeEquipmentLocation = Body.inventory.activeEquipmentLocation;
+            EquipmentLocation activeEquipmentLocation = body.inventory.activeEquipmentLocation;
 
             QualityTier qualityTier = stacks.HighestQuality;
 
@@ -270,7 +272,7 @@ namespace ItemQualities.Items
                 for (uint set = 0; set < setCount; set++)
                 {
                     EquipmentLocation location = new EquipmentLocation { slot = slot, set = set };
-                    EquipmentState equipmentState = Body.inventory.GetEquipment(location);
+                    EquipmentState equipmentState = body.inventory.GetEquipment(location);
 
                     EquipmentIndex droneEquipmentIndex = getDroneHeldEquipmentIndex(equipmentState.equipmentIndex);
 
@@ -283,7 +285,7 @@ namespace ItemQualities.Items
                     {
                         if (shouldHaveSpawner)
                         {
-                            droneSpawner = new EquipmentDroneSpawner(Body.master, ExtraEquipment.QualityEquipmentDroneSpawnCard, 1f, _rng, 1);
+                            droneSpawner = new EquipmentDroneSpawner(body.master, ExtraEquipment.QualityEquipmentDroneSpawnCard, 1f, _rng, 1);
                             droneSpawner.SetHeldEquipmentServer(droneEquipmentIndex);
                             droneSpawner.onDroneSpawnedServer += onDroneSpawnedServer;
 
@@ -333,7 +335,7 @@ namespace ItemQualities.Items
             {
                 int diff = newDroneBoostEquipmentRechargeCount - previousDroneBoostEquipmentRechargeCount;
 
-                MinionOwnership.MinionGroup minionGroup = Body.master ? MinionOwnership.MinionGroup.FindGroup(Body.master.netId) : null;
+                MinionOwnership.MinionGroup minionGroup = body.master ? MinionOwnership.MinionGroup.FindGroup(body.master.netId) : null;
                 if (minionGroup != null)
                 {
                     int minionCount = minionGroup.memberCount;
@@ -429,7 +431,7 @@ namespace ItemQualities.Items
 
         private void onActiveEquipmentLocationChanged()
         {
-            EquipmentLocation activeEquipmentLocation = Body.inventory.activeEquipmentLocation;
+            EquipmentLocation activeEquipmentLocation = body.inventory.activeEquipmentLocation;
             if (activeEquipmentLocation == previousEquipmentLocation)
             {
                 return;
@@ -437,8 +439,8 @@ namespace ItemQualities.Items
 
             if (previousEquipmentLocation.set < equipmentDroneSpawners.setCount && previousEquipmentLocation.slot < equipmentDroneSpawners.slotCount)
             {
-                EquipmentIndex prevLocationEquipmentIndex = getDroneHeldEquipmentIndex(Body.inventory.GetEquipment(previousEquipmentLocation).equipmentIndex);
-                EquipmentIndex activeLocationEquipmentIndex = getDroneHeldEquipmentIndex(Body.inventory.GetEquipment(activeEquipmentLocation).equipmentIndex);
+                EquipmentIndex prevLocationEquipmentIndex = getDroneHeldEquipmentIndex(body.inventory.GetEquipment(previousEquipmentLocation).equipmentIndex);
+                EquipmentIndex activeLocationEquipmentIndex = getDroneHeldEquipmentIndex(body.inventory.GetEquipment(activeEquipmentLocation).equipmentIndex);
 
                 ref EquipmentDroneSpawner prevDroneSpawner = ref equipmentDroneSpawners[previousEquipmentLocation];
                 ref EquipmentDroneSpawner activeDroneSpawner = ref equipmentDroneSpawners[activeEquipmentLocation];

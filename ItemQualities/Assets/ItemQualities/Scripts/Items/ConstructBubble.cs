@@ -61,22 +61,22 @@ namespace ItemQualities.Items
         }
     }
 
-    public sealed class ConstructBubbleQualityItemBehavior : QualityItemBodyBehavior
+    public sealed class ConstructBubbleQualityItemBehavior : QualityItemBodyBehavior, IBodyBehaviorFixedUpdate
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
         private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.ConstructBubble;
 
-        private void FixedUpdate()
+        public void FixedUpdate(float delta)
         {
-            if (!Body.HasBuff(ItemQualitiesContent.Buffs.ConstructBubble) && !Body.HasBuff(ItemQualitiesContent.Buffs.ConstructBubbleCooldown))
+            if (!body.HasBuff(ItemQualitiesContent.Buffs.ConstructBubble) && !body.HasBuff(ItemQualitiesContent.Buffs.ConstructBubbleCooldown))
             {
-                Body.AddBuff(ItemQualitiesContent.Buffs.ConstructBubble);
+                body.AddBuff(ItemQualitiesContent.Buffs.ConstructBubble);
             }
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
-            Body.RemoveBuff(ItemQualitiesContent.Buffs.ConstructBubble);
+            body.RemoveBuff(ItemQualitiesContent.Buffs.ConstructBubble);
         }
     }
 }

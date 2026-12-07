@@ -3,38 +3,36 @@ using RoR2;
 
 namespace ItemQualities.Items
 {
-    public sealed class WarCryOnMultiKillQualityItemBehavior : QualityItemBodyBehavior
+    public sealed class WarCryOnMultiKillQualityItemBehavior : QualityItemBodyBehavior, IBodyBehaviorFixedUpdate
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
-        private static ItemQualityGroup GetItemGroup()
-        {
-            return ItemQualitiesContent.ItemQualityGroups.WarCryOnMultiKill;
-        }
+        private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.WarCryOnMultiKill;
 
         private bool _hadWarCryBuff;
 
-        private bool hasWarCryBuff => Body.HasBuff(RoR2Content.Buffs.WarCryBuff) || Body.HasBuff(RoR2Content.Buffs.TeamWarCry);
+        private bool hasWarCryBuff => body.HasBuff(RoR2Content.Buffs.WarCryBuff) || body.HasBuff(RoR2Content.Buffs.TeamWarCry);
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
-            BodyStats.OnKilledOther += onKilledOther;
+            bodyExtraStats.OnKilledOther += onKilledOther;
 
-            _hadWarCryBuff = false;
+            setWarCryBuffCount(hasWarCryBuff ? bodyExtraStats.EliteKillCount : 0);
+            _hadWarCryBuff = hasWarCryBuff;
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
-            BodyStats.OnKilledOther -= onKilledOther;
+            bodyExtraStats.OnKilledOther -= onKilledOther;
 
             setWarCryBuffCount(0);
         }
 
-        private void FixedUpdate()
+        public void FixedUpdate(float delta)
         {
             bool hasBuff = hasWarCryBuff;
             if (hasBuff != _hadWarCryBuff)
             {
-                setWarCryBuffCount(hasBuff ? BodyStats.EliteKillCount : 0);
+                setWarCryBuffCount(hasBuff ? bodyExtraStats.EliteKillCount : 0);
                 _hadWarCryBuff = hasBuff;
             }
         }
@@ -45,41 +43,39 @@ namespace ItemQualities.Items
             {
                 if (hasWarCryBuff)
                 {
-                    setWarCryBuffCount(BodyStats.EliteKillCount);
+                    setWarCryBuffCount(bodyExtraStats.EliteKillCount);
                 }
             }
         }
 
         protected override void OnStacksChanged()
         {
-            base.OnStacksChanged();
-
-            setWarCryBuffCount(hasWarCryBuff ? BodyStats.EliteKillCount : 0);
+            setWarCryBuffCount(hasWarCryBuff ? bodyExtraStats.EliteKillCount : 0);
         }
 
         private void setWarCryBuffCount(int count)
         {
-            int currentBuffCount = Body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.MultikillWarCryBuff).TotalQualityCount;
+            int currentBuffCount = body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.MultikillWarCryBuff).TotalQualityCount;
             if (currentBuffCount != count)
             {
-                BuffIndex qualityBuffIndex = ItemQualitiesContent.BuffQualityGroups.MultikillWarCryBuff.GetBuffIndex(Stacks.HighestQuality);
+                BuffIndex qualityBuffIndex = ItemQualitiesContent.BuffQualityGroups.MultikillWarCryBuff.GetBuffIndex(stacks.HighestQuality);
 
                 if (currentBuffCount < count)
                 {
                     for (int i = currentBuffCount; i < count; i++)
                     {
-                        Body.AddBuff(qualityBuffIndex);
+                        body.AddBuff(qualityBuffIndex);
                     }
                 }
                 else
                 {
                     for (int i = currentBuffCount; i > count; i--)
                     {
-                        Body.RemoveBuff(qualityBuffIndex);
+                        body.RemoveBuff(qualityBuffIndex);
                     }
                 }
 
-                Body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.MultikillWarCryBuff, Stacks.HighestQuality);
+                body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.MultikillWarCryBuff, stacks.HighestQuality);
             }
         }
     }

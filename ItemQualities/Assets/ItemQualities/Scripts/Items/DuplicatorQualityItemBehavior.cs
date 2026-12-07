@@ -6,20 +6,17 @@ namespace ItemQualities.Items
     public sealed class DuplicatorQualityItemBehavior : QualityItemBodyBehavior
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
-        private static ItemQualityGroup GetItemGroup()
-        {
-            return ItemQualitiesContent.ItemQualityGroups.Duplicator;
-        }
+        private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.Duplicator;
 
         private QualityDuplicatorMinionInventoryController _minionInventoryController;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
-            _minionInventoryController = QualityDuplicatorMinionInventoryController.EnsureMinionInventoryControllerServer(Body.master);
+            _minionInventoryController = QualityDuplicatorMinionInventoryController.EnsureMinionInventoryControllerServer(body.master);
             PickupHooks.OnPickupGlobalServer += onPickupGlobalServer;
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             PickupHooks.OnPickupGlobalServer -= onPickupGlobalServer;
             _minionInventoryController = null;
@@ -27,7 +24,7 @@ namespace ItemQualities.Items
 
         private void onPickupGlobalServer(in PickupDef.GrantContext context)
         {
-            if (!ReferenceEquals(context.body, Body))
+            if (!ReferenceEquals(context.body, body))
                 return;
 
             // Ignore printed or non-permanent items
@@ -42,14 +39,14 @@ namespace ItemQualities.Items
             if (sharedItemIndex == ItemIndex.None)
                 return;
 
-            ref readonly ItemQualityCounts stacks = ref Stacks;
+            ref readonly ItemQualityCounts duplicatorCounts = ref stacks;
 
-            float itemShareChance = (stacks.UncommonCount * 15f) +
-                                    (stacks.RareCount * 30f) +
-                                    (stacks.EpicCount * 50f) +
-                                    (stacks.LegendaryCount * 80f);
+            float itemShareChance = (duplicatorCounts.UncommonCount * 15f) +
+                                    (duplicatorCounts.RareCount * 30f) +
+                                    (duplicatorCounts.EpicCount * 50f) +
+                                    (duplicatorCounts.LegendaryCount * 80f);
 
-            int itemShareStackCount = RollUtil.GetOverflowRoll(itemShareChance, Body.master, false);
+            int itemShareStackCount = RollUtil.GetOverflowRoll(itemShareChance, body.master, false);
             if (itemShareStackCount > 0)
             {
                 _minionInventoryController.GiveItemToMinionsServer(context.position, sharedItemIndex, itemShareStackCount);

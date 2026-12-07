@@ -1,34 +1,30 @@
-﻿using ItemQualities.Utilities.Extensions;
-using RoR2;
+﻿using RoR2;
 
 namespace ItemQualities.Items
 {
     public sealed class FeatherQualityItemBehavior : QualityItemBodyBehavior
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
-        private static ItemQualityGroup GetItemGroup()
-        {
-            return ItemQualitiesContent.ItemQualityGroups.Feather;
-        }
+        private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.Feather;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
             GlobalEventManager.onDeathProcServer += onCharacterDeathGlobal;
-            BodyStats.OnHitGroundServer += onHitGroundServer;
+            bodyExtraStats.OnHitGroundServer += onHitGroundServer;
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             GlobalEventManager.onDeathProcServer -= onCharacterDeathGlobal;
-            BodyStats.OnHitGroundServer -= onHitGroundServer;
+            bodyExtraStats.OnHitGroundServer -= onHitGroundServer;
         }
 
         private void onCharacterDeathGlobal(DamageReport report)
         {
-            if (report.attackerBody != Body || (Body.characterMotor && Body.characterMotor.isGrounded))
+            if (!ReferenceEquals(report.attackerBody, body) || (body.characterMotor && body.characterMotor.isGrounded))
                 return;
 
-            ref readonly ItemQualityCounts feather = ref Stacks;
+            ref readonly ItemQualityCounts feather = ref stacks;
 
             int maxJumps = (feather.UncommonCount * 2) +
                            (feather.RareCount * 4) +
@@ -43,7 +39,7 @@ namespace ItemQualities.Items
 
         private void onHitGroundServer(CharacterMotor.HitGroundInfo info)
         {
-            Body.SetBuffCount(ItemQualitiesContent.Buffs.FeatherExtraJumps.buffIndex, 0);
+            body.SetBuffCount(ItemQualitiesContent.Buffs.FeatherExtraJumps.buffIndex, 0);
         }
     }
 }

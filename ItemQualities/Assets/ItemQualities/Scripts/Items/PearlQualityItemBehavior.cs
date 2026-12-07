@@ -15,14 +15,14 @@ namespace ItemQualities.Items
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server | QualityItemBehaviorUsageFlags.Client)]
         private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.Pearl;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
-            Body.onRecalculateStats += RecalculateStats;
+            body.onRecalculateStats += RecalculateStats;
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
-            Body.onRecalculateStats -= RecalculateStats;
+            body.onRecalculateStats -= RecalculateStats;
         }
 
         private void RecalculateStats(CharacterBody body)

@@ -121,13 +121,12 @@ namespace ItemQualities.Items
 
         protected override void OnStacksChanged()
         {
-            base.OnStacksChanged();
-            Body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.CrowbarCharge, Stacks.HighestQuality);
+            body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.CrowbarCharge, stacks.HighestQuality);
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
-            Body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.CrowbarCharge);
+            body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.CrowbarCharge);
         }
     }
 }

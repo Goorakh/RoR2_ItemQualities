@@ -6,24 +6,19 @@ namespace ItemQualities.Items
     public sealed class AttackSpeedOnCritQualityItemBehavior : QualityItemBodyBehavior
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
-        private static ItemQualityGroup GetItemGroup()
-        {
-            return ItemQualitiesContent.ItemQualityGroups.AttackSpeedOnCrit;
-        }
+        private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.AttackSpeedOnCrit;
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             if (NetworkServer.active)
             {
-                Body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.AttackSpeedOnCrit);
+                body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.AttackSpeedOnCrit);
             }
         }
 
         protected override void OnStacksChanged()
         {
-            base.OnStacksChanged();
-
-            Body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.AttackSpeedOnCrit, Stacks.HighestQuality);
+            body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.AttackSpeedOnCrit, stacks.HighestQuality);
         }
     }
 }

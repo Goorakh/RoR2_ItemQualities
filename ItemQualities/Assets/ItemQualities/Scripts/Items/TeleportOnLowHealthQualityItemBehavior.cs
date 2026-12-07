@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace ItemQualities.Items
 {
-    public sealed class TeleportOnLowHealthQualityItemBehavior : QualityItemBodyBehavior
+    public sealed class TeleportOnLowHealthQualityItemBehavior : QualityItemBodyBehavior, IBodyBehaviorFixedUpdate
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
         private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.TeleportOnLowHealth;
@@ -13,18 +13,24 @@ namespace ItemQualities.Items
 
         private float _barrierTimer;
 
-        private void FixedUpdate()
+        protected override void OnEnable()
         {
-            if (Body.healthComponent.alive && Body.healthComponent.barrier > 0f)
+            _barrierTimer = 0f;
+            calculateCharges();
+        }
+
+        public void FixedUpdate(float delta)
+        {
+            if (body.healthComponent.alive && body.healthComponent.barrier > 0f)
             {
-                _barrierTimer += Time.fixedDeltaTime;
+                _barrierTimer += delta;
                 if (_barrierTimer >= _chargeInterval)
                 {
                     _barrierTimer -= _chargeInterval;
 
-                    if (Body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.TeleportOnLowHealthOrbCharge).TotalQualityCount < _maxCharges)
+                    if (body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.TeleportOnLowHealthOrbCharge).TotalQualityCount < _maxCharges)
                     {
-                        Body.AddUnmanagedBuff(ItemQualitiesContent.BuffQualityGroups.TeleportOnLowHealthOrbCharge.GetBuffIndex(Stacks.HighestQuality));
+                        body.AddUnmanagedBuff(ItemQualitiesContent.BuffQualityGroups.TeleportOnLowHealthOrbCharge.GetBuffIndex(stacks.HighestQuality));
                     }
                 }
             }
@@ -32,9 +38,19 @@ namespace ItemQualities.Items
 
         protected override void OnStacksChanged()
         {
-            base.OnStacksChanged();
+            calculateCharges();
 
-            ref readonly ItemQualityCounts stacks = ref Stacks;
+            QualityTier qualityTier = stacks.HighestQuality;
+
+            if (qualityTier != QualityTier.None)
+            {
+                body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.TeleportOnLowHealthOrbCharge, qualityTier);
+            }
+        }
+
+        private void calculateCharges()
+        {
+            ref readonly ItemQualityCounts stacks = ref base.stacks;
 
             QualityTier qualityTier = stacks.HighestQuality;
 
@@ -68,11 +84,6 @@ namespace ItemQualities.Items
                                     Mathf.Pow(1f - 0.30f, stacks.RareCount) *
                                     Mathf.Pow(1f - 0.50f, stacks.EpicCount) *
                                     Mathf.Pow(1f - 0.75f, stacks.LegendaryCount);
-
-            if (qualityTier != QualityTier.None)
-            {
-                Body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.TeleportOnLowHealthOrbCharge, qualityTier);
-            }
         }
     }
 }

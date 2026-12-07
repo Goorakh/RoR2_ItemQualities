@@ -4,43 +4,42 @@ using UnityEngine.Networking;
 
 namespace ItemQualities.Items
 {
-    public sealed class BonusGoldPackOnKillQualityItemBehavior : QualityItemBodyBehavior
+    public sealed class BonusGoldPackOnKillQualityItemBehavior : QualityItemBodyBehavior, IBodyBehaviorFixedUpdate
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
-        private static ItemQualityGroup GetItemGroup()
-        {
-            return ItemQualitiesContent.ItemQualityGroups.BonusGoldPackOnKill;
-        }
+        private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.BonusGoldPackOnKill;
 
         private uint _lastGoldAmount;
 
         private float _buffRefreshTimer;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
+            _buffRefreshTimer = 0f;
+
             refreshBuff();
-            _lastGoldAmount = Body.master ? Body.master.money : 0;
+            _lastGoldAmount = body.master ? body.master.money : 0;
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             if (NetworkServer.active)
             {
-                for (int i = Body.GetBuffCount(ItemQualitiesContent.Buffs.GoldenGun); i > 0; i--)
+                for (int i = body.GetBuffCount(ItemQualitiesContent.Buffs.GoldenGun); i > 0; i--)
                 {
-                    Body.RemoveBuff(ItemQualitiesContent.Buffs.GoldenGun);
+                    body.RemoveBuff(ItemQualitiesContent.Buffs.GoldenGun);
                 }
             }
         }
 
-        private void FixedUpdate()
+        public void FixedUpdate(float delta)
         {
-            _buffRefreshTimer -= Time.fixedDeltaTime;
+            _buffRefreshTimer -= delta;
             if (_buffRefreshTimer <= 0f)
             {
                 _buffRefreshTimer = 0.2f;
 
-                uint goldAmount = Body.master ? Body.master.money : 0;
+                uint goldAmount = body.master ? body.master.money : 0;
                 if (goldAmount != _lastGoldAmount)
                 {
                     _lastGoldAmount = goldAmount;
@@ -51,13 +50,12 @@ namespace ItemQualities.Items
 
         protected override void OnStacksChanged()
         {
-            base.OnStacksChanged();
             refreshBuff();
         }
 
         private void refreshBuff()
         {
-            ref readonly ItemQualityCounts bonusGoldPackOnKill = ref Stacks;
+            ref readonly ItemQualityCounts bonusGoldPackOnKill = ref stacks;
 
             int maxBuffCount = (20 * bonusGoldPackOnKill.UncommonCount) +
                                (40 * bonusGoldPackOnKill.RareCount) +
@@ -88,13 +86,13 @@ namespace ItemQualities.Items
                     break;
             }
 
-            uint money = Body.master ? Body.master.money : 0;
+            uint money = body.master ? body.master.money : 0;
             int moneyAmountPerBuff = Run.instance.GetDifficultyScaledCost(25, Stage.instance.entryDifficultyCoefficient);
 
             int desiredBuffCount = (int)(targetBuffCountMultiplier * (money / (float)moneyAmountPerBuff));
             int targetBuffCount = Mathf.Min(maxBuffCount, desiredBuffCount);
 
-            int currentBuffCount = Body.GetBuffCount(ItemQualitiesContent.Buffs.GoldenGun);
+            int currentBuffCount = body.GetBuffCount(ItemQualitiesContent.Buffs.GoldenGun);
 
             if (targetBuffCount != currentBuffCount)
             {
@@ -102,14 +100,14 @@ namespace ItemQualities.Items
                 {
                     for (int i = currentBuffCount; i < targetBuffCount; i++)
                     {
-                        Body.AddBuff(ItemQualitiesContent.Buffs.GoldenGun);
+                        body.AddBuff(ItemQualitiesContent.Buffs.GoldenGun);
                     }
                 }
                 else // targetBuffCount < currentBuffCount
                 {
                     for (int i = currentBuffCount; i > targetBuffCount; i--)
                     {
-                        Body.RemoveBuff(ItemQualitiesContent.Buffs.GoldenGun);
+                        body.RemoveBuff(ItemQualitiesContent.Buffs.GoldenGun);
                     }
                 }
             }

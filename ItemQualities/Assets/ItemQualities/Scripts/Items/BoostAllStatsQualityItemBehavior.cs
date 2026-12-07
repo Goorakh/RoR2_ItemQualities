@@ -3,12 +3,11 @@ using RoR2;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using UnityEngine;
 using UnityEngine.Networking;
 
 namespace ItemQualities.Items
 {
-    public sealed class BoostAllStatsQualityItemBehavior : QualityItemBodyBehavior
+    public sealed class BoostAllStatsQualityItemBehavior : QualityItemBodyBehavior, IBodyBehaviorFixedUpdate
     {
         private static BuffIndex[] _validBuffIndices = Array.Empty<BuffIndex>();
 
@@ -30,14 +29,16 @@ namespace ItemQualities.Items
         }
 
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
-        private static ItemQualityGroup GetItemGroup()
-        {
-            return ItemQualitiesContent.ItemQualityGroups.BoostAllStats;
-        }
+        private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.BoostAllStats;
 
         private float _buffCheckTimer = 0f;
 
-        private void OnDisable()
+        protected override void OnEnable()
+        {
+            _buffCheckTimer = 0f;
+        }
+
+        protected override void OnDisable()
         {
             if (NetworkServer.active)
             {
@@ -47,17 +48,15 @@ namespace ItemQualities.Items
 
         protected override void OnStacksChanged()
         {
-            base.OnStacksChanged();
-
-            Body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.BoostAllStatsBuff, Stacks.HighestQuality);
+            body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.BoostAllStatsBuff, stacks.HighestQuality);
         }
 
-        private void FixedUpdate()
+        public void FixedUpdate(float delta)
         {
             if (!NetworkServer.active)
                 return;
 
-            _buffCheckTimer -= Time.fixedDeltaTime;
+            _buffCheckTimer -= delta;
             if (_buffCheckTimer <= 0f)
             {
                 _buffCheckTimer = 0.2f;
@@ -65,7 +64,7 @@ namespace ItemQualities.Items
                 int growthNectarBuffCount = 0;
                 foreach (BuffIndex buffIndex in _validBuffIndices)
                 {
-                    if (Body.HasBuffRaw(buffIndex))
+                    if (body.HasBuffRaw(buffIndex))
                     {
                         growthNectarBuffCount++;
                     }
@@ -77,17 +76,17 @@ namespace ItemQualities.Items
 
         private void setBuffActive(bool active)
         {
-            bool isActive = Body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.BoostAllStatsBuff).TotalQualityCount > 0;
+            bool isActive = body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.BoostAllStatsBuff).TotalQualityCount > 0;
             if (active != isActive)
             {
                 if (active)
                 {
-                    BuffIndex buffIndex = ItemQualitiesContent.BuffQualityGroups.BoostAllStatsBuff.GetBuffIndex(Stacks.HighestQuality);
-                    Body.AddBuff(buffIndex);
+                    BuffIndex buffIndex = ItemQualitiesContent.BuffQualityGroups.BoostAllStatsBuff.GetBuffIndex(stacks.HighestQuality);
+                    body.AddBuff(buffIndex);
                 }
                 else
                 {
-                    Body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.BoostAllStatsBuff);
+                    body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.BoostAllStatsBuff);
                 }
             }
         }

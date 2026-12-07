@@ -1,9 +1,7 @@
-using HG;
 using ItemQualities.Utilities;
 using ItemQualities.Utilities.Extensions;
 using RoR2;
 using RoR2BepInExPack.GameAssetPathsBetter;
-using System.Linq;
 using UnityEngine;
 
 namespace ItemQualities.Items
@@ -29,7 +27,7 @@ namespace ItemQualities.Items
             });
         }
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
             if (++instanceCount == 1)
             {
@@ -40,7 +38,7 @@ namespace ItemQualities.Items
             }
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             if (--instanceCount == 0)
             {

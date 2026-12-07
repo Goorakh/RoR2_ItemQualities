@@ -7,6 +7,7 @@ using R2API;
 using RoR2;
 using RoR2.Navigation;
 using RoR2BepInExPack.GameAssetPathsBetter;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -48,7 +49,7 @@ namespace ItemQualities.Items
         }
     }
 
-    public sealed class TreebotBuddyQualityItemBehavior : QualityItemBodyBehavior
+    public sealed class TreebotBuddyQualityItemBehavior : QualityItemBodyBehavior, IBodyBehaviorFixedUpdate
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
         private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.TreebotBuddy;
@@ -142,19 +143,20 @@ namespace ItemQualities.Items
 
         private readonly float[] _spawnTimers = new float[(int)QualityTier.Count];
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
             _rng = new Xoroshiro128Plus(Run.instance.spawnRng.nextUlong);
+            Array.Fill(_spawnTimers, 0f);
         }
 
-        private void FixedUpdate()
+        public void FixedUpdate(float delta)
         {
             for (QualityTier qualityTier = 0; qualityTier < QualityTier.Count; qualityTier++)
             {
                 ref float spawnTimer = ref _spawnTimers[(int)qualityTier];
-                if (Body.master.IsDeployableSlotAvailable(TreebotBuddy.GetTreebotBuddyDeployableSlot(qualityTier)))
+                if (body.master.IsDeployableSlotAvailable(TreebotBuddy.GetTreebotBuddyDeployableSlot(qualityTier)))
                 {
-                    spawnTimer -= Time.fixedDeltaTime;
+                    spawnTimer -= delta;
                     if (spawnTimer <= 0f)
                     {
                         if (attemptSpawn(qualityTier))
@@ -174,7 +176,7 @@ namespace ItemQualities.Items
         {
             DirectorPlacementRule placementRule = new DirectorPlacementRule
             {
-                position = Body.footPosition,
+                position = body.footPosition,
                 maxDistance = 30f,
                 minDistance = 5f,
                 placementMode = DirectorPlacementRule.PlacementMode.Approximate,
@@ -182,8 +184,8 @@ namespace ItemQualities.Items
 
             DirectorSpawnRequest spawnRequest = new DirectorSpawnRequest(_treebotAiSpawnCard, placementRule, _rng)
             {
-                summonerBodyObject = gameObject,
-                teamIndexOverride = Body.teamComponent.teamIndex,
+                summonerBodyObject = body.gameObject,
+                teamIndexOverride = body.teamComponent.teamIndex,
                 ignoreTeamMemberLimit = true,
                 onSpawnedServer = onSpawnedServer,
             };
@@ -203,7 +205,7 @@ namespace ItemQualities.Items
                 if (deployableSlot != DeployableSlot.None)
                 {
                     Deployable deployable = spawnedMaster.GetComponent<Deployable>();
-                    Body.master.AddDeployable(deployable, deployableSlot);
+                    body.master.AddDeployable(deployable, deployableSlot);
                 }
 
                 CharacterBody spawnedBody = spawnedMaster.GetBody();

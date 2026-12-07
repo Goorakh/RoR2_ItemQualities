@@ -225,7 +225,7 @@ namespace ItemQualities.Items
         {
             orig(self);
 
-            if (self.TryGetComponent(out RoboBallBuddyQualityItemBehavior qualityBehavior))
+            if (QualityItemBodyBehavior.TryGetBehavior(self.body, out RoboBallBuddyQualityItemBehavior qualityBehavior))
             {
                 qualityBehavior.UpdateBuddySpawners(self);
             }
@@ -235,7 +235,7 @@ namespace ItemQualities.Items
         {
             orig(self);
 
-            if (self.TryGetComponent(out RoboBallBuddyQualityItemBehavior qualityBehavior))
+            if (QualityItemBodyBehavior.TryGetBehavior(self.body, out RoboBallBuddyQualityItemBehavior qualityBehavior))
             {
                 qualityBehavior.UpdateBuddySpawners(self);
             }
@@ -307,14 +307,18 @@ namespace ItemQualities.Items
         private RoboBallBuddyInfo _redBuddyInfo = new RoboBallBuddyInfo(DeployableSlot.RoboBallRedBuddy);
         private RoboBallBuddyInfo _greenBuddyInfo = new RoboBallBuddyInfo(DeployableSlot.RoboBallGreenBuddy);
 
-        private void Start()
+        protected override void OnEnable()
         {
             _baseBodyBehavior = GetComponent<RoboBallBuddyBodyBehavior>();
 
+            _redBuddyInfo = new RoboBallBuddyInfo(DeployableSlot.RoboBallRedBuddy);
+            _greenBuddyInfo = new RoboBallBuddyInfo(DeployableSlot.RoboBallGreenBuddy);
+
+            updateBuddiesItemCounts(stacks);
             UpdateBuddySpawners(_baseBodyBehavior);
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             updateBuddiesItemCounts(ItemQualityCounts.zero);
         }
@@ -340,7 +344,7 @@ namespace ItemQualities.Items
                 buddyInfo.DefaultSpawnCard = spawner?.spawnCard;
             }
 
-            refreshBuddySpawnerSpawnCard(ref buddyInfo, Stacks.HighestQuality != QualityTier.None);
+            refreshBuddySpawnerSpawnCard(ref buddyInfo, stacks.HighestQuality != QualityTier.None);
         }
 
         private void refreshBuddySpawnerSpawnCard(ref RoboBallBuddyInfo buddyInfo, bool useQualitySpawnCard)
@@ -359,9 +363,9 @@ namespace ItemQualities.Items
             buddyInfo.Spawner.spawnCard = desiredSpawnCard;
 
             // Spawn card changed, we need to respawn the buddy
-            if (Body.master.deployablesList != null)
+            if (body.master.deployablesList != null)
             {
-                foreach (DeployableInfo deployableInfo in Body.master.deployablesList)
+                foreach (DeployableInfo deployableInfo in body.master.deployablesList)
                 {
                     if (deployableInfo.slot == buddyInfo.DeployableSlot &&
                         deployableInfo.deployable &&
@@ -378,9 +382,7 @@ namespace ItemQualities.Items
 
         protected override void OnStacksChanged()
         {
-            base.OnStacksChanged();
-
-            updateBuddiesItemCounts(Stacks);
+            updateBuddiesItemCounts(stacks);
         }
 
         private void updateBuddiesItemCounts(in ItemQualityCounts roboBallBuddyCounts)
@@ -393,9 +395,9 @@ namespace ItemQualities.Items
         {
             using var _0 = ListPool<CharacterMaster>.RentCollection(out List<CharacterMaster> roboBallBuddyMasters);
 
-            if (Body.master.deployablesList != null)
+            if (body.master && body.master.deployablesList != null)
             {
-                foreach (DeployableInfo deployableInfo in Body.master.deployablesList)
+                foreach (DeployableInfo deployableInfo in body.master.deployablesList)
                 {
                     if (deployableInfo.slot == buddyInfo.DeployableSlot &&
                         deployableInfo.deployable &&

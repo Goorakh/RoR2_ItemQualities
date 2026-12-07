@@ -6,26 +6,28 @@ using UnityEngine;
 
 namespace ItemQualities.Items
 {
-    public sealed class BossDamageBonusQualityItemBehavior : QualityItemBodyBehavior
+    public sealed class BossDamageBonusQualityItemBehavior : QualityItemBodyBehavior, IBodyBehaviorFixedUpdate
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
-        private static ItemQualityGroup GetItemGroup()
-        {
-            return ItemQualitiesContent.ItemQualityGroups.BossDamageBonus;
-        }
+        private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.BossDamageBonus;
 
         private float _updateMiniBossTimer = 0f;
 
-        private void FixedUpdate()
+        protected override void OnEnable()
         {
-            _updateMiniBossTimer -= Time.fixedDeltaTime;
+            _updateMiniBossTimer = 0f;
+        }
+
+        public void FixedUpdate(float delta)
+        {
+            _updateMiniBossTimer -= delta;
 
             if (_updateMiniBossTimer <= 0f)
             {
                 CharacterBody minibossBody = findBestMiniBoss();
                 if (minibossBody)
                 {
-                    ref readonly ItemQualityCounts bossDamageBonus = ref Stacks;
+                    ref readonly ItemQualityCounts bossDamageBonus = ref stacks;
 
                     float markDuration = 10 + (bossDamageBonus.UncommonCount * 5) +
                                               (bossDamageBonus.RareCount * 10) +
@@ -53,7 +55,7 @@ namespace ItemQualities.Items
         {
             CharacterBody highestHealthBody = null;
             TeamMask teamMask = TeamMask.allButNeutral;
-            teamMask.RemoveTeam(Body.teamComponent.teamIndex);
+            teamMask.RemoveTeam(body.teamComponent.teamIndex);
 
             for (TeamIndex teamIndex = 0; (int)teamIndex < TeamsAPICompat.TeamsCount; teamIndex++)
             {
@@ -61,27 +63,27 @@ namespace ItemQualities.Items
                 {
                     foreach (TeamComponent teamComponent in TeamComponent.GetTeamMembers(teamIndex))
                     {
-                        CharacterBody body = teamComponent.body;
-                        if (!body || !body.healthComponent || !body.healthComponent.alive)
+                        CharacterBody targetBody = teamComponent.body;
+                        if (!targetBody || !targetBody.healthComponent || !targetBody.healthComponent.alive)
                             continue;
 
-                        if (body.isBoss)
+                        if (targetBody.isBoss)
                             continue;
 
-                        if (body.HasBuff(ItemQualitiesContent.Buffs.MiniBossCooldown) || body.HasBuff(ItemQualitiesContent.Buffs.MiniBossMarker))
+                        if (targetBody.HasBuff(ItemQualitiesContent.Buffs.MiniBossCooldown) || targetBody.HasBuff(ItemQualitiesContent.Buffs.MiniBossMarker))
                             continue;
 
                         // Exclude masterless stuff, this gets rid of damageable things that arent necessarily enemies, like projectiles or scorcher puddles
-                        if ((body.bodyFlags & CharacterBody.BodyFlags.Masterless) != 0 || !body.master)
+                        if ((targetBody.bodyFlags & CharacterBody.BodyFlags.Masterless) != 0 || !targetBody.master)
                             continue;
 
-                        float sqrDistance = (Body.corePosition - body.corePosition).sqrMagnitude;
+                        float sqrDistance = (body.corePosition - targetBody.corePosition).sqrMagnitude;
                         if (sqrDistance >= 250f * 250f)
                             continue;
 
-                        if (!highestHealthBody || body.healthComponent.fullCombinedHealth > highestHealthBody.healthComponent.fullCombinedHealth)
+                        if (!highestHealthBody || targetBody.healthComponent.fullCombinedHealth > highestHealthBody.healthComponent.fullCombinedHealth)
                         {
-                            highestHealthBody = body;
+                            highestHealthBody = targetBody;
                         }
                     }
                 }

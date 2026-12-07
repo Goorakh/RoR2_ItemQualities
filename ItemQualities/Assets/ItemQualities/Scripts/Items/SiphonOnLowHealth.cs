@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace ItemQualities.Items
 {
-    public sealed class SiphonOnLowHealthQualityItemBehavior : QualityItemBodyBehavior, IOnDamageDealtServerReceiver
+    public sealed class SiphonOnLowHealthQualityItemBehavior : QualityItemBodyBehavior
     {
         private static EffectIndex _explosionEffectIndex = EffectIndex.Invalid;
 
@@ -23,14 +23,26 @@ namespace ItemQualities.Items
 
         private float _accumulatedDamageCoefficient;
 
-        public void OnDamageDealtServer(DamageReport damageReport)
+        protected override void OnEnable()
+        {
+            _accumulatedDamageCoefficient = 0f;
+
+            bodyExtraStats.OnDamageDealtServer += onDamageDealtServer;
+        }
+
+        protected override void OnDisable()
+        {
+            bodyExtraStats.OnDamageDealtServer -= onDamageDealtServer;
+        }
+
+        private void onDamageDealtServer(DamageReport damageReport)
         {
             if (damageReport.damageInfo.inflictor &&
                 damageReport.damageInfo.inflictor.GetComponent<SiphonNearbyController>())
             {
-                _accumulatedDamageCoefficient += damageReport.damageDealt / Body.damage;
+                _accumulatedDamageCoefficient += damageReport.damageDealt / body.damage;
 
-                ref readonly ItemQualityCounts siphonOnLowHealth = ref Stacks;
+                ref readonly ItemQualityCounts siphonOnLowHealth = ref stacks;
 
                 float requiredDamageCoefficient;
                 float explosionRadius;
@@ -59,7 +71,7 @@ namespace ItemQualities.Items
                         break;
                 }
 
-                explosionRadius = ExplodeOnDeath.GetExplosionRadius(explosionRadius, Body);
+                explosionRadius = ExplodeOnDeath.GetExplosionRadius(explosionRadius, body);
 
                 if (requiredDamageCoefficient > 0f && _accumulatedDamageCoefficient > requiredDamageCoefficient)
                 {
@@ -75,7 +87,7 @@ namespace ItemQualities.Items
                     {
                         EffectData effectData = new EffectData
                         {
-                            origin = Body.corePosition,
+                            origin = body.corePosition,
                             scale = explosionRadius,
                         };
 
@@ -87,12 +99,12 @@ namespace ItemQualities.Items
 
                     new BlastAttack
                     {
-                        position = Body.corePosition,
+                        position = body.corePosition,
                         radius = explosionRadius,
-                        attacker = Body.gameObject,
-                        teamIndex = Body.teamComponent.teamIndex,
-                        baseDamage = (thresholdCount * explosionDamageCoefficient) * Body.damage,
-                        crit = Body.RollCrit(),
+                        attacker = body.gameObject,
+                        teamIndex = body.teamComponent.teamIndex,
+                        baseDamage = (thresholdCount * explosionDamageCoefficient) * body.damage,
+                        crit = body.RollCrit(),
                         damageType = damageType,
                         damageColorIndex = DamageColorIndex.Item,
                         procCoefficient = 1f,

@@ -6,24 +6,19 @@ namespace ItemQualities.Items
     public sealed class MoveSpeedOnKillQualityItemBehavior : QualityItemBodyBehavior
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
-        private static ItemQualityGroup GetItemGroup()
-        {
-            return ItemQualitiesContent.ItemQualityGroups.MoveSpeedOnKill;
-        }
+        private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.MoveSpeedOnKill;
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             if (NetworkServer.active)
             {
-                Body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.KillMoveSpeed);
+                body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.KillMoveSpeed);
             }
         }
 
         protected override void OnStacksChanged()
         {
-            base.OnStacksChanged();
-
-            Body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.KillMoveSpeed, Stacks.HighestQuality);
+            body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.KillMoveSpeed, stacks.HighestQuality);
         }
     }
 }

@@ -7,43 +7,38 @@ namespace ItemQualities.Items
     public sealed class ShieldBoosterQualityItemBehavior : QualityItemBodyBehavior
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
-        private static ItemQualityGroup GetItemGroup()
-        {
-            return ItemQualitiesContent.ItemQualityGroups.ShieldBooster;
-        }
+        private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.ShieldBooster;
 
         private float _boosterFraction;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
-            BodyStats.OnTakeDamageServer += onTakeDamageServer;
+            bodyExtraStats.OnTakeDamageServer += onTakeDamageServer;
             ShieldBooster.OnShieldBoosterBreakServerGlobal += onShieldBoosterBreakServerGlobal;
 
             _boosterFraction = 0f;
             updateBuffCount();
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
-            BodyStats.OnTakeDamageServer -= onTakeDamageServer;
+            bodyExtraStats.OnTakeDamageServer -= onTakeDamageServer;
             ShieldBooster.OnShieldBoosterBreakServerGlobal -= onShieldBoosterBreakServerGlobal;
 
-            Body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.ShieldBoosterBuff);
+            body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.ShieldBoosterBuff);
         }
 
         protected override void OnStacksChanged()
         {
-            base.OnStacksChanged();
-
             updateBuffCount();
         }
 
         private void onTakeDamageServer(DamageReport damageReport)
         {
-            if (damageReport.damageDealt > 0f && Body.healthComponent.shield > 0f)
+            if (damageReport.damageDealt > 0f && body.healthComponent.shield > 0f)
             {
                 float damageFractionMultiplier;
-                switch (Stacks.HighestQuality)
+                switch (stacks.HighestQuality)
                 {
                     default:
                     case QualityTier.Uncommon:
@@ -60,7 +55,7 @@ namespace ItemQualities.Items
                         break;
                 }
 
-                float boosterFractionIncrease = Mathf.Min(1f - _boosterFraction, damageFractionMultiplier * (damageReport.damageDealt / Body.healthComponent.fullCombinedHealth));
+                float boosterFractionIncrease = Mathf.Min(1f - _boosterFraction, damageFractionMultiplier * (damageReport.damageDealt / body.healthComponent.fullCombinedHealth));
                 if (boosterFractionIncrease > 0f)
                 {
                     _boosterFraction += boosterFractionIncrease;
@@ -71,7 +66,7 @@ namespace ItemQualities.Items
 
         private void onShieldBoosterBreakServerGlobal(CharacterBody body)
         {
-            if (body == Body)
+            if (ReferenceEquals(body, base.body))
             {
                 _boosterFraction = 0f;
                 updateBuffCount();
@@ -80,9 +75,9 @@ namespace ItemQualities.Items
 
         private void updateBuffCount()
         {
-            ref readonly ItemQualityCounts shieldBooster = ref Stacks;
+            ref readonly ItemQualityCounts shieldBooster = ref stacks;
 
-            int currentBuffCount = Body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.ShieldBoosterBuff).TotalQualityCount;
+            int currentBuffCount = body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.ShieldBoosterBuff).TotalQualityCount;
             int targetBuffCount = Mathf.CeilToInt(_boosterFraction * 100f);
 
             if (targetBuffCount != currentBuffCount)
@@ -92,19 +87,19 @@ namespace ItemQualities.Items
                 {
                     for (int i = currentBuffCount; i > targetBuffCount; i--)
                     {
-                        Body.RemoveBuff(shieldBoosterBuffIndex);
+                        body.RemoveBuff(shieldBoosterBuffIndex);
                     }
                 }
                 else
                 {
                     for (int i = currentBuffCount; i < targetBuffCount; i++)
                     {
-                        Body.AddBuff(shieldBoosterBuffIndex);
+                        body.AddBuff(shieldBoosterBuffIndex);
                     }
                 }
             }
 
-            Body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.ShieldBoosterBuff, shieldBooster.HighestQuality);
+            body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.ShieldBoosterBuff, shieldBooster.HighestQuality);
         }
     }
 }

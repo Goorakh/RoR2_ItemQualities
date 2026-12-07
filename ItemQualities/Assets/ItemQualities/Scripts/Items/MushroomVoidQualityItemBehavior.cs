@@ -5,32 +5,29 @@ using UnityEngine.Networking;
 
 namespace ItemQualities.Items
 {
-    public sealed class MushroomVoidQualityItemBehavior : QualityItemBodyBehavior
+    public sealed class MushroomVoidQualityItemBehavior : QualityItemBodyBehavior, IBodyBehaviorFixedUpdate
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
-        private static ItemQualityGroup GetItemGroup()
-        {
-            return ItemQualitiesContent.ItemQualityGroups.MushroomVoid;
-        }
+        private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.MushroomVoid;
 
         public const float HealOrbSpawnInterval = 1f;
 
         private float _healOrbSpawnTimer;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
             _healOrbSpawnTimer = 0f;
         }
 
-        private void FixedUpdate()
+        public void FixedUpdate(float delta)
         {
-            if (Body.isSprinting)
+            if (body.isSprinting)
             {
-                _healOrbSpawnTimer += Time.fixedDeltaTime;
+                _healOrbSpawnTimer += delta;
                 if (_healOrbSpawnTimer >= HealOrbSpawnInterval)
                 {
                     _healOrbSpawnTimer -= HealOrbSpawnInterval;
-                    StartCoroutine(spawnHealOrb());
+                    body.StartCoroutine(spawnHealOrb());
                 }
             }
             else
@@ -41,12 +38,12 @@ namespace ItemQualities.Items
 
         private IEnumerator spawnHealOrb()
         {
-            Vector3 spawnPosition = Body.corePosition;
+            Vector3 spawnPosition = body.corePosition;
 
             const float SpawnDelay = 0.2f;
             yield return new WaitForSeconds(SpawnDelay);
 
-            ItemQualityCounts mushroomVoid = Stacks;
+            ItemQualityCounts mushroomVoid = stacks;
             if (mushroomVoid.TotalQualityCount <= 0)
                 yield break;
 
@@ -57,7 +54,7 @@ namespace ItemQualities.Items
 
             float healPackSize = Mathf.Pow(healPackSizeBase, 0.25f);
 
-            float flatHealing = Body.maxHealth * ((0.01f * mushroomVoid.UncommonCount) +
+            float flatHealing = body.maxHealth * ((0.01f * mushroomVoid.UncommonCount) +
                                                    (0.03f * mushroomVoid.RareCount) +
                                                    (0.05f * mushroomVoid.EpicCount) +
                                                    (0.10f * mushroomVoid.LegendaryCount));
@@ -69,7 +66,7 @@ namespace ItemQualities.Items
 
             if (healPackObj.TryGetComponent(out TeamFilter teamFilter))
             {
-                teamFilter.teamIndex = Body.teamComponent.teamIndex;
+                teamFilter.teamIndex = body.teamComponent.teamIndex;
             }
 
             HealthPickup healthPickup = healPackObj.GetComponentInChildren<HealthPickup>(true);
@@ -90,9 +87,9 @@ namespace ItemQualities.Items
                 }
 
                 float estimatedTimeToLeavePickupRadius;
-                if (Body.moveSpeed > 0)
+                if (body.moveSpeed > 0)
                 {
-                    estimatedTimeToLeavePickupRadius = gravitateSize / Body.moveSpeed;
+                    estimatedTimeToLeavePickupRadius = gravitateSize / body.moveSpeed;
                 }
                 else
                 {

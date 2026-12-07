@@ -104,29 +104,29 @@ namespace ItemQualities.Items
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
         private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.MinorConstructOnKill;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
             EquipmentSlot.onServerEquipmentActivated += onEquipmentActivated;
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             EquipmentSlot.onServerEquipmentActivated -= onEquipmentActivated;
         }
 
         private void onEquipmentActivated(EquipmentSlot equipmentSlot, EquipmentIndex equipmentIndex)
         {
-            if (!ReferenceEquals(Body.equipmentSlot, equipmentSlot) || equipmentIndex == EquipmentIndex.None)
+            if (!ReferenceEquals(body.equipmentSlot, equipmentSlot) || equipmentIndex == EquipmentIndex.None)
             {
                 return;
             }
 
-            if (Body.master.IsDeployableLimited(DeployableSlot.MinorConstructOnKill))
+            if (body.master.IsDeployableLimited(DeployableSlot.MinorConstructOnKill))
             {
                 return;
             }
 
-            ref readonly ItemQualityCounts minorConstructOnKill = ref Stacks;
+            ref readonly ItemQualityCounts minorConstructOnKill = ref stacks;
 
             float minorConstructChance = minorConstructOnKill.HighestQuality switch
             {
@@ -137,16 +137,16 @@ namespace ItemQualities.Items
                 _ => 0f,
             };
 
-            if (RollUtil.CheckRoll(minorConstructChance, Body.master, false))
+            if (RollUtil.CheckRoll(minorConstructChance, body.master, false))
             {
                 Vector3 direction = Quaternion.AngleAxis(UnityEngine.Random.Range(0, 360), Vector3.up) * Quaternion.AngleAxis(-80f, Vector3.right) * Vector3.forward;
                 FireProjectileInfo fireProjectileInfo = new FireProjectileInfo
                 {
                     projectilePrefab = GlobalEventManager.CommonAssets.minorConstructOnKillProjectile,
-                    position = Body.corePosition,
+                    position = body.corePosition,
                     rotation = Util.QuaternionSafeLookRotation(direction),
                     procChainMask = default(ProcChainMask),
-                    owner = gameObject,
+                    owner = body.gameObject,
                     damage = 0f,
                     crit = false,
                     force = 0f,
@@ -165,13 +165,13 @@ namespace ItemQualities.Items
 
         private GameObject _attachmentInstance;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
             _attachmentInstance = Instantiate(ItemQualitiesContent.NetworkedPrefabs.QualityMinorConstructOnKillAttachment);
-            _attachmentInstance.GetComponent<NetworkedBodyAttachment>().AttachToGameObjectAndSpawn(gameObject);
+            _attachmentInstance.GetComponent<NetworkedBodyAttachment>().AttachToGameObjectAndSpawn(body.gameObject);
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             Destroy(_attachmentInstance);
             _attachmentInstance = null;

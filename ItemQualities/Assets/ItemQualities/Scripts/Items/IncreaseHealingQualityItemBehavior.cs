@@ -1,42 +1,39 @@
 using RoR2;
-using UnityEngine;
-using ItemQualities.Utilities.Extensions;
 
 namespace ItemQualities.Items
 {
-    public class IncreaseHealingQualityBehavior : QualityItemBodyBehavior
+    public class IncreaseHealingQualityBehavior : QualityItemBodyBehavior, IBodyBehaviorFixedUpdate
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
         private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.IncreaseHealing;
 
         private float _healTimer;
-        private CharacterBodyExtraStatsTracker _bodyStats;
 
-        private void Start()
+        protected override void OnEnable()
         {
-            _bodyStats = Body.GetComponentCached<CharacterBodyExtraStatsTracker>();
+            _healTimer = 0f;
         }
 
-        private void FixedUpdate()
+        public void FixedUpdate(float delta)
         {
-            if (Body.HasBuff(RoR2Content.Buffs.Immune) || !_bodyStats)
+            if (body.HasBuff(RoR2Content.Buffs.Immune))
                 return;
 
-            _healTimer -= Time.fixedDeltaTime;
+            _healTimer -= delta;
             
             if (_healTimer < 2)
             {
-                _bodyStats.IncreaseHealingPreImmunityIndicator = true;
+                bodyExtraStats.IncreaseHealingPreImmunityIndicator = true;
 
                 if (_healTimer < 0)
                 {
                     _healTimer = 10;
 
-                    _bodyStats.IncreaseHealingPreImmunityIndicator = false;
-                    if (_bodyStats.IncreaseHealingStoredEnergy >= 1f / 60f)
+                    bodyExtraStats.IncreaseHealingPreImmunityIndicator = false;
+                    if (bodyExtraStats.IncreaseHealingStoredEnergy >= 1f / 60f)
                     {
-                        Body.AddTimedBuff(RoR2Content.Buffs.Immune, _bodyStats.IncreaseHealingStoredEnergy);
-                        _bodyStats.IncreaseHealingStoredEnergy = 0;
+                        body.AddTimedBuff(RoR2Content.Buffs.Immune, bodyExtraStats.IncreaseHealingStoredEnergy);
+                        bodyExtraStats.IncreaseHealingStoredEnergy = 0;
                     }
                 }
             }

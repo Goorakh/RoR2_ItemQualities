@@ -129,20 +129,20 @@ namespace ItemQualities.Items
 
         private bool wasVoid;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
-            wasVoid = (Body.bodyFlags & CharacterBody.BodyFlags.Void) != 0;
+            wasVoid = (body.bodyFlags & CharacterBody.BodyFlags.Void) != 0;
             if (!wasVoid)
             {
-                Body.bodyFlags |= CharacterBody.BodyFlags.Void;
+                body.bodyFlags |= CharacterBody.BodyFlags.Void;
             }
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             if (!wasVoid)
             {
-                Body.bodyFlags &= ~CharacterBody.BodyFlags.Void;
+                body.bodyFlags &= ~CharacterBody.BodyFlags.Void;
             }
         }
     }

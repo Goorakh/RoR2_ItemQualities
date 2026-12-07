@@ -7,20 +7,17 @@ namespace ItemQualities.Items
     public sealed class DronesDropDynamiteQualityItemBehavior : QualityItemBodyBehavior
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
-        private static ItemQualityGroup GetItemGroup()
-        {
-            return ItemQualitiesContent.ItemQualityGroups.DronesDropDynamite;
-        }
+        private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.DronesDropDynamite;
 
         private readonly HashSet<MinionInfo> _trackedMinions = new HashSet<MinionInfo>();
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
             MinionOwnership.onMinionOwnerChangedGlobal += onMinionOwnerChangedGlobal;
 
-            if (Body.master)
+            if (body.master)
             {
-                MinionOwnership.MinionGroup minionGroup = MinionOwnership.MinionGroup.FindGroup(Body.master.netId);
+                MinionOwnership.MinionGroup minionGroup = MinionOwnership.MinionGroup.FindGroup(body.master.netId);
                 if (minionGroup != null)
                 {
                     _trackedMinions.EnsureCapacity(minionGroup.memberCount);
@@ -41,7 +38,7 @@ namespace ItemQualities.Items
             }
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             MinionOwnership.onMinionOwnerChangedGlobal -= onMinionOwnerChangedGlobal;
 
@@ -56,7 +53,7 @@ namespace ItemQualities.Items
         private void onMinionOwnerChangedGlobal(MinionOwnership minionOwnership)
         {
             MinionInfo minionInfo = new MinionInfo(minionOwnership);
-            if (Body.master && minionOwnership.ownerMaster == Body.master)
+            if (body.master && ReferenceEquals(minionOwnership.ownerMaster, body.master))
             {
                 if (_trackedMinions.Add(minionInfo))
                 {

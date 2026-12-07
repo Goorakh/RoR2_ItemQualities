@@ -18,30 +18,27 @@ namespace ItemQualities.Items
         }
 
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Authority)]
-        private static ItemQualityGroup GetItemGroup()
-        {
-            return ItemQualitiesContent.ItemQualityGroups.UtilitySkillMagazine;
-        }
+        private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.UtilitySkillMagazine;
 
         private Run.FixedTimeStamp _lastUtilitySkillRechargeTime;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
             GenericSkillHooks.OnSkillRechargeAuthority += onSkillRechargeAuthority;
-            Body.onSkillActivatedAuthority += onSkillActivatedAuthority;
+            body.onSkillActivatedAuthority += onSkillActivatedAuthority;
 
             _lastUtilitySkillRechargeTime = Run.FixedTimeStamp.negativeInfinity;
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             GenericSkillHooks.OnSkillRechargeAuthority -= onSkillRechargeAuthority;
-            Body.onSkillActivatedAuthority -= onSkillActivatedAuthority;
+            body.onSkillActivatedAuthority -= onSkillActivatedAuthority;
         }
 
         private void onSkillRechargeAuthority(GenericSkill skill)
         {
-            if (Body.skillLocator && skill && skill == Body.skillLocator.utility)
+            if (body.skillLocator && skill && ReferenceEquals(skill, body.skillLocator.utility))
             {
                 _lastUtilitySkillRechargeTime = Run.FixedTimeStamp.now;
             }
@@ -49,9 +46,9 @@ namespace ItemQualities.Items
 
         private void onSkillActivatedAuthority(GenericSkill skill)
         {
-            if (Body.inputBank.skill3.justPressed && Body.skillLocator && skill && skill == Body.skillLocator.utility)
+            if (body.inputBank.skill3.justPressed && body.skillLocator && skill && ReferenceEquals(skill, body.skillLocator.utility))
             {
-                ref readonly ItemQualityCounts utilitySkillMagazine = ref Stacks;
+                ref readonly ItemQualityCounts utilitySkillMagazine = ref stacks;
 
                 float cooldownRefundWindow = 0.1f;
                 float cooldownReductionWindow = cooldownRefundWindow + 0.2f;
@@ -64,7 +61,7 @@ namespace ItemQualities.Items
                     {
                         EffectManager.SpawnEffect(_restockEffectIndex, new EffectData
                         {
-                            origin = Body.corePosition
+                            origin = body.corePosition
                         }, true);
                     }
                 }
