@@ -1,4 +1,5 @@
-﻿using ItemQualities;
+﻿using HG;
+using ItemQualities;
 using ItemQualities.ContentManagement;
 using ItemQualities.Utilities;
 using ItemQualities.Utilities.Extensions;
@@ -7,6 +8,7 @@ using RoR2;
 using RoR2.Audio;
 using RoR2BepInExPack.GameAssetPathsBetter;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.ResourceManagement.AsyncOperations;
 
@@ -162,6 +164,10 @@ namespace EntityStates.RoboBallBuddy
 
         public override void ModifyBullet(BulletAttack bulletAttack)
         {
+            base.ModifyBullet(bulletAttack);
+
+            List<HealthComponent> hitEntities = new List<HealthComponent>();
+
             bulletAttack.radius = _beamRadius;
             bulletAttack.damageType.damageSource = DamageSource.Secondary;
 
@@ -174,7 +180,46 @@ namespace EntityStates.RoboBallBuddy
                 bool canStop = hitInfo.distance >= bulletAttack.radius * minimumBeamDistanceCoefficient;
                 bulletAttack.stopperMask = canStop ? LayerIndex.CommonMasks.bullet : 0;
 
-                return origHitCallback(bulletAttack, ref hitInfo);
+                HealthComponent hitEntity = hitInfo.hitHurtBox ? hitInfo.hitHurtBox.healthComponent : null;
+                if (hitEntity)
+                {
+                    ListUtils.AddIfUnique(hitEntities, hitEntity);
+                }
+
+                bool shouldContinue = origHitCallback(bulletAttack, ref hitInfo);
+
+                if (!shouldContinue)
+                {
+                    // Fire an explosion spanning the beam's radius, avoids the bullet getting caught on terrain and stopping weirdly
+                    BlastAttack blastAttack = new BlastAttack
+                    {
+                        attacker = bulletAttack.owner,
+                        attackOriginPreference = AttackOriginPreference.Attacker,
+                        baseDamage = bulletAttack.damage,
+                        bonusForce = bulletAttack.force * bulletAttack.aimVector,
+                        crit = bulletAttack.isCrit,
+                        damageColorIndex = bulletAttack.damageColorIndex,
+                        damageType = bulletAttack.damageType,
+                        falloffModel = BlastAttack.FalloffModel.None,
+                        losType = BlastAttack.LoSType.None,
+                        physForceFlags = bulletAttack.physForceFlags,
+                        position = hitInfo.point,
+                        procChainMask = bulletAttack.procChainMask,
+                        procCoefficient = bulletAttack.procCoefficient,
+                        radius = bulletAttack.radius,
+                        teamIndex = characterBody.teamComponent.teamIndex,
+                        attackerFiltering = AttackerFiltering.CustomFilter,
+                        filterCallback = filter =>
+                        {
+                            // Don't double hit anything that already was hit by the bullet
+                            return !hitEntities.Contains(filter.healthComponent);
+                        }
+                    };
+
+                    blastAttack.Fire();
+                }
+
+                return shouldContinue;
             }
         }
     }
