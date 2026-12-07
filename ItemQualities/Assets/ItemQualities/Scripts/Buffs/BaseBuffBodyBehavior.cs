@@ -6,28 +6,31 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using UnityEngine;
 using UnityEngine.Networking;
 
 namespace ItemQualities.Buffs
 {
-    internal abstract class BaseBuffBodyBehavior
+    internal abstract class BaseBuffBodyBehavior : BaseBodyBehavior<BaseBuffBodyBehavior, BuffIndex>
     {
-        private static BuffIndex[] _allBuffsToCheck = Array.Empty<BuffIndex>();
+        private static BuffIndex[] allBuffsToCheck = Array.Empty<BuffIndex>();
 
-        private static readonly BuffBehaviorCollection[] _behaviorCollectionsLookup = new BuffBehaviorCollection[(int)BuffBehaviorUsageFlags.All];
+        protected static readonly BodyBehaviorCollection[] behaviorCollectionsLookup = new BodyBehaviorCollection[(int)BuffBehaviorUsageFlags.All];
 
-        private static readonly Dictionary<UnityObjectWrapperKey<CharacterBody>, BodyBehaviorInfo> _bodyBehaviorInfoLookup = new Dictionary<UnityObjectWrapperKey<CharacterBody>, BodyBehaviorInfo>();
+        protected static readonly Dictionary<UnityObjectWrapperKey<CharacterBody>, BodyBehaviorInfo> bodyBehaviorInfoLookup = new Dictionary<UnityObjectWrapperKey<CharacterBody>, BodyBehaviorInfo>();
 
-        private static readonly List<BaseBuffBodyBehavior> instancesList = new List<BaseBuffBodyBehavior>();
+        protected int buffCount { get; private set; }
+
+        protected virtual void OnBuffCountChanged()
+        {
+        }
 
         [SystemInitializer(typeof(BuffCatalog))]
         private static void Init()
         {
-            Span<List<BuffBehaviorDescription>> buffBehaviorDescriptionsByUsageLookup = new List<BuffBehaviorDescription>[(int)BuffBehaviorUsageFlags.All];
-            foreach (ref List<BuffBehaviorDescription> buffBehaviorsDescriptions in buffBehaviorDescriptionsByUsageLookup)
+            Span<List<BodyBehaviorDefinition>> buffBehaviorDefinitionsByUsageLookup = new List<BodyBehaviorDefinition>[(int)BuffBehaviorUsageFlags.All];
+            foreach (ref List<BodyBehaviorDefinition> buffBehaviorsDescriptions in buffBehaviorDefinitionsByUsageLookup)
             {
-                buffBehaviorsDescriptions = new List<BuffBehaviorDescription>();
+                buffBehaviorsDescriptions = new List<BodyBehaviorDefinition>();
             }
 
             foreach (BuffAssociationAttribute buffGroupAttribute in SearchableAttribute.GetInstances<BuffAssociationAttribute>()
@@ -95,8 +98,8 @@ namespace ItemQualities.Buffs
                     {
                         if ((usageFlags & buffBehaviorUsage) != 0)
                         {
-                            List<BuffBehaviorDescription> buffBehaviorDescriptions = buffBehaviorDescriptionsByUsageLookup[(int)usageFlags - 1];
-                            buffBehaviorDescriptions.Add(new BuffBehaviorDescription(targetBuff.buffIndex, buffBehaviorType));
+                            List<BodyBehaviorDefinition> buffBehaviorDefinitions = buffBehaviorDefinitionsByUsageLookup[(int)usageFlags - 1];
+                            buffBehaviorDefinitions.Add(new BodyBehaviorDefinition(targetBuff.buffIndex, buffBehaviorType));
                         }
                     }
                 }
@@ -106,40 +109,40 @@ namespace ItemQualities.Buffs
                 }
             }
 
-            Dictionary<int, FixedSizeArrayPool<BaseBuffBodyBehavior>> behaviorArrayPoolBySizeCache = new Dictionary<int, FixedSizeArrayPool<BaseBuffBodyBehavior>>(buffBehaviorDescriptionsByUsageLookup.Length);
+            Dictionary<int, FixedSizeArrayPool<BaseBuffBodyBehavior>> behaviorArrayPoolBySizeCache = new Dictionary<int, FixedSizeArrayPool<BaseBuffBodyBehavior>>(buffBehaviorDefinitionsByUsageLookup.Length);
 
-            HashSet<BuffIndex> allBuffsToCheck = new HashSet<BuffIndex>(BuffCatalog.buffCount);
+            HashSet<BuffIndex> allBuffsWithBehaviors = new HashSet<BuffIndex>(BuffCatalog.buffCount);
 
             int numRegisteredBehaviors = 0;
 
-            for (int i = 0; i < buffBehaviorDescriptionsByUsageLookup.Length; i++)
+            for (int i = 0; i < buffBehaviorDefinitionsByUsageLookup.Length; i++)
             {
                 BuffBehaviorUsageFlags usageFlags = (BuffBehaviorUsageFlags)(i + 1);
 
-                List<BuffBehaviorDescription> buffBehaviorDescriptionsList = buffBehaviorDescriptionsByUsageLookup[i];
-                BuffBehaviorDescription[] buffBehaviorDescriptions = buffBehaviorDescriptionsList.Count > 0 ? buffBehaviorDescriptionsList.ToArray() : Array.Empty<BuffBehaviorDescription>();
+                List<BodyBehaviorDefinition> buffBehaviorDefinitionsList = buffBehaviorDefinitionsByUsageLookup[i];
+                BodyBehaviorDefinition[] buffBehaviorDefinitions = buffBehaviorDefinitionsList.Count > 0 ? buffBehaviorDefinitionsList.ToArray() : Array.Empty<BodyBehaviorDefinition>();
 
                 FixedSizeArrayPool<BaseBuffBodyBehavior> behaviorsArrayPool = null;
-                if (buffBehaviorDescriptions.Length > 0)
+                if (buffBehaviorDefinitions.Length > 0)
                 {
-                    if (!behaviorArrayPoolBySizeCache.TryGetValue(buffBehaviorDescriptions.Length, out behaviorsArrayPool))
+                    if (!behaviorArrayPoolBySizeCache.TryGetValue(buffBehaviorDefinitions.Length, out behaviorsArrayPool))
                     {
-                        behaviorsArrayPool = new FixedSizeArrayPool<BaseBuffBodyBehavior>(buffBehaviorDescriptions.Length);
-                        behaviorArrayPoolBySizeCache.Add(buffBehaviorDescriptions.Length, behaviorsArrayPool);
+                        behaviorsArrayPool = new FixedSizeArrayPool<BaseBuffBodyBehavior>(buffBehaviorDefinitions.Length);
+                        behaviorArrayPoolBySizeCache.Add(buffBehaviorDefinitions.Length, behaviorsArrayPool);
                     }
 
-                    Array.Sort(buffBehaviorDescriptions, (x, y) => x.BuffIndex - y.BuffIndex);
+                    Array.Sort(buffBehaviorDefinitions, (x, y) => x.description - y.description);
                 }
 
-                _behaviorCollectionsLookup[i] = new BuffBehaviorCollection(buffBehaviorDescriptions, behaviorsArrayPool);
-                numRegisteredBehaviors += buffBehaviorDescriptions.Length;
+                behaviorCollectionsLookup[i] = new BodyBehaviorCollection(buffBehaviorDefinitions, behaviorsArrayPool);
+                numRegisteredBehaviors += buffBehaviorDefinitions.Length;
 
-                foreach (BuffBehaviorDescription behaviorDescription in buffBehaviorDescriptions)
+                foreach (BodyBehaviorDefinition behaviorDefinition in buffBehaviorDefinitions)
                 {
-                    allBuffsToCheck.Add(behaviorDescription.BuffIndex);
+                    allBuffsWithBehaviors.Add(behaviorDefinition.description);
                 }
 
-                Log.Debug($"({usageFlags}) behaviors: [{string.Join(", ", buffBehaviorDescriptions.Select(b => b.BehaviorType.Name))}]");
+                Log.Debug($"({usageFlags}) behaviors: [{string.Join(", ", buffBehaviorDefinitions.Select(b => b.behaviorType.Name))}]");
             }
 
             Log.Debug($"Collected {numRegisteredBehaviors} buff behavior type(s)");
@@ -151,10 +154,10 @@ namespace ItemQualities.Buffs
                 BuffHooks.OnBodyBuffCountChangedGlobal += onBodyBuffCountChangedGlobal;
             }
 
-            if (allBuffsToCheck.Count > 0)
+            if (allBuffsWithBehaviors.Count > 0)
             {
-                _allBuffsToCheck = allBuffsToCheck.ToArray();
-                Array.Sort(_allBuffsToCheck);
+                allBuffsToCheck = allBuffsWithBehaviors.ToArray();
+                Array.Sort(allBuffsToCheck);
             }
         }
 
@@ -188,19 +191,19 @@ namespace ItemQualities.Buffs
 
         private static void onBodyStartGlobal(CharacterBody body)
         {
-            if (!_bodyBehaviorInfoLookup.ContainsKey(body))
+            if (!bodyBehaviorInfoLookup.ContainsKey(body))
             {
                 int behaviorCollectionIndex = getBehaviorCollectionIndex(body);
-                if (ArrayUtils.IsInBounds(_behaviorCollectionsLookup, behaviorCollectionIndex))
+                if (ArrayUtils.IsInBounds(behaviorCollectionsLookup, behaviorCollectionIndex))
                 {
-                    ref readonly BuffBehaviorCollection behaviorCollection = ref _behaviorCollectionsLookup[behaviorCollectionIndex];
-                    if (behaviorCollection.BehaviorsArrayPool != null)
+                    ref readonly BodyBehaviorCollection behaviorCollection = ref behaviorCollectionsLookup[behaviorCollectionIndex];
+                    if (behaviorCollection.behaviorsArrayPool != null)
                     {
-                        BaseBuffBodyBehavior[] buffBehaviors = behaviorCollection.BehaviorsArrayPool.Request();
-                        BodyBehaviorInfo bodyBehaviorInfo = new BodyBehaviorInfo(buffBehaviors, behaviorCollectionIndex);
+                        BaseBuffBodyBehavior[] buffBehaviors = behaviorCollection.behaviorsArrayPool.Request();
+                        BodyBehaviorInfo bodyBehaviorInfo = new BodyBehaviorInfo(body, buffBehaviors, behaviorCollectionIndex);
 
-                        _bodyBehaviorInfoLookup.Add(body, bodyBehaviorInfo);
-                        refreshBodyBuffBehaviors(body, bodyBehaviorInfo);
+                        bodyBehaviorInfoLookup.Add(body, bodyBehaviorInfo);
+                        refreshBodyBuffBehaviors(bodyBehaviorInfo);
                     }
                 }
             }
@@ -208,110 +211,101 @@ namespace ItemQualities.Buffs
 
         private static void onBodyDestroyGlobal(CharacterBody body)
         {
-            if (_bodyBehaviorInfoLookup.Remove(body, out BodyBehaviorInfo bodyBehaviorInfo))
+            if (bodyBehaviorInfoLookup.Remove(body, out BodyBehaviorInfo bodyBehaviorInfo))
             {
-                for (int i = 0; i < bodyBehaviorInfo.Behaviors.Length; i++)
+                for (int i = 0; i < bodyBehaviorInfo.behaviors.Length; i++)
                 {
-                    ref BaseBuffBodyBehavior buffBehavior = ref bodyBehaviorInfo.Behaviors[i];
+                    ref BaseBuffBodyBehavior buffBehavior = ref bodyBehaviorInfo.behaviors[i];
                     if (buffBehavior != null)
                     {
-                        buffBehavior.OnDisable();
+                        if (buffBehavior.enabled)
+                        {
+                            buffBehavior.Disable();
+                        }
+
                         buffBehavior = null;
                     }
                 }
 
-                _behaviorCollectionsLookup[bodyBehaviorInfo.CollectionIndex].BehaviorsArrayPool?.Return(bodyBehaviorInfo.Behaviors, true);
+                behaviorCollectionsLookup[bodyBehaviorInfo.lookupIndex].behaviorsArrayPool?.Return(bodyBehaviorInfo.behaviors, true);
             }
         }
 
         private static void onBodyBuffCountChangedGlobal(CharacterBody body, BuffIndex buffIndex, int newCount)
         {
-            if (Array.BinarySearch(_allBuffsToCheck, buffIndex) < 0)
+            if (Array.BinarySearch(allBuffsToCheck, buffIndex) < 0)
             {
                 // Early out if the changed buff has no behaviors associated with it
                 return;
             }
 
-            if (_bodyBehaviorInfoLookup.TryGetValue(body, out BodyBehaviorInfo bodyBehaviorInfo))
+            if (bodyBehaviorInfoLookup.TryGetValue(body, out BodyBehaviorInfo bodyBehaviorInfo))
             {
-                ref readonly BuffBehaviorCollection behaviorCollection = ref _behaviorCollectionsLookup[bodyBehaviorInfo.CollectionIndex];
-                ReadOnlySpan<BuffBehaviorDescription> behaviorDescriptions = behaviorCollection.BehaviorDescriptions.AsSpan();
-                int behaviorIndex = behaviorDescriptions.BinarySearch(new BuffBehaviorDescription.BuffIndexCompareHelper(buffIndex));
+                ref readonly BodyBehaviorCollection behaviorCollection = ref behaviorCollectionsLookup[bodyBehaviorInfo.lookupIndex];
+                ReadOnlySpan<BodyBehaviorDefinition> behaviorDefinitions = behaviorCollection.behaviorDefinitions.AsSpan();
+                int behaviorIndex = behaviorDefinitions.BinarySearch(new BehaviorDescriptionCompareHelper(buffIndex));
                 if (behaviorIndex >= 0)
                 {
-                    refreshBodyBuffBehavior(body, ref bodyBehaviorInfo.Behaviors[behaviorIndex], behaviorDescriptions[behaviorIndex]);
+                    refreshBodyBuffBehavior(bodyBehaviorInfo, ref bodyBehaviorInfo.behaviors[behaviorIndex], behaviorDefinitions[behaviorIndex]);
                 }
 
                 // If behaviorIndex is not found, then that means this buff has no behavior on the body's current usage context, so there is nothing to do
             }
         }
 
-        private static void refreshBodyBuffBehaviors(CharacterBody body, in BodyBehaviorInfo bodyBehaviorInfo)
+        private static void refreshBodyBuffBehaviors(BodyBehaviorInfo bodyBehaviorInfo)
         {
-            if (body)
+            if (bodyBehaviorInfo?.body)
             {
-                ref readonly BuffBehaviorCollection behaviorCollection = ref _behaviorCollectionsLookup[bodyBehaviorInfo.CollectionIndex];
+                ref readonly BodyBehaviorCollection behaviorCollection = ref behaviorCollectionsLookup[bodyBehaviorInfo.lookupIndex];
 
-                for (int i = 0; i < behaviorCollection.BehaviorDescriptions.Length; i++)
+                for (int i = 0; i < behaviorCollection.behaviorDefinitions.Length; i++)
                 {
-                    ref readonly BuffBehaviorDescription behaviorDescription = ref behaviorCollection.BehaviorDescriptions[i];
+                    ref readonly BodyBehaviorDefinition behaviorDefinition = ref behaviorCollection.behaviorDefinitions[i];
 
-                    refreshBodyBuffBehavior(body, ref bodyBehaviorInfo.Behaviors[i], behaviorDescription);
+                    refreshBodyBuffBehavior(bodyBehaviorInfo, ref bodyBehaviorInfo.behaviors[i], behaviorDefinition);
                 }
             }
             else
             {
-                for (int i = 0; i < bodyBehaviorInfo.Behaviors.Length; i++)
+                for (int i = 0; i < bodyBehaviorInfo.behaviors.Length; i++)
                 {
-                    ref BaseBuffBodyBehavior buffBehavior = ref bodyBehaviorInfo.Behaviors[i];
+                    ref BaseBuffBodyBehavior buffBehavior = ref bodyBehaviorInfo.behaviors[i];
                     if (buffBehavior != null)
                     {
-                        buffBehavior.OnDisable();
-                        buffBehavior = null;
+                        if (buffBehavior.enabled)
+                        {
+                            buffBehavior.Disable();
+                        }
                     }
                 }
             }
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static void refreshBodyBuffBehavior(CharacterBody body, ref BaseBuffBodyBehavior buffBehavior, in BuffBehaviorDescription behaviorDescription)
+        private static void refreshBodyBuffBehavior(BodyBehaviorInfo bodyBehaviorInfo, ref BaseBuffBodyBehavior buffBehavior, in BodyBehaviorDefinition behaviorDefinition)
         {
-            updateBuffStacks(body, ref buffBehavior, behaviorDescription.BehaviorType, body.GetBuffCount(behaviorDescription.BuffIndex));
+            updateBuffStacks(bodyBehaviorInfo, ref buffBehavior, behaviorDefinition.behaviorType, bodyBehaviorInfo.body.GetBuffCount(behaviorDefinition.description));
         }
 
-        private static void updateBuffStacks(CharacterBody body, ref BaseBuffBodyBehavior buffBehavior, Type buffBehaviorType, int buffCount)
+        private static void updateBuffStacks(BodyBehaviorInfo bodyBehaviorInfo, ref BaseBuffBodyBehavior buffBehavior, Type buffBehaviorType, int buffCount)
         {
-            bool hasBehavior = buffBehavior != null;
+            bool hasBehavior = buffBehavior != null && buffBehavior.enabled;
             bool shouldHaveBehavior = buffCount > 0;
 
             if (hasBehavior != shouldHaveBehavior)
             {
                 if (shouldHaveBehavior)
                 {
-                    buffBehavior = (BaseBuffBodyBehavior)Activator.CreateInstance(buffBehaviorType);
-                    buffBehavior.body = body;
+                    buffBehavior ??= CreateBodyBehavior(buffBehaviorType, bodyBehaviorInfo);
                     buffBehavior.buffCount = buffCount;
-                    buffBehavior.OnEnable();
-
-                    instancesList.Add(buffBehavior);
-                    if (instancesList.Count == 1)
-                    {
-                        RoR2Application.onFixedUpdate += staticFixedUpdate;
-                    }
+                    buffBehavior.Enable();
 
                     hasBehavior = true;
                 }
                 else
                 {
-                    instancesList.Remove(buffBehavior);
-
-                    buffBehavior.OnDisable();
-                    buffBehavior = null;
-
-                    if (instancesList.Count == 0)
-                    {
-                        RoR2Application.onFixedUpdate -= staticFixedUpdate;
-                    }
+                    buffBehavior.Disable();
 
                     hasBehavior = false;
                 }
@@ -323,86 +317,18 @@ namespace ItemQualities.Buffs
             }
         }
 
-        private static void staticFixedUpdate()
+        private readonly struct BehaviorDescriptionCompareHelper : IComparable<BodyBehaviorDefinition>
         {
-            float deltaTime = Time.fixedDeltaTime;
+            public readonly BuffIndex buffIndex;
 
-            foreach (BaseBuffBodyBehavior buffBehavior in instancesList)
+            public BehaviorDescriptionCompareHelper(BuffIndex buffIndex)
             {
-                buffBehavior.FixedUpdate(deltaTime);
-            }
-        }
-
-        protected CharacterBody body { get; private set; }
-        protected int buffCount { get; private set; }
-
-        protected virtual void OnEnable()
-        {
-        }
-
-        protected virtual void FixedUpdate(float delta)
-        {
-        }
-
-        protected virtual void OnDisable()
-        {
-        }
-
-        protected virtual void OnBuffCountChanged()
-        {
-        }
-
-        private readonly struct BodyBehaviorInfo
-        {
-            public readonly BaseBuffBodyBehavior[] Behaviors;
-
-            public readonly int CollectionIndex;
-
-            public BodyBehaviorInfo(BaseBuffBodyBehavior[] behaviors, int collectionIndex)
-            {
-                Behaviors = behaviors;
-                CollectionIndex = collectionIndex;
-            }
-        }
-
-        private readonly struct BuffBehaviorDescription
-        {
-            public readonly BuffIndex BuffIndex;
-
-            public readonly Type BehaviorType;
-
-            public BuffBehaviorDescription(BuffIndex buffIndex, Type qualityBuffBehaviorType)
-            {
-                BuffIndex = buffIndex;
-                BehaviorType = qualityBuffBehaviorType;
+                this.buffIndex = buffIndex;
             }
 
-            public readonly struct BuffIndexCompareHelper : IComparable<BuffBehaviorDescription>
+            public int CompareTo(BodyBehaviorDefinition other)
             {
-                public readonly BuffIndex buffIndex;
-
-                public BuffIndexCompareHelper(BuffIndex buffIndex)
-                {
-                    this.buffIndex = buffIndex;
-                }
-
-                public readonly int CompareTo(BuffBehaviorDescription other)
-                {
-                    return buffIndex - other.BuffIndex;
-                }
-            }
-        }
-
-        private readonly struct BuffBehaviorCollection
-        {
-            public readonly BuffBehaviorDescription[] BehaviorDescriptions;
-
-            public readonly FixedSizeArrayPool<BaseBuffBodyBehavior> BehaviorsArrayPool;
-
-            public BuffBehaviorCollection(BuffBehaviorDescription[] behaviorDescriptions, FixedSizeArrayPool<BaseBuffBodyBehavior> behaviorsArrayPool)
-            {
-                BehaviorDescriptions = behaviorDescriptions;
-                BehaviorsArrayPool = behaviorsArrayPool;
+                return buffIndex - other.description;
             }
         }
 

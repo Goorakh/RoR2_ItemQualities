@@ -157,21 +157,21 @@ namespace ItemQualities.Items
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Authority)]
         private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.MoreMissile;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
-            Body.onSkillActivatedAuthority += onSkillActivatedAuthority;
+            body.onSkillActivatedAuthority += onSkillActivatedAuthority;
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
-            Body.onSkillActivatedAuthority -= onSkillActivatedAuthority;
+            body.onSkillActivatedAuthority -= onSkillActivatedAuthority;
         }
 
         private void onSkillActivatedAuthority(GenericSkill skill)
         {
             if (skill.baseRechargeInterval >= 5f)
             {
-                float damageCoefficient = Stacks.HighestQuality switch
+                float damageCoefficient = stacks.HighestQuality switch
                 {
                     QualityTier.Uncommon => 0.5f,
                     QualityTier.Rare => 1.0f,
@@ -180,9 +180,9 @@ namespace ItemQualities.Items
                     _ => 0f
                 };
 
-                float damage = Body.damage * damageCoefficient;
+                float damage = body.damage * damageCoefficient;
 
-                MissileUtils.FireMissile(Body.corePosition, Body, new ProcChainMask(), null, damage, Body.RollCrit(), _missileProjectilePrefab, DamageColorIndex.Item, false);
+                MissileUtils.FireMissile(body.corePosition, body, new ProcChainMask(), null, damage, body.RollCrit(), _missileProjectilePrefab, DamageColorIndex.Item, false);
             }
         }
     }

@@ -5,11 +5,10 @@ using RoR2.Items;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using UnityEngine;
 
 namespace ItemQualities.Items
 {
-    public sealed class DroneWeaponsQualityItemBehavior : QualityItemBodyBehavior
+    public sealed class DroneWeaponsQualityItemBehavior : QualityItemBodyBehavior, IBodyBehaviorFixedUpdate
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
         private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.DroneWeapons;
@@ -22,14 +21,19 @@ namespace ItemQualities.Items
 
         private float droneReviveRollTimer;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
+            prevDroneCommanderQualityTier = QualityTier.None;
+            droneReviveRollTimer = 0f;
+
             currentReviveMinionMasters = ListPool<CharacterMaster>.RentCollection();
 
             MasterSummon.onServerMasterSummonGlobal += onServerMasterSummonGlobal;
+
+            setDroneCommanderQualityTier(stacks.HighestQuality);
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             MasterSummon.onServerMasterSummonGlobal -= onServerMasterSummonGlobal;
             setDroneCommanderQualityTier(QualityTier.None);
@@ -40,14 +44,14 @@ namespace ItemQualities.Items
             currentReviveMinionMasters = ListPool<CharacterMaster>.ReturnCollection(currentReviveMinionMasters);
         }
 
-        private void FixedUpdate()
+        public void FixedUpdate(float delta)
         {
-            droneReviveRollTimer += Time.fixedDeltaTime;
+            droneReviveRollTimer += delta;
             if (droneReviveRollTimer >= droneReviveRollInterval)
             {
                 droneReviveRollTimer = 0f;
 
-                ref readonly ItemQualityCounts droneWeapons = ref Stacks;
+                ref readonly ItemQualityCounts droneWeapons = ref stacks;
 
                 float droneReviveChance;
                 switch (droneWeapons.HighestQuality)
@@ -72,7 +76,7 @@ namespace ItemQualities.Items
 
                 using var _ = ListPool<CharacterMaster>.RentCollection(out List<CharacterMaster> reviveMinionMasters);
 
-                MinionOwnership.MinionGroup minionGroup = MinionOwnership.MinionGroup.FindGroup(Body.master.netId);
+                MinionOwnership.MinionGroup minionGroup = MinionOwnership.MinionGroup.FindGroup(body.master.netId);
                 if (minionGroup != null)
                 {
                     for (int i = 0; i < minionGroup.memberCount; i++)
@@ -83,7 +87,7 @@ namespace ItemQualities.Items
                             CharacterBody minionBody = minionMaster.GetBody();
                             if (minionBody && (minionBody.bodyFlags & CharacterBody.BodyFlags.Mechanical) != 0 && minionBody.healthComponent.alive)
                             {
-                                if (Util.CheckRoll(droneReviveChance, Body.master.luck, null))
+                                if (Util.CheckRoll(droneReviveChance, body.master.luck, null))
                                 {
                                     reviveMinionMasters.Add(minionMaster);
                                 }
@@ -124,21 +128,21 @@ namespace ItemQualities.Items
 
         private void onServerMasterSummonGlobal(MasterSummon.MasterSummonReport summonReport)
         {
-            if (!ReferenceEquals(Body, summonReport.leaderBodyInstance))
+            if (!ReferenceEquals(body, summonReport.leaderBodyInstance))
                 return;
 
             Inventory summonInventory = summonReport.summonMasterInstance ? summonReport.summonMasterInstance.inventory : null;
 
             if (summonReport.summonBodyInstance && (summonReport.summonBodyInstance.bodyFlags & CharacterBody.BodyFlags.Mechanical) != 0)
             {
-                ref readonly ItemQualityCounts droneWeapons = ref Stacks;
+                ref readonly ItemQualityCounts droneWeapons = ref stacks;
 
                 float eliteChance = (droneWeapons.UncommonCount * 10f) +
                                     (droneWeapons.RareCount * 25f) +
                                     (droneWeapons.EpicCount * 50f) +
                                     (droneWeapons.LegendaryCount * 75f);
 
-                int eliteCount = RollUtil.GetOverflowRoll(eliteChance, Body.master, false);
+                int eliteCount = RollUtil.GetOverflowRoll(eliteChance, body.master, false);
                 if (eliteCount > 0)
                 {
                     if (summonInventory)
@@ -151,9 +155,7 @@ namespace ItemQualities.Items
 
         protected override void OnStacksChanged()
         {
-            base.OnStacksChanged();
-
-            setDroneCommanderQualityTier(Stacks.HighestQuality);
+            setDroneCommanderQualityTier(stacks.HighestQuality);
         }
 
         private void setDroneCommanderQualityTier(QualityTier qualityTier)
@@ -164,9 +166,9 @@ namespace ItemQualities.Items
             ItemIndex fromItemIndex = ItemQualitiesContent.ItemQualityGroups.QualityTier.GetItemIndex(prevDroneCommanderQualityTier);
             ItemIndex toItemIndex = ItemQualitiesContent.ItemQualityGroups.QualityTier.GetItemIndex(qualityTier);
 
-            if (Body.master.deployablesList != null)
+            if (body.master.deployablesList != null)
             {
-                foreach (DeployableInfo deployableInfo in Body.master.deployablesList)
+                foreach (DeployableInfo deployableInfo in body.master.deployablesList)
                 {
                     if (deployableInfo.slot == DeployableSlot.DroneWeaponsDrone &&
                         deployableInfo.deployable &&

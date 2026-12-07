@@ -3,22 +3,22 @@ using UnityEngine;
 
 namespace ItemQualities.Items
 {
-    public sealed class NovaOnLowHealthQualityItemBehavior : QualityItemBodyBehavior
+    public sealed class NovaOnLowHealthQualityItemBehavior : QualityItemBodyBehavior, IBodyBehaviorFixedUpdate
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
         private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.NovaOnLowHealth;
 
         private GameObject _attachmentInstance;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
-            _attachmentInstance = Instantiate(ItemQualitiesContent.NetworkedPrefabs.VagrantNovaItemQualityAttachment, transform.position, transform.rotation);
-            _attachmentInstance.GetComponent<NetworkedBodyAttachment>().AttachToGameObjectAndSpawn(gameObject);
+            _attachmentInstance = Instantiate(ItemQualitiesContent.NetworkedPrefabs.VagrantNovaItemQualityAttachment);
+            _attachmentInstance.GetComponent<NetworkedBodyAttachment>().AttachToGameObjectAndSpawn(body.gameObject);
         }
 
-        private void FixedUpdate()
+        public void FixedUpdate(float delta)
         {
-            if (!Body.healthComponent.alive)
+            if (!body.healthComponent.alive)
             {
                 if (!ReferenceEquals(_attachmentInstance, null))
                 {
@@ -28,7 +28,7 @@ namespace ItemQualities.Items
             }
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             if (!ReferenceEquals(_attachmentInstance, null))
             {

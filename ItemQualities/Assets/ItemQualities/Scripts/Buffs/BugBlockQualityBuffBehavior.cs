@@ -13,34 +13,16 @@ namespace ItemQualities.Buffs
 
         private GameObject _swarmAttachmentObj;
 
-        private void OnDisable()
+        protected override void OnEnable()
         {
-            setSwarmAttachmentActive(false);
+            _swarmAttachmentObj = Instantiate(ItemQualitiesContent.NetworkedPrefabs.BugSwarmController);
+            _swarmAttachmentObj.GetComponent<NetworkedBodyAttachment>().AttachToGameObjectAndSpawn(body.gameObject);
         }
 
-        protected override void OnStacksChanged()
+        protected override void OnDisable()
         {
-            base.OnStacksChanged();
-
-            setSwarmAttachmentActive(Stacks.TotalQualityCount > 0);
-        }
-
-        private void setSwarmAttachmentActive(bool shouldBeActive)
-        {
-            bool hasSwarmActive = _swarmAttachmentObj;
-            if (hasSwarmActive != shouldBeActive)
-            {
-                if (shouldBeActive)
-                {
-                    _swarmAttachmentObj = Instantiate(ItemQualitiesContent.NetworkedPrefabs.BugSwarmController);
-                    _swarmAttachmentObj.GetComponent<NetworkedBodyAttachment>().AttachToGameObjectAndSpawn(gameObject);
-                }
-                else
-                {
-                    Destroy(_swarmAttachmentObj);
-                    _swarmAttachmentObj = null;
-                }
-            }
+            Destroy(_swarmAttachmentObj);
+            _swarmAttachmentObj = null;
         }
     }
 }

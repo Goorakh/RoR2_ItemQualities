@@ -8,7 +8,6 @@ using RoR2;
 using RoR2BepInExPack.GameAssetPathsBetter;
 using System;
 using UnityEngine;
-using UnityEngine.Networking;
 
 namespace ItemQualities.Elites
 {
@@ -180,39 +179,55 @@ namespace ItemQualities.Elites
         }
     }
 
-    public sealed class AffixVoidQualityBehavior : QualityBuffBodyBehavior
+    public sealed class AffixVoidQualityBehavior : QualityBuffBodyBehavior, IBodyBehaviorFixedUpdate
     {
         [BuffGroupAssociation(QualityBuffBehaviorUsageFlags.Server)]
         private static BuffQualityGroup GetBuffGroup() => ItemQualitiesContent.BuffQualityGroups.EliteVoid;
 
         private GameObject attachmentInstance;
+        private TeamFilter attachmentTeamFilter;
         private SphereZone attachmentSphereZone;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
             attachmentInstance = Instantiate(ItemQualitiesContent.NetworkedPrefabs.EliteVoidQualityAttachment);
-            attachmentInstance.GetComponent<NetworkedBodyAttachment>().AttachToGameObjectAndSpawn(gameObject);
+            attachmentInstance.GetComponent<NetworkedBodyAttachment>().AttachToGameObjectAndSpawn(body.gameObject);
 
             attachmentSphereZone = attachmentInstance.GetComponent<SphereZone>();
+
+            attachmentTeamFilter = attachmentInstance.GetComponent<TeamFilter>();
+            attachmentTeamFilter.teamIndex = body.teamComponent.teamIndex;
+
+            TeamComponent.onJoinTeamGlobal += onJoinTeamGlobal;
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
-            if (attachmentInstance)
-            {
-                NetworkServer.Destroy(attachmentInstance);
-            }
+            Destroy(attachmentInstance);
+            attachmentInstance = null;
+            attachmentSphereZone = null;
+            attachmentTeamFilter = null;
+
+            TeamComponent.onJoinTeamGlobal -= onJoinTeamGlobal;
         }
 
-        private void FixedUpdate()
+        public void FixedUpdate(float delta)
         {
             syncStatsToAttachment();
+        }
+
+        private void onJoinTeamGlobal(TeamComponent teamComponent, TeamIndex newTeam)
+        {
+            if (ReferenceEquals(teamComponent, body.teamComponent))
+            {
+                attachmentTeamFilter.teamIndex = newTeam;
+            }
         }
 
         private void syncStatsToAttachment()
         {
             float radius = 0f;
-            switch (Stacks.HighestQuality)
+            switch (stacks.HighestQuality)
             {
                 case QualityTier.Uncommon:
                     radius = 10f;
@@ -228,7 +243,7 @@ namespace ItemQualities.Elites
                     break;
             }
 
-            updateFogZoneRadius(Body.radius + radius);
+            updateFogZoneRadius(body.radius + radius);
         }
 
         private void updateFogZoneRadius(float radius)

@@ -14,7 +14,7 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 
 namespace ItemQualities.Items
 {
-    public sealed class IgniteOnKillQualityItemBehavior : QualityItemBodyBehavior
+    public sealed class IgniteOnKillQualityItemBehavior : QualityItemBodyBehavior, IBodyBehaviorFixedUpdate
     {
         private static GameObject _fireAuraPrefab;
 
@@ -91,42 +91,39 @@ namespace ItemQualities.Items
         }
 
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
-        private static ItemQualityGroup GetItemGroup()
-        {
-            return ItemQualitiesContent.ItemQualityGroups.IgniteOnKill;
-        }
+        private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.IgniteOnKill;
 
         private IcicleAuraController _icicleAura;
         private GameObject _fireAuraObj;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
             GlobalEventManager.onDeathProcServer += onCharacterDeathGlobal;
 
-            _fireAuraObj = Instantiate(_fireAuraPrefab, transform.position, Quaternion.identity);
+            _fireAuraObj = Instantiate(_fireAuraPrefab, body.corePosition, Quaternion.identity);
 
             _icicleAura = _fireAuraObj.GetComponent<IcicleAuraController>();
-            _icicleAura.Networkowner = gameObject;
+            _icicleAura.Networkowner = body.gameObject;
 
             NetworkServer.Spawn(_fireAuraObj);
+
+            recalculateAuraStats();
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             GlobalEventManager.onDeathProcServer -= onCharacterDeathGlobal;
 
-            if (_icicleAura)
-            {
-                Destroy(_icicleAura);
-                _icicleAura = null;
-            }
+            Destroy(_fireAuraObj);
+            _fireAuraObj = null;
+            _icicleAura = null;
         }
 
         private static readonly DamageTypeCombo fireDamageTypeMask = new DamageTypeCombo(DamageType.IgniteOnHit | DamageType.PercentIgniteOnHit, DamageTypeExtended.FireNoIgnite, DamageSource.NoneSpecified);
 
         private void onCharacterDeathGlobal(DamageReport damageReport)
         {
-            if (damageReport == null || damageReport.attackerBody != Body || !_icicleAura)
+            if (damageReport == null || !ReferenceEquals(damageReport.attackerBody, body) || !_icicleAura)
                 return;
 
             DotController victimDotController = DotController.FindDotController(damageReport.victimBody.gameObject);
@@ -144,11 +141,9 @@ namespace ItemQualities.Items
             }
         }
 
-        protected override void OnStacksChanged()
+        private void recalculateAuraStats()
         {
-            base.OnStacksChanged();
-
-            ref readonly ItemQualityCounts igniteOnKill = ref Stacks;
+            ref readonly ItemQualityCounts igniteOnKill = ref stacks;
 
             _icicleAura.icicleDamageCoefficientPerTick = (1 * igniteOnKill.UncommonCount) +
                                                          (2 * igniteOnKill.RareCount) +
@@ -176,11 +171,13 @@ namespace ItemQualities.Items
             }
         }
 
-        private void FixedUpdate()
+        protected override void OnStacksChanged()
         {
-            if (!NetworkServer.active)
-                return;
+            recalculateAuraStats();
+        }
 
+        public void FixedUpdate(float delta)
+        {
             if (!_icicleAura)
                 return;
 
@@ -192,32 +189,32 @@ namespace ItemQualities.Items
             {
                 using var _ = ListPool<HurtBox>.RentCollection(out List<HurtBox> hurtBoxes);
 
-                _igniteOnKillSphereSearch.origin = Body.corePosition;
+                _igniteOnKillSphereSearch.origin = body.corePosition;
                 _igniteOnKillSphereSearch.mask = LayerIndex.entityPrecise.mask;
                 _igniteOnKillSphereSearch.radius = _icicleAura.actualRadius;
                 _igniteOnKillSphereSearch.RefreshCandidates();
-                _igniteOnKillSphereSearch.FilterCandidatesByHurtBoxTeam(TeamMask.GetUnprotectedTeams(Body.teamComponent.teamIndex));
+                _igniteOnKillSphereSearch.FilterCandidatesByHurtBoxTeam(TeamMask.GetUnprotectedTeams(body.teamComponent.teamIndex));
                 _igniteOnKillSphereSearch.FilterCandidatesByDistinctHurtBoxEntities();
                 _igniteOnKillSphereSearch.GetHurtBoxes(hurtBoxes);
                 _igniteOnKillSphereSearch.ClearCandidates();
 
                 foreach (HurtBox hurtBox in hurtBoxes)
                 {
-                    if (hurtBox.healthComponent && hurtBox.healthComponent.body != Body)
+                    if (hurtBox.healthComponent && !ReferenceEquals(hurtBox.healthComponent.body, body))
                     {
                         InflictDotInfo dotInfo = new InflictDotInfo
                         {
                             victimObject = hurtBox.healthComponent.gameObject,
-                            attackerObject = Body.gameObject,
-                            totalDamage = Body.damage * 1f,
+                            attackerObject = body.gameObject,
+                            totalDamage = body.damage * 1f,
                             dotIndex = DotController.DotIndex.Burn,
                             hitHurtBox = hurtBox,
                             damageMultiplier = 1f
                         };
 
-                        if (Body.inventory)
+                        if (body.inventory)
                         {
-                            StrengthenBurnUtils.CheckDotForUpgrade(Body.inventory, ref dotInfo);
+                            StrengthenBurnUtils.CheckDotForUpgrade(body.inventory, ref dotInfo);
                         }
 
                         DotController.InflictDot(ref dotInfo);

@@ -5,7 +5,7 @@ using UnityEngine.Networking;
 
 namespace ItemQualities.Items
 {
-    public sealed class FragileDamageBonusQualityItemBehavior : QualityItemBodyBehavior
+    public sealed class FragileDamageBonusQualityItemBehavior : QualityItemBodyBehavior, IBodyBehaviorFixedUpdate
     {
         private static EffectIndex _watchBreakEffectIndex = EffectIndex.Invalid;
 
@@ -20,39 +20,41 @@ namespace ItemQualities.Items
         }
 
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
-        private static ItemQualityGroup GetItemGroup()
-        {
-            return ItemQualitiesContent.ItemQualityGroups.FragileDamageBonus;
-        }
+        private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.FragileDamageBonus;
 
         private bool _buffCountsDirty;
 
         private int _maxHits;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
-            if (!ReferenceEquals(BodyStats.MasterExtraStatsTracker, null))
+            _buffCountsDirty = false;
+            _maxHits = 0;
+
+            if (!ReferenceEquals(masterExtraStats, null))
             {
-                BodyStats.MasterExtraStatsTracker.OnStageDamageInstancesTakenCountChangedServer += onStageDamageInstancesTakenCountChangedServer;
+                masterExtraStats.OnStageDamageInstancesTakenCountChangedServer += onStageDamageInstancesTakenCountChangedServer;
             }
+
+            recalculateMaxHits();
 
             refreshBuffCounts();
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
-            if (!ReferenceEquals(BodyStats.MasterExtraStatsTracker, null))
+            if (!ReferenceEquals(masterExtraStats, null))
             {
-                BodyStats.MasterExtraStatsTracker.OnStageDamageInstancesTakenCountChangedServer -= onStageDamageInstancesTakenCountChangedServer;
+                masterExtraStats.OnStageDamageInstancesTakenCountChangedServer -= onStageDamageInstancesTakenCountChangedServer;
             }
 
             if (NetworkServer.active)
             {
-                Body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.FragileDamageBonusBuff);
+                body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.FragileDamageBonusBuff);
             }
         }
 
-        private void FixedUpdate()
+        public void FixedUpdate(float delta)
         {
             if (_buffCountsDirty)
             {
@@ -68,11 +70,16 @@ namespace ItemQualities.Items
 
         protected override void OnStacksChanged()
         {
-            base.OnStacksChanged();
-
             ensureBuffQualities();
 
-            switch (Stacks.HighestQuality)
+            recalculateMaxHits();
+
+            refreshBuffCounts();
+        }
+
+        private void recalculateMaxHits()
+        {
+            switch (stacks.HighestQuality)
             {
                 case QualityTier.Uncommon:
                     _maxHits = 12;
@@ -90,20 +97,18 @@ namespace ItemQualities.Items
                     _maxHits = 0;
                     break;
             }
-
-            refreshBuffCounts();
         }
 
         private void ensureBuffQualities()
         {
-            Body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.FragileDamageBonusBuff, Stacks.HighestQuality);
+            body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.FragileDamageBonusBuff, stacks.HighestQuality);
         }
 
         private void refreshBuffCounts()
         {
-            int hitsTaken = BodyStats.MasterExtraStatsTracker ? BodyStats.MasterExtraStatsTracker.StageDamageInstancesTakenCount : 0;
+            int hitsTaken = masterExtraStats ? masterExtraStats.StageDamageInstancesTakenCount : 0;
 
-            int currentBuffCount = Body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.FragileDamageBonusBuff).TotalQualityCount;
+            int currentBuffCount = body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.FragileDamageBonusBuff).TotalQualityCount;
             int targetBuffCount = Mathf.Max(0, _maxHits - hitsTaken);
 
             int buffCountDiff = targetBuffCount - currentBuffCount;
@@ -111,20 +116,20 @@ namespace ItemQualities.Items
             {
                 ensureBuffQualities();
 
-                BuffIndex buffIndex = ItemQualitiesContent.BuffQualityGroups.FragileDamageBonusBuff.GetBuffIndex(Stacks.HighestQuality);
+                BuffIndex buffIndex = ItemQualitiesContent.BuffQualityGroups.FragileDamageBonusBuff.GetBuffIndex(stacks.HighestQuality);
 
                 if (buffCountDiff > 0)
                 {
                     for (int i = 0; i < buffCountDiff; i++)
                     {
-                        Body.AddBuff(buffIndex);
+                        body.AddBuff(buffIndex);
                     }
                 }
                 else
                 {
                     for (int i = 0; i < -buffCountDiff; i++)
                     {
-                        Body.RemoveBuff(buffIndex);
+                        body.RemoveBuff(buffIndex);
                     }
                 }
 
@@ -134,10 +139,10 @@ namespace ItemQualities.Items
                     {
                         EffectData effectData = new EffectData
                         {
-                            origin = Body.corePosition
+                            origin = body.corePosition
                         };
 
-                        effectData.SetNetworkedObjectReference(Body.gameObject);
+                        effectData.SetNetworkedObjectReference(body.gameObject);
 
                         EffectManager.SpawnEffect(_watchBreakEffectIndex, effectData, true);
                     }

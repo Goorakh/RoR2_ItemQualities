@@ -5,7 +5,7 @@ using UnityEngine.Networking;
 
 namespace ItemQualities.Items
 {
-    public sealed class SprintOutOfCombatQualityItemBehavior : QualityItemBodyBehavior
+    public sealed class SprintOutOfCombatQualityItemBehavior : QualityItemBodyBehavior, IBodyBehaviorFixedUpdate
     {
         private static EffectIndex _whipActivateEffectIndex = EffectIndex.Invalid;
 
@@ -20,14 +20,16 @@ namespace ItemQualities.Items
         }
 
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
-        private static ItemQualityGroup GetItemGroup()
-        {
-            return ItemQualitiesContent.ItemQualityGroups.SprintOutOfCombat;
-        }
+        private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.SprintOutOfCombat;
 
         private bool _providingBuff;
 
-        private void OnDisable()
+        protected override void OnEnable()
+        {
+            _providingBuff = false;
+        }
+
+        protected override void OnDisable()
         {
             if (NetworkServer.active)
             {
@@ -35,7 +37,7 @@ namespace ItemQualities.Items
             }
         }
 
-        private void FixedUpdate()
+        public void FixedUpdate(float delta)
         {
             if (NetworkServer.active)
             {
@@ -45,9 +47,7 @@ namespace ItemQualities.Items
 
         protected override void OnStacksChanged()
         {
-            base.OnStacksChanged();
-
-            Body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.WhipBoost, Stacks.HighestQuality);
+            body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.WhipBoost, stacks.HighestQuality);
         }
 
         private void setProvidingBuff(bool providingBuff)
@@ -58,29 +58,29 @@ namespace ItemQualities.Items
             _providingBuff = providingBuff;
             if (providingBuff)
             {
-                QualityTier buffQualityTier = Stacks.HighestQuality;
+                QualityTier buffQualityTier = stacks.HighestQuality;
                 QualityTierDef buffQualityTierDef = QualityCatalog.GetQualityTierDef(buffQualityTier);
 
-                Body.AddBuff(ItemQualitiesContent.BuffQualityGroups.WhipBoost.GetBuffIndex(buffQualityTier));
+                body.AddBuff(ItemQualitiesContent.BuffQualityGroups.WhipBoost.GetBuffIndex(buffQualityTier));
 
                 if (_whipActivateEffectIndex != EffectIndex.Invalid)
                 {
-                    Vector3 bodyForward = Body.transform.forward;
-                    if (Body.characterDirection)
+                    Vector3 bodyForward = body.transform.forward;
+                    if (body.characterDirection)
                     {
-                        if (Body.characterDirection.moveVector.sqrMagnitude > Mathf.Epsilon)
+                        if (body.characterDirection.moveVector.sqrMagnitude > Mathf.Epsilon)
                         {
-                            bodyForward = Body.characterDirection.moveVector.normalized;
+                            bodyForward = body.characterDirection.moveVector.normalized;
                         }
                         else
                         {
-                            bodyForward = Body.characterDirection.forward;
+                            bodyForward = body.characterDirection.forward;
                         }
                     }
 
                     EffectData effectData = new EffectData
                     {
-                        origin = Body.corePosition,
+                        origin = body.corePosition,
                         rotation = Util.QuaternionSafeLookRotation(bodyForward)
                     };
 
@@ -94,7 +94,7 @@ namespace ItemQualities.Items
             }
             else
             {
-                Body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.WhipBoost);
+                body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.WhipBoost);
             }
         }
     }

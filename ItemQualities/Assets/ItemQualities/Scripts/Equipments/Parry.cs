@@ -147,43 +147,35 @@ namespace ItemQualities.Equipments
         [EquipmentGroupAssociation(QualityEquipmentBehaviorUsageFlags.Authority, AllowOffhand = true)]
         private static EquipmentQualityGroup GetEquipmentGroup() => ItemQualitiesContent.EquipmentQualityGroups.Parry;
 
-        private CharacterMasterExtraStatsTracker _masterStats;
-
         private bool _skillOverrideActive;
 
-        protected override void Awake()
+        protected override void OnEnable()
         {
-            base.Awake();
-            _masterStats = BodyStats ? BodyStats.MasterExtraStatsTracker : null;
-        }
-
-        private void OnEnable()
-        {
-            if (!ReferenceEquals(_masterStats, null))
+            if (!ReferenceEquals(masterExtraStats, null))
             {
-                _masterStats.OnParryStoredProjectileInfoChanged += onParryStoredProjectileInfoChanged;
+                masterExtraStats.OnParryStoredProjectileInfoChanged += onParryStoredProjectileInfoChanged;
             }
 
-            Body.onSkillActivatedAuthority += onSkillActivatedAuthority;
+            body.onSkillActivatedAuthority += onSkillActivatedAuthority;
 
             refreshSkillOverride();
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
-            if (!ReferenceEquals(_masterStats, null))
+            if (!ReferenceEquals(masterExtraStats, null))
             {
-                _masterStats.OnParryStoredProjectileInfoChanged -= onParryStoredProjectileInfoChanged;
+                masterExtraStats.OnParryStoredProjectileInfoChanged -= onParryStoredProjectileInfoChanged;
             }
 
-            Body.onSkillActivatedAuthority -= onSkillActivatedAuthority;
+            body.onSkillActivatedAuthority -= onSkillActivatedAuthority;
 
             trySetSkillOverride(false);
         }
 
         private void onSkillActivatedAuthority(GenericSkill skill)
         {
-            if (ReferenceEquals(Body.skillLocator.primary, skill))
+            if (ReferenceEquals(body.skillLocator.primary, skill))
             {
                 // While the client waits for the parried projectile info to be reset on their end, don't let the override skill execute more than once.
                 trySetSkillOverride(false);
@@ -197,7 +189,7 @@ namespace ItemQualities.Equipments
 
         private void refreshSkillOverride()
         {
-            trySetSkillOverride(_masterStats && _masterStats.ParryStoredProjectileInfo.ProjectileIndex != -1);
+            trySetSkillOverride(masterExtraStats && masterExtraStats.ParryStoredProjectileInfo.ProjectileIndex != -1);
         }
 
         private void trySetSkillOverride(bool enabled)
@@ -207,7 +199,7 @@ namespace ItemQualities.Equipments
                 return;
             }
 
-            GenericSkill primarySkill = Body.skillLocator.primary;
+            GenericSkill primarySkill = body.skillLocator.primary;
             if (enabled)
             {
                 if (!ReferenceEquals(primarySkill, null))

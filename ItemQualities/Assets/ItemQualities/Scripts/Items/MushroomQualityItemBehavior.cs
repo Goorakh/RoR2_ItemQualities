@@ -19,7 +19,7 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 
 namespace ItemQualities.Items
 {
-    public sealed class MushroomQualityItemBehavior : QualityItemBodyBehavior
+    public sealed class MushroomQualityItemBehavior : QualityItemBodyBehavior, IBodyBehaviorFixedUpdate
     {
         private static DeployableSlot _mushroomBubbleDeployableSlot = DeployableSlot.None;
 
@@ -132,26 +132,23 @@ namespace ItemQualities.Items
         }
 
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
-        private static ItemQualityGroup GetItemGroup()
-        {
-            return ItemQualitiesContent.ItemQualityGroups.Mushroom;
-        }
+        private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.Mushroom;
 
         private MushroomBubbleController _shieldInstance;
 
-        private void FixedUpdate()
+        public void FixedUpdate(float delta)
         {
-            if (Body && Body.notMovingStopwatch >= 0.6f && Body.healthComponent && Body.healthComponent.alive)
+            if (body && body.notMovingStopwatch >= 0.6f && body.healthComponent && body.healthComponent.alive)
             {
                 if (!_shieldInstance)
                 {
-                    GameObject shieldObj = Instantiate(_bubbleShieldPrefab, transform.position, Quaternion.identity);
-                    shieldObj.GetComponent<GenericOwnership>().ownerObject = gameObject;
+                    GameObject shieldObj = Instantiate(_bubbleShieldPrefab, body.transform.position, Quaternion.identity);
+                    shieldObj.GetComponent<GenericOwnership>().ownerObject = body.gameObject;
 
-                    if (Body.master)
+                    if (body.master)
                     {
                         Deployable deployable = shieldObj.GetComponent<Deployable>();
-                        Body.master.AddDeployable(deployable, _mushroomBubbleDeployableSlot);
+                        body.master.AddDeployable(deployable, _mushroomBubbleDeployableSlot);
                     }
 
                     _shieldInstance = shieldObj.GetComponent<MushroomBubbleController>();
@@ -166,13 +163,14 @@ namespace ItemQualities.Items
             }
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             if (_shieldInstance)
             {
                 _shieldInstance.UndeployImmediate();
-                _shieldInstance = null;
             }
+
+            _shieldInstance = null;
         }
     }
 }

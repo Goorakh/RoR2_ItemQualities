@@ -16,10 +16,7 @@ namespace ItemQualities.Items
     public sealed class HealOnCritQualityItemBehavior : QualityItemBodyBehavior
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
-        private static ItemQualityGroup GetItemGroup()
-        {
-            return ItemQualitiesContent.ItemQualityGroups.HealOnCrit;
-        }
+        private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.HealOnCrit;
 
         private static int instanceCount;
 
@@ -70,10 +67,12 @@ namespace ItemQualities.Items
             }
         }
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
-            _healOnCritRangeIndicator = Instantiate(healOnCritRangeIndicatorPrefab, Body.corePosition, Quaternion.identity);
-            _healOnCritRangeIndicator.GetComponent<NetworkedBodyAttachment>().AttachToGameObjectAndSpawn(gameObject);
+            _accumulatedHealing = 0f;
+
+            _healOnCritRangeIndicator = Instantiate(healOnCritRangeIndicatorPrefab, body.corePosition, Quaternion.identity);
+            _healOnCritRangeIndicator.GetComponent<NetworkedBodyAttachment>().AttachToGameObjectAndSpawn(body.gameObject);
 
             HealthComponent.onCharacterHealServer += onCharacterHealServer;
 
@@ -83,7 +82,7 @@ namespace ItemQualities.Items
             }
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             HealthComponent.onCharacterHealServer -= onCharacterHealServer;
 
@@ -98,7 +97,7 @@ namespace ItemQualities.Items
 
         private void onCharacterHealServer(HealthComponent healthComponent, float amount, ProcChainMask procChainMask)
         {
-            if (!healthComponent || !ReferenceEquals(healthComponent, Body.healthComponent))
+            if (!healthComponent || !ReferenceEquals(healthComponent, body.healthComponent))
             {
                 return;
             }
@@ -109,18 +108,16 @@ namespace ItemQualities.Items
 
         protected override void OnStacksChanged()
         {
-            base.OnStacksChanged();
-
             updateAccumulatedHealing();
         }
 
         private void updateAccumulatedHealing()
         {
-            ref readonly ItemQualityCounts healOnCrit = ref Stacks;
+            ref readonly ItemQualityCounts healOnCrit = ref stacks;
             if (healOnCrit.TotalQualityCount == 0)
                 return;
 
-            if (Body.HasBuff(ItemQualitiesContent.Buffs.HealCritBoost))
+            if (body.HasBuff(ItemQualitiesContent.Buffs.HealCritBoost))
                 return;
 
             float healingThresholdFraction;
@@ -144,12 +141,12 @@ namespace ItemQualities.Items
                     break;
             }
 
-            float healingThreshold = healingThresholdFraction * Body.healthComponent.fullHealth;
+            float healingThreshold = healingThresholdFraction * body.healthComponent.fullHealth;
 
             if (healingThreshold > 0 && _accumulatedHealing >= healingThreshold)
             {
                 _accumulatedHealing = 0;
-                Body.AddBuff(ItemQualitiesContent.Buffs.HealCritBoost);
+                body.AddBuff(ItemQualitiesContent.Buffs.HealCritBoost);
             }
         }
 

@@ -1,42 +1,41 @@
-﻿using ItemQualities.Items;
-using ItemQualities.Utilities.Extensions;
+﻿using ItemQualities.Utilities.Extensions;
 using RoR2;
 using System;
 
-namespace ItemQualities.Assets.ItemQualities.Scripts.Items
+namespace ItemQualities.Items
 {
     public sealed class BearQualityItemBehavior : QualityItemBodyBehavior, IOnDamageRejectedServerReceiver
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
         private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.Bear;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
-            if (Body && Body.healthComponent)
+            if (!ReferenceEquals(body?.healthComponent, null))
             {
-                Body.healthComponent.AddOnDamageRejectedServerReceiver(this);
+                body.healthComponent.AddOnDamageRejectedServerReceiver(this);
             }
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
-            if (!ReferenceEquals(Body, null) && !ReferenceEquals(Body.healthComponent, null))
+            if (!ReferenceEquals(body?.healthComponent, null))
             {
-                Body.healthComponent.RemoveOnDamageRejectedServerReceiver(this);
+                body.healthComponent.RemoveOnDamageRejectedServerReceiver(this);
             }
         }
 
         public void OnDamageRejectedServer(DamageInfo damageInfo)
         {
-            ref readonly ItemQualityCounts bear = ref Stacks;
+            ref readonly ItemQualityCounts bear = ref stacks;
             if (bear.TotalQualityCount == 0)
             {
                 return;
             }
 
-            bool isInvincible = Body.HasBuff(RoR2Content.Buffs.Immune) ||
-                                Body.HasBuff(DLC2Content.Buffs.SojournVehicle) ||
-                                Body.HasBuff(RoR2Content.Buffs.HiddenInvincibility) ||
+            bool isInvincible = body.HasBuff(RoR2Content.Buffs.Immune) ||
+                                body.HasBuff(DLC2Content.Buffs.SojournVehicle) ||
+                                body.HasBuff(RoR2Content.Buffs.HiddenInvincibility) ||
                                 // No enforcer shield
                                 (damageInfo.inflictedHurtbox && damageInfo.inflictedHurtbox.hasAttackHitRejector);
 
@@ -44,7 +43,7 @@ namespace ItemQualities.Assets.ItemQualities.Scripts.Items
             {
                 Log.Debug($"Damage rejected! inflictedHurtbox={(damageInfo.inflictedHurtbox ? Util.GetGameObjectHierarchyName(damageInfo.inflictedHurtbox.gameObject) : "null")}");
 
-                float damageFraction = damageInfo.damage / Body.healthComponent.fullCombinedHealth;
+                float damageFraction = damageInfo.damage / body.healthComponent.fullCombinedHealth;
 
                 float invincibilityDurationPerPercentDamage = (0.02f * bear.UncommonCount) +
                                                               (0.05f * bear.RareCount) +
@@ -59,7 +58,7 @@ namespace ItemQualities.Assets.ItemQualities.Scripts.Items
                 float invincibilityDuration = Math.Min(damageFraction * 100f * invincibilityDurationPerPercentDamage, maxDuration);
                 if (invincibilityDuration >= 1f / 30f)
                 {
-                    Body.AddTimedBuff(RoR2Content.Buffs.Immune, invincibilityDuration);
+                    body.AddTimedBuff(RoR2Content.Buffs.Immune, invincibilityDuration);
                 }
             }
         }

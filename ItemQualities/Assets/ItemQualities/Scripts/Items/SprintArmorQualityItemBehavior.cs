@@ -6,25 +6,23 @@ namespace ItemQualities.Items
     public sealed class SprintArmorQualityItemBehavior : QualityItemBodyBehavior
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
-        private static ItemQualityGroup GetItemGroup()
-        {
-            return ItemQualitiesContent.ItemQualityGroups.SprintArmor;
-        }
+        private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.SprintArmor;
 
         private GameObject _sprintArmorDashAttachment;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
             _sprintArmorDashAttachment = Instantiate(ItemQualitiesContent.NetworkedPrefabs.SprintArmorDashAttachment);
             NetworkedBodyAttachment sprintArmorDashAttachment = _sprintArmorDashAttachment.GetComponent<NetworkedBodyAttachment>();
-            sprintArmorDashAttachment.AttachToGameObjectAndSpawn(Body.gameObject);
+            sprintArmorDashAttachment.AttachToGameObjectAndSpawn(body.gameObject);
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             Destroy(_sprintArmorDashAttachment);
+            _sprintArmorDashAttachment = null;
 
-            Body.ClearTimedBuffs(ItemQualitiesContent.Buffs.SprintArmorDashCooldown);
+            body.ClearTimedBuffs(ItemQualitiesContent.Buffs.SprintArmorDashCooldown);
         }
     }
 }

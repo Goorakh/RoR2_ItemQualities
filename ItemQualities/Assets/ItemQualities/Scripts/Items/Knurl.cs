@@ -132,7 +132,7 @@ namespace ItemQualities.Items
         }
     }
 
-    public sealed class KnurlQualityItemBehavior : QualityItemBodyBehavior
+    public sealed class KnurlQualityItemBehavior : QualityItemBodyBehavior, IBodyBehaviorFixedUpdate
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
         private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.Knurl;
@@ -141,7 +141,7 @@ namespace ItemQualities.Items
 
         private static int instanceCount;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
             instanceCount++;
             if (instanceCount == 1)
@@ -150,7 +150,7 @@ namespace ItemQualities.Items
             }
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             instanceCount--;
 
@@ -159,23 +159,22 @@ namespace ItemQualities.Items
                 AddressableUtil.UnloadAsset(GenericDelayBlastPrefabReference);
             }
 
-            Body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.KnurlReady);
-            Body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.KnurlCooldown);
+            body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.KnurlReady);
+            body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.KnurlCooldown);
         }
 
         protected override void OnStacksChanged()
         {
-            base.OnStacksChanged();
-            Body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.KnurlReady, Stacks.HighestQuality);
-            Body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.KnurlCooldown, Stacks.HighestQuality);
+            body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.KnurlReady, stacks.HighestQuality);
+            body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.KnurlCooldown, stacks.HighestQuality);
         }
 
-        private void FixedUpdate()
+        public void FixedUpdate(float delta)
         {
-            if (Body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.KnurlCooldown).TotalQualityCount == 0 &&
-                Body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.KnurlReady).TotalQualityCount == 0)
+            if (body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.KnurlCooldown).TotalQualityCount == 0 &&
+                body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.KnurlReady).TotalQualityCount == 0)
             {
-                Body.AddBuff(ItemQualitiesContent.BuffQualityGroups.KnurlReady.GetBuffIndex(Stacks.HighestQuality));
+                body.AddBuff(ItemQualitiesContent.BuffQualityGroups.KnurlReady.GetBuffIndex(stacks.HighestQuality));
             }
         }
     }

@@ -4,39 +4,34 @@ using UnityEngine.Networking;
 
 namespace ItemQualities.Items
 {
-    public sealed class KillEliteFrenzyQualityItemBehavior : QualityItemBodyBehavior
+    public sealed class KillEliteFrenzyQualityItemBehavior : QualityItemBodyBehavior, IBodyBehaviorFixedUpdate
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
-        private static ItemQualityGroup GetItemGroup()
-        {
-            return ItemQualitiesContent.ItemQualityGroups.KillEliteFrenzy;
-        }
+        private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.KillEliteFrenzy;
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             if (NetworkServer.active)
             {
-                Body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.KillEliteFrenzyBuff);
+                body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.KillEliteFrenzyBuff);
             }
         }
 
-        private void FixedUpdate()
+        public void FixedUpdate(float delta)
         {
             if (NetworkServer.active)
             {
-                if (!Body.HasBuff(RoR2Content.Buffs.NoCooldowns) &&
-                    Body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.KillEliteFrenzyBuff).TotalQualityCount > 0)
+                if (!body.HasBuff(RoR2Content.Buffs.NoCooldowns) &&
+                    body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.KillEliteFrenzyBuff).TotalQualityCount > 0)
                 {
-                    Body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.KillEliteFrenzyBuff);
+                    body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.KillEliteFrenzyBuff);
                 }
             }
         }
 
         protected override void OnStacksChanged()
         {
-            base.OnStacksChanged();
-
-            Body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.KillEliteFrenzyBuff, Stacks.HighestQuality);
+            body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.KillEliteFrenzyBuff, stacks.HighestQuality);
         }
     }
 }

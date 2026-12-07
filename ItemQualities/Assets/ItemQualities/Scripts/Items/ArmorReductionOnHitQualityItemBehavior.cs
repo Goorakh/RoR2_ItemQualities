@@ -72,25 +72,25 @@ namespace ItemQualities.Items
 
         private int attackCounterAuthority = 0;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
             attackCounterAuthority = 0;
-            Body.onSkillActivatedAuthority += onSkillActivatedAuthority;
+            body.onSkillActivatedAuthority += onSkillActivatedAuthority;
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
-            Body.onSkillActivatedAuthority -= onSkillActivatedAuthority;
+            body.onSkillActivatedAuthority -= onSkillActivatedAuthority;
 
             if (NetworkServer.active)
             {
-                Body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.ArmorReductionOnHitCounter);
+                body.RemoveAllQualityBuffs(ItemQualitiesContent.BuffQualityGroups.ArmorReductionOnHitCounter);
             }
         }
 
         private void onSkillActivatedAuthority(GenericSkill skill)
         {
-            if (ReferenceEquals(skill, Body.skillLocator?.primary))
+            if (ReferenceEquals(skill, body.skillLocator?.primary))
             {
                 attackCounterAuthority++;
                 if (attackCounterAuthority >= primaryAttacksPerLaser)
@@ -99,33 +99,33 @@ namespace ItemQualities.Items
                     firePrimaryBeamAuthority();
                 }
 
-                Body.SetBuffCountAuthority(ItemQualitiesContent.BuffQualityGroups.ArmorReductionOnHitCounter.GetBuffIndex(Stacks.HighestQuality), attackCounterAuthority);
+                body.SetBuffCountAuthority(ItemQualitiesContent.BuffQualityGroups.ArmorReductionOnHitCounter.GetBuffIndex(stacks.HighestQuality), attackCounterAuthority);
             }
         }
 
         private void firePrimaryBeamAuthority()
         {
-            ref readonly ItemQualityCounts armorReductionOnHit = ref Stacks;
+            ref readonly ItemQualityCounts armorReductionOnHit = ref stacks;
 
             float damageCoefficient = (armorReductionOnHit.UncommonCount * 5f) +
                                       (armorReductionOnHit.RareCount * 9f) +
                                       (armorReductionOnHit.EpicCount * 15f) +
                                       (armorReductionOnHit.LegendaryCount * 20f);
 
-            Ray aimRay = Body.inputBank.GetCameraAimRay().ray;
+            Ray aimRay = body.inputBank.GetCameraAimRay().ray;
 
             new BulletAttack
             {
                 origin = aimRay.origin,
                 aimVector = aimRay.direction,
-                owner = gameObject,
-                weapon = gameObject,
+                owner = body.gameObject,
+                weapon = body.gameObject,
                 muzzleName = "Chest",
                 bulletCount = 1,
                 falloffModel = BulletAttack.FalloffModel.None,
-                damage = damageCoefficient * Body.damage,
+                damage = damageCoefficient * body.damage,
                 procCoefficient = 1f,
-                isCrit = Body.RollCrit(),
+                isCrit = body.RollCrit(),
                 damageType = DamageType.Generic,
                 damageColorIndex = DamageColorIndex.Item,
                 stopperMask = 0,
@@ -143,10 +143,9 @@ namespace ItemQualities.Items
 
         protected override void OnStacksChanged()
         {
-            base.OnStacksChanged();
             if (NetworkServer.active)
             {
-                Body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.ArmorReductionOnHitCounter, Stacks.HighestQuality);
+                body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.ArmorReductionOnHitCounter, stacks.HighestQuality);
             }
         }
     }

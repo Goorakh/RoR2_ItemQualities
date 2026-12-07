@@ -7,41 +7,21 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using UnityEngine;
 using UnityEngine.Networking;
 
 namespace ItemQualities.Items
 {
-    public abstract class QualityItemBodyBehavior : MonoBehaviour
+    public abstract class QualityItemBodyBehavior : BaseBodyBehavior<QualityItemBodyBehavior, ItemQualityGroupIndex>
     {
-        private static readonly QualityGroupBehaviorCollection[] _behaviorCollectionsLookup = new QualityGroupBehaviorCollection[(int)QualityItemBehaviorUsageFlags.All];
+        private static readonly BodyBehaviorCollection[] _behaviorCollectionsLookup = new BodyBehaviorCollection[(int)QualityItemBehaviorUsageFlags.All];
 
         private static readonly Dictionary<UnityObjectWrapperKey<CharacterBody>, BodyBehaviorInfo> _bodyQualityBehaviorInfoLookup = new Dictionary<UnityObjectWrapperKey<CharacterBody>, BodyBehaviorInfo>();
 
-        private static CharacterBody _earlyAssignmentBody;
-        private static CharacterBodyExtraStatsTracker _earlyAssignmentBodyStats;
-        private static ItemQualityCounts _earlyAssignmentStacks;
-
-        public CharacterBody Body { get; private set; }
-        public CharacterBodyExtraStatsTracker BodyStats { get; private set; }
-
         private ItemQualityCounts _stacks;
-        public ref readonly ItemQualityCounts Stacks
+        public ref readonly ItemQualityCounts stacks
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => ref _stacks;
-        }
-
-        protected virtual void Awake()
-        {
-            Body = _earlyAssignmentBody;
-            _earlyAssignmentBody = null;
-
-            BodyStats = _earlyAssignmentBodyStats;
-            _earlyAssignmentBodyStats = null;
-
-            _stacks = _earlyAssignmentStacks;
-            _earlyAssignmentStacks = ItemQualityCounts.zero;
         }
 
         protected virtual void OnStacksChanged()
@@ -51,10 +31,10 @@ namespace ItemQualities.Items
         [SystemInitializer(typeof(QualityCatalog))]
         private static void Init()
         {
-            Span<List<QualityGroupBehaviorInfo>> qualityGroupBehaviorsByUsageLookup = new List<QualityGroupBehaviorInfo>[(int)QualityItemBehaviorUsageFlags.All];
-            foreach (ref List<QualityGroupBehaviorInfo> qualityGroupBehaviors in qualityGroupBehaviorsByUsageLookup)
+            Span<List<BodyBehaviorDefinition>> qualityGroupBehaviorDefinitionsByUsageLookup = new List<BodyBehaviorDefinition>[(int)QualityItemBehaviorUsageFlags.All];
+            foreach (ref List<BodyBehaviorDefinition> qualityGroupBehaviorDefinitions in qualityGroupBehaviorDefinitionsByUsageLookup)
             {
-                qualityGroupBehaviors = new List<QualityGroupBehaviorInfo>();
+                qualityGroupBehaviorDefinitions = new List<BodyBehaviorDefinition>();
             }
 
             foreach (ItemGroupAssociationAttribute itemGroupAttribute in SearchableAttribute.GetInstances<ItemGroupAssociationAttribute>()
@@ -122,8 +102,8 @@ namespace ItemQualities.Items
                     {
                         if ((usageFlags & itemBehaviorUsage) != 0)
                         {
-                            List<QualityGroupBehaviorInfo> qualityGroupBehaviors = qualityGroupBehaviorsByUsageLookup[(int)usageFlags - 1];
-                            qualityGroupBehaviors.Add(new QualityGroupBehaviorInfo(targetItemGroup.GroupIndex, qualityItemBehaviorType));
+                            List<BodyBehaviorDefinition> qualityGroupBehaviorDefinitions = qualityGroupBehaviorDefinitionsByUsageLookup[(int)usageFlags - 1];
+                            qualityGroupBehaviorDefinitions.Add(new BodyBehaviorDefinition(targetItemGroup.GroupIndex, qualityItemBehaviorType));
                         }
                     }
                 }
@@ -133,31 +113,31 @@ namespace ItemQualities.Items
                 }
             }
 
-            Dictionary<int, FixedSizeArrayPool<QualityItemBodyBehavior>> behaviorArrayPoolBySizeCache = new Dictionary<int, FixedSizeArrayPool<QualityItemBodyBehavior>>(qualityGroupBehaviorsByUsageLookup.Length);
+            Dictionary<int, FixedSizeArrayPool<QualityItemBodyBehavior>> behaviorArrayPoolBySizeCache = new Dictionary<int, FixedSizeArrayPool<QualityItemBodyBehavior>>(qualityGroupBehaviorDefinitionsByUsageLookup.Length);
 
             int numRegisteredBehaviors = 0;
 
-            for (int i = 0; i < qualityGroupBehaviorsByUsageLookup.Length; i++)
+            for (int i = 0; i < qualityGroupBehaviorDefinitionsByUsageLookup.Length; i++)
             {
                 QualityItemBehaviorUsageFlags usageFlags = (QualityItemBehaviorUsageFlags)(i + 1);
 
-                List<QualityGroupBehaviorInfo> qualityGroupBehaviorsList = qualityGroupBehaviorsByUsageLookup[i];
-                QualityGroupBehaviorInfo[] qualityGroupBehaviors = qualityGroupBehaviorsList.Count > 0 ? qualityGroupBehaviorsList.ToArray() : Array.Empty<QualityGroupBehaviorInfo>();
+                List<BodyBehaviorDefinition> qualityGroupBehaviorDefinitionsList = qualityGroupBehaviorDefinitionsByUsageLookup[i];
+                BodyBehaviorDefinition[] qualityGroupBehaviorDefinitions = qualityGroupBehaviorDefinitionsList.Count > 0 ? qualityGroupBehaviorDefinitionsList.ToArray() : Array.Empty<BodyBehaviorDefinition>();
 
                 FixedSizeArrayPool<QualityItemBodyBehavior> behaviorsArrayPool = null;
-                if (qualityGroupBehaviors.Length > 0)
+                if (qualityGroupBehaviorDefinitions.Length > 0)
                 {
-                    if (!behaviorArrayPoolBySizeCache.TryGetValue(qualityGroupBehaviors.Length, out behaviorsArrayPool))
+                    if (!behaviorArrayPoolBySizeCache.TryGetValue(qualityGroupBehaviorDefinitions.Length, out behaviorsArrayPool))
                     {
-                        behaviorsArrayPool = new FixedSizeArrayPool<QualityItemBodyBehavior>(qualityGroupBehaviors.Length);
-                        behaviorArrayPoolBySizeCache.Add(qualityGroupBehaviors.Length, behaviorsArrayPool);
+                        behaviorsArrayPool = new FixedSizeArrayPool<QualityItemBodyBehavior>(qualityGroupBehaviorDefinitions.Length);
+                        behaviorArrayPoolBySizeCache.Add(qualityGroupBehaviorDefinitions.Length, behaviorsArrayPool);
                     }
                 }
 
-                _behaviorCollectionsLookup[i] = new QualityGroupBehaviorCollection(qualityGroupBehaviors, behaviorsArrayPool);
-                numRegisteredBehaviors += qualityGroupBehaviors.Length;
+                _behaviorCollectionsLookup[i] = new BodyBehaviorCollection(qualityGroupBehaviorDefinitions, behaviorsArrayPool);
+                numRegisteredBehaviors += qualityGroupBehaviorDefinitions.Length;
 
-                Log.Debug($"({usageFlags}) behaviors: [{string.Join(", ", qualityGroupBehaviors.Select(b => b.BehaviorType.Name))}]");
+                Log.Debug($"({usageFlags}) behaviors: [{string.Join(", ", qualityGroupBehaviorDefinitions.Select(b => b.behaviorType.Name))}]");
             }
 
             Log.Debug($"Collected {numRegisteredBehaviors} quality item behavior type(s)");
@@ -168,6 +148,25 @@ namespace ItemQualities.Items
                 CharacterBody.onBodyDestroyGlobal += onBodyDestroyGlobal;
                 CharacterBody.onBodyInventoryChangedGlobal += onBodyInventoryChangedGlobal;
             }
+        }
+
+        public static bool TryGetBehavior<T>(CharacterBody body, out T behavior)
+            where T : QualityItemBodyBehavior
+        {
+            if (_bodyQualityBehaviorInfoLookup.TryGetValue(body, out BodyBehaviorInfo bodyBehaviorInfo))
+            {
+                foreach (QualityItemBodyBehavior bodyBehavior in bodyBehaviorInfo.behaviors)
+                {
+                    if (bodyBehavior is T bodyBehaviorT && bodyBehaviorT.enabled)
+                    {
+                        behavior = bodyBehaviorT;
+                        return true;
+                    }
+                }
+            }
+
+            behavior = null;
+            return false;
         }
 
         private static QualityItemBehaviorUsageFlags getBehaviorFlagsForBody(CharacterBody body)
@@ -206,14 +205,14 @@ namespace ItemQualities.Items
                 int behaviorCollectionIndex = getBehaviorCollectionIndex(body);
                 if (ArrayUtils.IsInBounds(_behaviorCollectionsLookup, behaviorCollectionIndex))
                 {
-                    ref readonly QualityGroupBehaviorCollection behaviorCollection = ref _behaviorCollectionsLookup[behaviorCollectionIndex];
-                    if (behaviorCollection.BehaviorsArrayPool != null)
+                    ref readonly BodyBehaviorCollection behaviorCollection = ref _behaviorCollectionsLookup[behaviorCollectionIndex];
+                    if (behaviorCollection.behaviorsArrayPool != null)
                     {
-                        QualityItemBodyBehavior[] qualityItemBehaviors = behaviorCollection.BehaviorsArrayPool.Request();
-                        BodyBehaviorInfo bodyBehaviorInfo = new BodyBehaviorInfo(body.GetComponentCached<CharacterBodyExtraStatsTracker>(), qualityItemBehaviors, behaviorCollectionIndex);
+                        QualityItemBodyBehavior[] qualityItemBehaviors = behaviorCollection.behaviorsArrayPool.Request();
+                        BodyBehaviorInfo bodyBehaviorInfo = new BodyBehaviorInfo(body, qualityItemBehaviors, behaviorCollectionIndex);
 
                         _bodyQualityBehaviorInfoLookup.Add(body, bodyBehaviorInfo);
-                        refreshBodyQualityBehaviors(body, bodyBehaviorInfo);
+                        refreshBodyQualityBehaviors(bodyBehaviorInfo);
                     }
                 }
             }
@@ -223,7 +222,21 @@ namespace ItemQualities.Items
         {
             if (_bodyQualityBehaviorInfoLookup.Remove(body, out BodyBehaviorInfo behaviorInfo))
             {
-                _behaviorCollectionsLookup[behaviorInfo.CollectionIndex].BehaviorsArrayPool?.Return(behaviorInfo.BehaviorComponents);
+                for (int i = 0; i < behaviorInfo.behaviors.Length; i++)
+                {
+                    ref QualityItemBodyBehavior behavior = ref behaviorInfo.behaviors[i];
+                    if (behavior != null)
+                    {
+                        if (behavior.enabled)
+                        {
+                            behavior.Disable();
+                        }
+
+                        behavior = null;
+                    }
+                }
+
+                _behaviorCollectionsLookup[behaviorInfo.lookupIndex].behaviorsArrayPool?.Return(behaviorInfo.behaviors, true);
             }
         }
 
@@ -234,68 +247,57 @@ namespace ItemQualities.Items
                 return;
             }
 
-            refreshBodyQualityBehaviors(body, behaviorInfo);
+            refreshBodyQualityBehaviors(behaviorInfo);
         }
 
-        private static void refreshBodyQualityBehaviors(CharacterBody body, BodyBehaviorInfo bodyBehaviorInfo)
+        private static void refreshBodyQualityBehaviors(BodyBehaviorInfo bodyBehaviorInfo)
         {
-            if (body.inventory)
+            CharacterBody body = bodyBehaviorInfo.body;
+            if (body && body.inventory)
             {
-                ref readonly QualityGroupBehaviorCollection behaviorCollection = ref _behaviorCollectionsLookup[bodyBehaviorInfo.CollectionIndex];
+                ref readonly BodyBehaviorCollection behaviorCollection = ref _behaviorCollectionsLookup[bodyBehaviorInfo.lookupIndex];
 
-                for (int i = 0; i < behaviorCollection.Behaviors.Length; i++)
+                for (int i = 0; i < behaviorCollection.behaviorDefinitions.Length; i++)
                 {
-                    ref readonly QualityGroupBehaviorInfo behaviorInfo = ref behaviorCollection.Behaviors[i];
+                    ref readonly BodyBehaviorDefinition behaviorDefinition = ref behaviorCollection.behaviorDefinitions[i];
 
-                    updateItemStacks(body, bodyBehaviorInfo.CachedBodyStatsComponent, ref bodyBehaviorInfo.BehaviorComponents[i], behaviorInfo.BehaviorType, body.inventory.GetItemCountsEffective(behaviorInfo.ItemGroupIndex));
+                    updateItemStacks(bodyBehaviorInfo, ref bodyBehaviorInfo.behaviors[i], behaviorDefinition.behaviorType, body.inventory.GetItemCountsEffective(behaviorDefinition.description));
                 }
             }
             else
             {
-                for (int i = 0; i < bodyBehaviorInfo.BehaviorComponents.Length; i++)
+                for (int i = 0; i < bodyBehaviorInfo.behaviors.Length; i++)
                 {
-                    ref QualityItemBodyBehavior behavior = ref bodyBehaviorInfo.BehaviorComponents[i];
-                    if (!ReferenceEquals(behavior, null))
+                    ref QualityItemBodyBehavior behavior = ref bodyBehaviorInfo.behaviors[i];
+                    if (behavior != null)
                     {
-                        Destroy(behavior);
-                        behavior = null;
+                        if (behavior.enabled)
+                        {
+                            behavior.Disable();
+                        }
                     }
                 }
             }
         }
 
-        private static void updateItemStacks(CharacterBody body, CharacterBodyExtraStatsTracker bodyStats, ref QualityItemBodyBehavior itemBehavior, Type qualityBehaviorType, in ItemQualityCounts itemCounts)
+        private static void updateItemStacks(BodyBehaviorInfo bodyBehaviorInfo, ref QualityItemBodyBehavior itemBehavior, Type qualityBehaviorType, in ItemQualityCounts itemCounts)
         {
-            bool hasBehavior = !ReferenceEquals(itemBehavior, null);
+            bool hasBehavior = itemBehavior != null && itemBehavior.enabled;
             bool shouldHaveBehavior = itemCounts.TotalQualityCount > 0;
 
             if (hasBehavior != shouldHaveBehavior)
             {
                 if (shouldHaveBehavior)
                 {
-                    _earlyAssignmentBody = body;
-                    _earlyAssignmentBodyStats = bodyStats;
-                    _earlyAssignmentStacks = itemCounts;
-                    try
-                    {
-                        itemBehavior = (QualityItemBodyBehavior)body.gameObject.AddComponent(qualityBehaviorType);
-                    }
-                    finally
-                    {
-                        _earlyAssignmentBody = null;
-                        _earlyAssignmentBodyStats = null;
-                        _earlyAssignmentStacks = ItemQualityCounts.zero;
-                    }
-
-                    itemBehavior.OnStacksChanged();
+                    itemBehavior ??= CreateBodyBehavior(qualityBehaviorType, bodyBehaviorInfo);
+                    itemBehavior._stacks = itemCounts;
+                    itemBehavior.Enable();
 
                     hasBehavior = true;
                 }
                 else
                 {
-                    itemBehavior._stacks = itemCounts;
-                    Destroy(itemBehavior);
-                    itemBehavior = null;
+                    itemBehavior.Disable();
 
                     hasBehavior = false;
                 }
@@ -304,48 +306,6 @@ namespace ItemQualities.Items
             {
                 itemBehavior._stacks = itemCounts;
                 itemBehavior.OnStacksChanged();
-            }
-        }
-
-        private sealed class BodyBehaviorInfo
-        {
-            public readonly CharacterBodyExtraStatsTracker CachedBodyStatsComponent;
-
-            public readonly QualityItemBodyBehavior[] BehaviorComponents;
-
-            public readonly int CollectionIndex;
-
-            public BodyBehaviorInfo(CharacterBodyExtraStatsTracker cachedBodyStatsComponent, QualityItemBodyBehavior[] behaviors, int collectionIndex)
-            {
-                CachedBodyStatsComponent = cachedBodyStatsComponent;
-                BehaviorComponents = behaviors;
-                CollectionIndex = collectionIndex;
-            }
-        }
-
-        private readonly struct QualityGroupBehaviorInfo
-        {
-            public readonly ItemQualityGroupIndex ItemGroupIndex;
-
-            public readonly Type BehaviorType;
-
-            public QualityGroupBehaviorInfo(ItemQualityGroupIndex groupIndex, Type qualityItemBehaviorType)
-            {
-                ItemGroupIndex = groupIndex;
-                BehaviorType = qualityItemBehaviorType;
-            }
-        }
-
-        private readonly struct QualityGroupBehaviorCollection
-        {
-            public readonly QualityGroupBehaviorInfo[] Behaviors;
-
-            public readonly FixedSizeArrayPool<QualityItemBodyBehavior> BehaviorsArrayPool;
-
-            public QualityGroupBehaviorCollection(QualityGroupBehaviorInfo[] itemGroups, FixedSizeArrayPool<QualityItemBodyBehavior> behaviorsArrayPool)
-            {
-                Behaviors = itemGroups;
-                BehaviorsArrayPool = behaviorsArrayPool;
             }
         }
 
@@ -363,7 +323,7 @@ namespace ItemQualities.Items
         }
 
         [Flags]
-        public enum QualityItemBehaviorUsageFlags : uint
+        protected enum QualityItemBehaviorUsageFlags : byte
         {
             None = 0,
             Server = 1 << 0,

@@ -61,20 +61,17 @@ namespace ItemQualities.Items
         }
 
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Authority)]
-        private static ItemQualityGroup GetItemGroup()
-        {
-            return ItemQualitiesContent.ItemQualityGroups.SecondarySkillMagazine;
-        }
+        private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.SecondarySkillMagazine;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
-            Body.onSkillActivatedAuthority += onSkillActivatedAuthority;
+            body.onSkillActivatedAuthority += onSkillActivatedAuthority;
             SkillHooks.OnSkillUsedIndirectAuthority += onSkillUsedIndirectAuthority;
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
-            Body.onSkillActivatedAuthority -= onSkillActivatedAuthority;
+            body.onSkillActivatedAuthority -= onSkillActivatedAuthority;
             SkillHooks.OnSkillUsedIndirectAuthority -= onSkillUsedIndirectAuthority;
         }
 
@@ -83,7 +80,7 @@ namespace ItemQualities.Items
             if (Array.BinarySearch(_onActivateBlacklistSkillIndices, skill.skillDef.skillIndex) >= 0)
                 return;
 
-            if (Body.skillLocator && skill == Body.skillLocator.secondary)
+            if (body.skillLocator && ReferenceEquals(skill, body.skillLocator.secondary))
             {
                 rollRestockSkill(skill);
             }
@@ -91,10 +88,10 @@ namespace ItemQualities.Items
 
         private void onSkillUsedIndirectAuthority(GenericSkill skill)
         {
-            if (!Body.skillLocator)
+            if (!body.skillLocator)
                 return;
 
-            if (skill == Body.skillLocator.secondary)
+            if (ReferenceEquals(skill, body.skillLocator.secondary))
             {
                 rollRestockSkill(skill);
             }
@@ -102,14 +99,14 @@ namespace ItemQualities.Items
 
         private void rollRestockSkill(GenericSkill skill)
         {
-            ref readonly ItemQualityCounts secondarySkillMagazine = ref Stacks;
+            ref readonly ItemQualityCounts secondarySkillMagazine = ref stacks;
 
             float freeRestockChanceNormalized = 1f - (Mathf.Pow(1f - 0.15f, secondarySkillMagazine.UncommonCount) *
                                                       Mathf.Pow(1f - 0.25f, secondarySkillMagazine.RareCount) *
                                                       Mathf.Pow(1f - 0.40f, secondarySkillMagazine.EpicCount) *
                                                       Mathf.Pow(1f - 0.60f, secondarySkillMagazine.LegendaryCount));
 
-            if (RollUtil.CheckRoll(freeRestockChanceNormalized * 100f, Body.master, false))
+            if (RollUtil.CheckRoll(freeRestockChanceNormalized * 100f, body.master, false))
             {
                 restockSkill(skill);
 
@@ -117,15 +114,15 @@ namespace ItemQualities.Items
                 {
                     EffectManager.SpawnEffect(_restockEffectIndex, new EffectData
                     {
-                        origin = Body.corePosition
+                        origin = body.corePosition
                     }, true);
                 }
 
-                int skillSlotCount = Body.skillLocator.skillSlotCount;
+                int skillSlotCount = body.skillLocator.skillSlotCount;
                 for (int i = 0; i < skillSlotCount; i++)
                 {
-                    GenericSkill otherSkill = Body.skillLocator.GetSkillAtIndex(i);
-                    if (otherSkill && otherSkill != skill &&
+                    GenericSkill otherSkill = body.skillLocator.GetSkillAtIndex(i);
+                    if (otherSkill && !ReferenceEquals(otherSkill, skill) &&
                         Array.BinarySearch(_otherSkillIndicesToRestock, otherSkill.skillDef.skillIndex) >= 0)
                     {
                         restockSkill(otherSkill);
@@ -136,8 +133,7 @@ namespace ItemQualities.Items
 
         private void restockSkill(GenericSkill skill)
         {
-            skill.AddOneStock();
-            Body.OnSkillCooldown(skill, 1);
+            skill.AddStocksSimulated(1);
         }
     }
 }

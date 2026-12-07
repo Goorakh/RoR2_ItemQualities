@@ -71,25 +71,25 @@ namespace ItemQualities.Items
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
         private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.BeetleGlandGuardItem;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
-            if (!ReferenceEquals(Body?.healthComponent, null))
+            if (!ReferenceEquals(body?.healthComponent, null))
             {
-                Body.healthComponent.AddOnIncomingDamageServerReceiver(this);
+                body.healthComponent.AddOnIncomingDamageServerReceiver(this);
             }
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
-            if (!ReferenceEquals(Body?.healthComponent, null))
+            if (!ReferenceEquals(body?.healthComponent, null))
             {
-                Body.healthComponent.AddOnIncomingDamageServerReceiver(this);
+                body.healthComponent.AddOnIncomingDamageServerReceiver(this);
             }
         }
 
         public void OnIncomingDamageServer(DamageInfo damageInfo)
         {
-            CharacterMaster ownerMaster = Body.master ? Body.master.minionOwnership.ownerMaster : null;
+            CharacterMaster ownerMaster = body.master ? body.master.minionOwnership.ownerMaster : null;
             if (!ownerMaster)
             {
                 return;
@@ -101,7 +101,7 @@ namespace ItemQualities.Items
                 return;
             }
 
-            ref readonly ItemQualityCounts beetleGland = ref Stacks;
+            ref readonly ItemQualityCounts beetleGland = ref stacks;
 
             int repeatCount = (beetleGland.UncommonCount * 1) +
                               (beetleGland.RareCount * 3) +
@@ -125,7 +125,7 @@ namespace ItemQualities.Items
                     repeatDamageInfo.delayedDamageSecondHalf = true;
                     repeatDamageInfo.firstHitOfDelayedDamageSecondHalf = false;
 
-                    repeatDamageInfo.position = transform.InverseTransformPoint(repeatDamageInfo.position);
+                    repeatDamageInfo.position = body.transform.InverseTransformPoint(repeatDamageInfo.position);
                     
                     repeatDamageInfo.force = Vector3.zero;
 
