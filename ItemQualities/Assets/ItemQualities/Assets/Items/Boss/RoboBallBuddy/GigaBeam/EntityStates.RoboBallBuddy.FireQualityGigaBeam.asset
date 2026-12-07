@@ -79,5 +79,6 @@ MonoBehaviour:
         objectValue: {fileID: 0}
     - fieldName: minimumBeamDistanceCoefficient
       fieldValue:
-        stringValue: 3
+        stringValue: 6
         objectValue: {fileID: 0}
+  preloadGUIDReferences: []
