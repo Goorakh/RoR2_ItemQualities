@@ -26,4 +26,4 @@ MonoBehaviour:
   flags: 0
   stackingDisplayMethod: 0
   displayOffset: 0
-  startSfx: {fileID: 0}
+  startSfx: {fileID: 11400000, guid: be277c397232a6349a7c77e0d40c8831, type: 2}

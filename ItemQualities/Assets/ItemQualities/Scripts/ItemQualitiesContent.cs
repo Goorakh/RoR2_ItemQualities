@@ -1078,6 +1078,8 @@ namespace ItemQualities
             public static GameObject ScytheMeleeSwing;
 
             public static GameObject EliteVoidQualityAttachment;
+
+            public static GameObject EliteLightningPulse;
         }
 
         public static class ProjectilePrefabs
