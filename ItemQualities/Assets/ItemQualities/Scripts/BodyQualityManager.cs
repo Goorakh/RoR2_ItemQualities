@@ -176,6 +176,8 @@ namespace ItemQualities
 
             private Transform[] _modelOffsetTransforms = Array.Empty<Transform>();
 
+            private PrintController _modelPrintController;
+
             private float _previousDesiredScale = 1f;
 
             private void Start()
@@ -215,6 +217,8 @@ namespace ItemQualities
                     {
                         modelOffsetTransformsList.Add(modelOffsetTransform);
                     }
+
+                    _modelPrintController = modelLocator.GetModelComponent<PrintController>();
                 }
                 
                 // Offset the aimOriginTransform unless it is already part of the model hierarchy
@@ -299,6 +303,13 @@ namespace ItemQualities
                 if (_interactor)
                 {
                     _interactor.maxInteractionDistance *= scaleMult;
+                }
+
+                if (_modelPrintController)
+                {
+                    // A print height of 0 is the model's origin point, we need to keep the print at the same local space when the model has been scaled
+                    _modelPrintController.startingPrintHeight *= scaleMult;
+                    _modelPrintController.maxPrintHeight *= scaleMult;
                 }
             }
         }
