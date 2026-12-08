@@ -15,7 +15,11 @@ namespace ItemQualities
 
         private static readonly object _logLock = new object();
 
+#if UNITY_EDITOR
+        private static readonly UnityEditorLogSource _logSource = new UnityEditorLogSource();
+#else
         private static ManualLogSource _logSource;
+#endif
 
         static Log()
         {
@@ -40,7 +44,11 @@ namespace ItemQualities
 
         internal static void Init(ManualLogSource logSource)
         {
+#if UNITY_EDITOR
+            throw new System.InvalidOperationException("Cannot set log source in editor mode.");
+#else
             _logSource = logSource;
+#endif
         }
 
         private static void AppendLogPrefix(StringBuilder stringBuilder, string callerPath, string callerMemberName, int callerLineNumber)
@@ -227,5 +235,68 @@ namespace ItemQualities
                 _logSource.Log(level, data);
             }
         }
+
+#if UNITY_EDITOR
+        private sealed class UnityEditorLogSource
+        {
+            public void LogDebug(object data)
+            {
+                UnityEngine.Debug.Log($"[DEBUG] {data}");
+            }
+
+            public void LogError(object data)
+            {
+                UnityEngine.Debug.LogError($"[ERROR] {data}");
+            }
+
+            public void LogFatal(object data)
+            {
+                UnityEngine.Debug.LogError($"[FATAL] {data}");
+            }
+
+            public void LogInfo(object data)
+            {
+                UnityEngine.Debug.Log($"[INFO] {data}");
+            }
+
+            public void LogMessage(object data)
+            {
+                UnityEngine.Debug.Log($"[MESSAGE] {data}");
+            }
+
+            public void LogWarning(object data)
+            {
+                UnityEngine.Debug.LogWarning($"[WARNING] {data}");
+            }
+
+            public void Log(LogLevel level, object data)
+            {
+                string prefix = level switch
+                {
+                    LogLevel.Debug => "[DEBUG]",
+                    LogLevel.Info => "[INFO]",
+                    LogLevel.Warning => "[WARNING]",
+                    LogLevel.Error => "[ERROR]",
+                    LogLevel.Fatal => "[FATAL]",
+                    _ => "[MESSAGE]",
+                };
+
+                string message = $"{prefix} {data}";
+
+                if ((level & (LogLevel.Error | LogLevel.Fatal)) != 0)
+                {
+                    UnityEngine.Debug.LogError(message);
+                }
+                else if ((level & LogLevel.Warning) != 0)
+                {
+                    UnityEngine.Debug.LogWarning(message);
+                }
+                else
+                {
+                    UnityEngine.Debug.Log(message);
+                }
+            }
+        }
+#endif
     }
 }
