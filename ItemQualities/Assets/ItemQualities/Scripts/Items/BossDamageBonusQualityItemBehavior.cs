@@ -70,6 +70,10 @@ namespace ItemQualities.Items
                         if (targetBody.isBoss)
                             continue;
 
+                        VisibilityLevel targetVisibility = targetBody.GetVisibilityLevel(body);
+                        if (targetVisibility < VisibilityLevel.Revealed)
+                            continue;
+
                         if (targetBody.HasBuff(ItemQualitiesContent.Buffs.MiniBossCooldown) || targetBody.HasBuff(ItemQualitiesContent.Buffs.MiniBossMarker))
                             continue;
 
