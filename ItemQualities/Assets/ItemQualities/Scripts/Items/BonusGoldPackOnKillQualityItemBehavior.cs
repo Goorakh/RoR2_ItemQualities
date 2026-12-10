@@ -4,25 +4,28 @@ using UnityEngine.Networking;
 
 namespace ItemQualities.Items
 {
-    public sealed class BonusGoldPackOnKillQualityItemBehavior : QualityItemBodyBehavior, IBodyBehaviorFixedUpdate
+    public sealed class BonusGoldPackOnKillQualityItemBehavior : QualityItemBodyBehavior
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
         private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.BonusGoldPackOnKill;
 
-        private uint _lastGoldAmount;
-
-        private float _buffRefreshTimer;
-
         protected override void OnEnable()
         {
-            _buffRefreshTimer = 0f;
+            if (!ReferenceEquals(body.master, null))
+            {
+                body.master.OnMoneyValueChanged += onMoneyValueChanged;
+            }
 
             refreshBuff();
-            _lastGoldAmount = body.master ? body.master.money : 0;
         }
 
         protected override void OnDisable()
         {
+            if (!ReferenceEquals(body.master, null))
+            {
+                body.master.OnMoneyValueChanged -= onMoneyValueChanged;
+            }
+
             if (NetworkServer.active)
             {
                 for (int i = body.GetBuffCount(ItemQualitiesContent.Buffs.GoldenGun); i > 0; i--)
@@ -32,20 +35,9 @@ namespace ItemQualities.Items
             }
         }
 
-        public void FixedUpdate(float delta)
+        private void onMoneyValueChanged(CharacterMaster master)
         {
-            _buffRefreshTimer -= delta;
-            if (_buffRefreshTimer <= 0f)
-            {
-                _buffRefreshTimer = 0.2f;
-
-                uint goldAmount = body.master ? body.master.money : 0;
-                if (goldAmount != _lastGoldAmount)
-                {
-                    _lastGoldAmount = goldAmount;
-                    refreshBuff();
-                }
-            }
+            refreshBuff();
         }
 
         protected override void OnStacksChanged()
