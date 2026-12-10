@@ -89,6 +89,8 @@ namespace ItemQualities
 
             populateTypeFields(typeof(Materials), _contentPack.materials, fieldName => "mat" + fieldName);
 
+            populateTypeFields(typeof(Textures), _contentPack.textures, fieldName => "tex" + fieldName);
+
             populateTypeFields(typeof(SpawnCards), _contentPack.spawnCards);
             SpawnCards.AllSpawnCards = new ReadOnlyCollection<SpawnCard>(_contentPack.spawnCards.ToArray());
 
@@ -988,6 +990,8 @@ namespace ItemQualities
             public static BuffDef DeathMarkSouls;
 
             public static BuffDef EliteLightningArmorDisabled;
+
+            public static BuffDef EliteAurelioniteWardBuff;
         }
 
         public static class Prefabs
@@ -1017,6 +1021,8 @@ namespace ItemQualities
             public static GameObject HealingPotionOrbEffect;
             
             public static GameObject EliteEarthArmor;
+
+            public static GameObject EliteAurelioniteBuffEffect;
         }
 
         public static class NetworkedPrefabs
@@ -1080,6 +1086,8 @@ namespace ItemQualities
             public static GameObject EliteVoidQualityAttachment;
 
             public static GameObject EliteLightningPulse;
+
+            public static GameObject EliteAurelioniteQualityWard;
         }
 
         public static class ProjectilePrefabs
@@ -1102,6 +1110,13 @@ namespace ItemQualities
             public static Material ChemicalGooOverlay;
 
             public static Material SoulStrikeStarTrail;
+        }
+
+        public static class Textures
+        {
+            public static Texture2D GildedWarbannerFlagDiffuse;
+
+            public static Texture2D GildedWarbannerMask;
         }
 
         public static class SpawnCards
