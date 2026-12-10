@@ -11,8 +11,13 @@ namespace ItemQualities.Items
 
         private readonly HashSet<MinionInfo> _trackedMinions = new HashSet<MinionInfo>();
 
+        private QualityTier prevDroneLieutenantQualityTier = QualityTier.None;
+
         protected override void OnEnable()
         {
+            prevDroneLieutenantQualityTier = QualityTier.None;
+            setDroneLieutenantQualityTier(stacks.HighestQuality);
+
             MinionOwnership.onMinionOwnerChangedGlobal += onMinionOwnerChangedGlobal;
 
             if (body.master)
@@ -48,6 +53,13 @@ namespace ItemQualities.Items
             }
 
             _trackedMinions.Clear();
+
+            setDroneLieutenantQualityTier(QualityTier.None);
+        }
+
+        protected override void OnStacksChanged()
+        {
+            setDroneLieutenantQualityTier(stacks.HighestQuality);
         }
 
         private void onMinionOwnerChangedGlobal(MinionOwnership minionOwnership)
@@ -83,6 +95,45 @@ namespace ItemQualities.Items
             {
                 minion.Inventory.RemoveItemPermanent(ItemQualitiesContent.Items.DronesDropDynamiteQualityDroneItem);
             }
+        }
+        private void setDroneLieutenantQualityTier(QualityTier qualityTier)
+        {
+            if (prevDroneLieutenantQualityTier == qualityTier)
+                return;
+
+            ItemIndex fromItemIndex = ItemQualitiesContent.ItemQualityGroups.QualityTier.GetItemIndex(prevDroneLieutenantQualityTier);
+            ItemIndex toItemIndex = ItemQualitiesContent.ItemQualityGroups.QualityTier.GetItemIndex(qualityTier);
+
+            if (body.master.deployablesList != null)
+            {
+                foreach (DeployableInfo deployableInfo in body.master.deployablesList)
+                {
+                    if (deployableInfo.slot == DeployableSlot.DroneDynamiteDrone &&
+                        deployableInfo.deployable &&
+                        deployableInfo.deployable.TryGetComponent(out CharacterBody droneLieutenantBody) &&
+                        droneLieutenantBody.inventory)
+                    {
+                        if (fromItemIndex != ItemIndex.None)
+                        {
+                            new Inventory.ItemTransformation
+                            {
+                                originalItemIndex = fromItemIndex,
+                                newItemIndex = toItemIndex,
+                                minToTransform = 1,
+                                maxToTransform = 1,
+                                allowWhenDisabled = true,
+                                transformationType = ItemTransformationTypeIndex.None,
+                            }.TryTransform(droneLieutenantBody.inventory, out _);
+                        }
+                        else
+                        {
+                            droneLieutenantBody.inventory.GiveItemPermanent(toItemIndex);
+                        }
+                    }
+                }
+            }
+
+            prevDroneLieutenantQualityTier = qualityTier;
         }
 
         private sealed class MinionInfo : IEquatable<MinionInfo>
