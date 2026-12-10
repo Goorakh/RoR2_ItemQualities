@@ -7,6 +7,9 @@
 * Bustling Fungus:
     * Fixed hitscan attacks sometimes being blocked by the shield.
 
+* Armor Piercing Rounds:
+    * Fixed being able to target invisible enemies.
+
 * Hiker's Boots:
     * Fixed proc effect sometimes appearing with a missing pink texture.
 
