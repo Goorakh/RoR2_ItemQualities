@@ -36,6 +36,21 @@ namespace ItemQualities.Utilities.Extensions
             return asset != null;
         }
 
+        public static bool ExpectAsset<T>(this NamedAssetCollection<T> assetCollection, string name, out T asset, [CallerFilePath] string callerPath = "", [CallerMemberName] string callerMemberName = "", [CallerLineNumber] int callerLineNumber = -1)
+            where T : class
+        {
+            asset = assetCollection.Find(name);
+            if (asset != null)
+            {
+                return true;
+            }
+            else
+            {
+                Log.Error($"Expected asset '{name}' of type {typeof(T).FullName} in asset collection.", callerPath, callerMemberName, callerLineNumber);
+                return false;
+            }
+        }
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T GetSafe<T, TList>(this TList list, int index, in T defaultValue = default)
             where TList : IList<T>

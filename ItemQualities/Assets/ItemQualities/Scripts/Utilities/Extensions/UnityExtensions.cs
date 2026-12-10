@@ -63,6 +63,28 @@ namespace ItemQualities.Utilities.Extensions
             return srcComponent.gameObject.ExpectComponent(out component, callerPath, callerMemberName, callerLineNumber);
         }
 
+        public static bool ExpectChild(this Transform transform, string path, out Transform childTransform, [CallerFilePath] string callerPath = "", [CallerMemberName] string callerMemberName = "", [CallerLineNumber] int callerLineNumber = -1)
+        {
+            childTransform = transform.Find(path);
+            if (childTransform)
+            {
+                return true;
+            }
+            else
+            {
+                Log.Error($"Expected child at '{path}' on object {Util.GetGameObjectHierarchyName(transform.gameObject)}", callerPath, callerMemberName, callerLineNumber);
+                return false;
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static bool ExpectChildComponent<T>(this Transform transform, string path, out T component, [CallerFilePath] string callerPath = "", [CallerMemberName] string callerMemberName = "", [CallerLineNumber] int callerLineNumber = -1)
+        {
+            component = default;
+            return transform.ExpectChild(path, out Transform childTransform, callerPath, callerMemberName, callerLineNumber) &&
+                   childTransform.ExpectComponent(out component, callerPath, callerMemberName, callerLineNumber);
+        }
+
         private static void validatePersistentListener(UnityEventBase unityEvent, Delegate action)
         {
             if (unityEvent is null)
