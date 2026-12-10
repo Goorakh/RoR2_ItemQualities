@@ -29,7 +29,7 @@ namespace ItemQualities.Utilities.Extensions
             }
         }
 
-        public static bool TryGetAsset<T>(this NamedAssetCollection<T> assetCollection, string name, out T asset)
+        public static bool TryFindAsset<T>(this NamedAssetCollection<T> assetCollection, string name, out T asset)
             where T : class
         {
             asset = assetCollection.Find(name);

@@ -74,7 +74,7 @@ namespace ItemQualities
 
                 if (qualityScrapperRenderer)
                 {
-                    if (args.ContentPack.materials.TryGetAsset("mat" + nameof(ItemQualitiesContent.Materials.QualityScrapper), out Material material))
+                    if (args.ContentPack.materials.TryFindAsset("mat" + nameof(ItemQualitiesContent.Materials.QualityScrapper), out Material material))
                     {
                         qualityScrapperRenderer.sharedMaterial = material;
                     }
