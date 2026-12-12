@@ -47,7 +47,7 @@ namespace ItemQualities
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float GetBodyScale(QualityTier qualityTier)
         {
-            return qualityTier != QualityTier.None ? _qualityTierScaleMultipliers[(int)qualityTier] : 1f;
+            return ArrayUtils.GetSafe(_qualityTierScaleMultipliers, (int)qualityTier, 1f);
         }
 
         /// <summary>
