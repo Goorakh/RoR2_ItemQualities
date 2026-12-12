@@ -94,16 +94,16 @@ namespace ItemQualities.Elites
                                         switch (newEquipmentQualityTier)
                                         {
                                             case QualityTier.Uncommon:
-                                                boostHpCount = 15;
-                                                break;
-                                            case QualityTier.Rare:
-                                                boostHpCount = 20;
-                                                break;
-                                            case QualityTier.Epic:
                                                 boostHpCount = 30;
                                                 break;
-                                            case QualityTier.Legendary:
+                                            case QualityTier.Rare:
                                                 boostHpCount = 40;
+                                                break;
+                                            case QualityTier.Epic:
+                                                boostHpCount = 50;
+                                                break;
+                                            case QualityTier.Legendary:
+                                                boostHpCount = 60;
                                                 break;
                                         }
 
