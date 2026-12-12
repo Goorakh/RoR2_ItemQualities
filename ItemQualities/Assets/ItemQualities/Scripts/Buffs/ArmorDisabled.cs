@@ -28,7 +28,13 @@ namespace ItemQualities.Buffs
         {
             if (self && self.body && self.body.HasBuff(ItemQualitiesContent.Buffs.EliteLightningArmorDisabled))
             {
-                damageInfo.damageType |= DamageType.BypassArmor | DamageType.BypassBlock;
+                damageInfo.damageType |= DamageType.BypassBlock;
+
+                // Don't disable i-frames
+                if (!self.body.HasBuff(RoR2Content.Buffs.HiddenInvincibility))
+                {
+                    damageInfo.damageType |= DamageType.BypassArmor;
+                }
             }
 
             orig(self, damageInfo);
