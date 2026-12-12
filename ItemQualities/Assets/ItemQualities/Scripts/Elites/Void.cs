@@ -30,6 +30,32 @@ namespace ItemQualities.Elites
             IL.EntityStates.VoidInfestor.Infest.FixedUpdate += Infest_FixedUpdate;
         }
 
+        private static void setInfestorQuality(CharacterMaster infestorMaster, QualityTier qualityTier)
+        {
+            if (infestorMaster.inventory)
+            {
+                infestorMaster.inventory.GiveItemPermanent(ItemQualitiesContent.ItemQualityGroups.QualityTier.GetItemIndex(qualityTier));
+
+                infestorMaster.inventory.GiveItemPermanent(RoR2Content.Items.BoostHp, qualityTier switch
+                {
+                    QualityTier.Uncommon => 60,
+                    QualityTier.Rare => 80,
+                    QualityTier.Epic => 100,
+                    QualityTier.Legendary => 120,
+                    _ => 0
+                });
+
+                infestorMaster.inventory.GiveItemPermanent(RoR2Content.Items.HealthDecay, qualityTier switch
+                {
+                    QualityTier.Uncommon => 20,
+                    QualityTier.Rare => 30,
+                    QualityTier.Epic => 50,
+                    QualityTier.Legendary => 60,
+                    _ => 0
+                });
+            }
+        }
+
         private static void GlobalEventManager_OnCharacterDeath(ILContext il)
         {
             if (!il.Method.TryFindParameter<DamageReport>(out ParameterDefinition damageReportParameter))
@@ -67,7 +93,7 @@ namespace ItemQualities.Elites
                     return;
                 }
 
-                if (!infestorMaster || !infestorMaster.inventory)
+                if (!infestorMaster)
                 {
                     return;
                 }
@@ -80,7 +106,7 @@ namespace ItemQualities.Elites
                     QualityTier heldEliteAspectQualityTier = QualityCatalog.GetQualityTier(currentEquipmentIndex);
                     if (heldEliteAspectQualityTier != QualityTier.None)
                     {
-                        infestorMaster.inventory.GiveItemPermanent(ItemQualitiesContent.ItemQualityGroups.QualityTier.GetItemIndex(heldEliteAspectQualityTier));
+                        setInfestorQuality(infestorMaster, heldEliteAspectQualityTier);
                     }
                 }
             }
@@ -148,27 +174,9 @@ namespace ItemQualities.Elites
 
             private void onInfestorAddedServer(CharacterMaster master)
             {
-                if (_currentActivationQualityTier != QualityTier.None && master && master.inventory)
+                if (_currentActivationQualityTier != QualityTier.None && master)
                 {
-                    master.inventory.GiveItemPermanent(ItemQualitiesContent.ItemQualityGroups.QualityTier.GetItemIndex(_currentActivationQualityTier));
-
-                    master.inventory.GiveItemPermanent(RoR2Content.Items.BoostHp, _currentActivationQualityTier switch
-                    {
-                        QualityTier.Uncommon => 5,
-                        QualityTier.Rare => 8,
-                        QualityTier.Epic => 10,
-                        QualityTier.Legendary => 15,
-                        _ => 0
-                    });
-
-                    master.inventory.GiveItemPermanent(RoR2Content.Items.HealthDecay, _currentActivationQualityTier switch
-                    {
-                        QualityTier.Uncommon => 10,
-                        QualityTier.Rare => 20,
-                        QualityTier.Epic => 30,
-                        QualityTier.Legendary => 40,
-                        _ => 0
-                    });
+                    setInfestorQuality(master, _currentActivationQualityTier);
                 }
             }
 
@@ -230,16 +238,16 @@ namespace ItemQualities.Elites
             switch (stacks.HighestQuality)
             {
                 case QualityTier.Uncommon:
-                    radius = 10f;
-                    break;
-                case QualityTier.Rare:
                     radius = 20f;
                     break;
-                case QualityTier.Epic:
+                case QualityTier.Rare:
                     radius = 30f;
                     break;
+                case QualityTier.Epic:
+                    radius = 40f;
+                    break;
                 case QualityTier.Legendary:
-                    radius = 45f;
+                    radius = 50f;
                     break;
             }
 
