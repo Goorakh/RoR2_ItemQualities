@@ -147,8 +147,24 @@ namespace ItemQualities.Elites
 
         protected override void OnEnable()
         {
+            body.OnBodyDeath += onBodyDeath;
+
             _pulseChargeTimer = 0f;
+            _pulseWarnTimer = 0f;
             calculatePulseInterval();
+        }
+
+        protected override void OnDisable()
+        {
+            body.OnBodyDeath -= onBodyDeath;
+        }
+
+        private void onBodyDeath(CharacterBody body)
+        {
+            if (_pulseWarnTimer <= 0f)
+            {
+                startPulse();
+            }
         }
 
         protected override void OnStacksChanged()
@@ -162,16 +178,16 @@ namespace ItemQualities.Elites
             switch (stacks.HighestQuality)
             {
                 case QualityTier.Uncommon:
-                    interval = 12f;
-                    break;
-                case QualityTier.Rare:
                     interval = 8f;
                     break;
-                case QualityTier.Epic:
+                case QualityTier.Rare:
                     interval = 6f;
                     break;
+                case QualityTier.Epic:
+                    interval = 4f;
+                    break;
                 case QualityTier.Legendary:
-                    interval = 3f;
+                    interval = 2f;
                     break;
             }
 
@@ -188,26 +204,31 @@ namespace ItemQualities.Elites
                     createPulse();
                 }
             }
-            else if (!body.outOfCombat || !body.outOfDanger) // Only spawn pulses when in combat or in danger to avoid unnecessarily spamming it
+            else if (body.healthComponent.alive)
             {
                 _pulseChargeTimer += delta;
                 if (_pulseChargeTimer >= _pulseInterval)
                 {
                     _pulseChargeTimer -= _pulseInterval;
 
-                    EffectData pulseWarningEffectData = new EffectData
-                    {
-                        origin = body.corePosition,
-                        scale = body.radius + 3f
-                    };
-
-                    pulseWarningEffectData.SetNetworkedObjectReference(body.gameObject);
-
-                    EffectManager.SpawnEffect(Lightning.PulseWarningEffectPrefab, pulseWarningEffectData, true);
-
-                    _pulseWarnTimer = 0.5f;
+                    startPulse();
                 }
             }
+        }
+
+        private void startPulse()
+        {
+            EffectData pulseWarningEffectData = new EffectData
+            {
+                origin = body.corePosition,
+                scale = body.radius + 3f
+            };
+
+            pulseWarningEffectData.SetNetworkedObjectReference(body.gameObject);
+
+            EffectManager.SpawnEffect(Lightning.PulseWarningEffectPrefab, pulseWarningEffectData, true);
+
+            _pulseWarnTimer = 0.5f;
         }
 
         private void createPulse()
