@@ -102,13 +102,10 @@ namespace ItemQualities.Elites
                     _projectileController.owner &&
                     _projectileController.owner.TryGetComponent(out CharacterBody ownerBody))
                 {
-                    EquipmentState currentEquipment = ownerBody.inventory.GetEquipment(ownerBody.inventory.activeEquipmentLocation);
-                    EquipmentIndex currentEquipmentIndex = currentEquipment.equipmentIndex;
-                    EquipmentQualityGroupIndex currentEquipmentGroupIndex = QualityCatalog.FindEquipmentQualityGroupIndex(currentEquipmentIndex);
-                    QualityTier currentEquipmentQualityTier = QualityCatalog.GetQualityTier(currentEquipmentIndex);
-                    if (currentEquipmentGroupIndex == ItemQualitiesContent.EquipmentQualityGroups.EliteLightningEquipment.GroupIndex && currentEquipmentQualityTier != QualityTier.None)
+                    QualityTier eliteLightningQualityTier = ownerBody.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.EliteLightning).HighestQuality;
+                    if (eliteLightningQualityTier != QualityTier.None)
                     {
-                        _armorDisableDuration = GetArmorDisableDuration(currentEquipmentQualityTier);
+                        _armorDisableDuration = GetArmorDisableDuration(eliteLightningQualityTier);
                         _projectileExplosion.OnModifyBlastAttack += preBlastAttackFire;
                     }
                 }
