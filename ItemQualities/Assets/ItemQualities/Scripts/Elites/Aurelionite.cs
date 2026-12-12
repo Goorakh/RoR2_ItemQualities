@@ -1,4 +1,5 @@
-﻿using HG.Coroutines;
+﻿using HG;
+using HG.Coroutines;
 using ItemQualities.Buffs;
 using ItemQualities.ContentManagement;
 using ItemQualities.Utilities;
@@ -8,6 +9,7 @@ using RoR2;
 using RoR2BepInExPack.GameAssetPathsBetter;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.Networking;
 using UnityEngine.ResourceManagement.AsyncOperations;
 
@@ -15,6 +17,8 @@ namespace ItemQualities.Elites
 {
     internal static class Aurelionite
     {
+        private static readonly GameObject[] qualityEliteWards = new GameObject[(int)QualityTier.Count];
+
         [ContentInitializer]
         private static IEnumerator LoadContent(ContentInitializerArgs args)
         {
@@ -24,47 +28,85 @@ namespace ItemQualities.Elites
             coroutine.Add(warbannerWardLoad);
             warbannerWardLoad.OnSuccess(warbannerWardPrefab =>
             {
-                GameObject eliteAurelioniteWard = warbannerWardPrefab.InstantiateClone(nameof(ItemQualitiesContent.NetworkedPrefabs.EliteAurelioniteQualityWard));
-
-                eliteAurelioniteWard.AddComponent<DestroyOnTimer>().duration = 999999f;
-
-                if (eliteAurelioniteWard.ExpectComponent(out BuffWard buffWard))
+                Material indicatorMaterial = null;
                 {
-                    buffWard.buffDuration = 2f;
-                    buffWard.interval = 0.5f;
-
-                    if (args.ContentPack.buffDefs.ExpectAsset("bd" + nameof(ItemQualitiesContent.Buffs.EliteAurelioniteWardBuff), out BuffDef buff))
+                    if (warbannerWardPrefab.transform.ExpectChildComponent("Indicator/IndicatorSphere", out MeshRenderer indicatorRenderer))
                     {
-                        buffWard.buffDef = buff;
+                        indicatorMaterial = new Material(indicatorRenderer.sharedMaterial);
+                        indicatorMaterial.name = "matEliteAurelioniteWardSphereIndicator";
+
+                        indicatorMaterial.SetColor("_TintColor", new Color32(255, 66, 0, 255));
+                        indicatorMaterial.SetFloat("_InvFade", 0.75f);
+                        indicatorMaterial.SetFloat("_IntersectionStrength", 0.65f);
+
+                        args.ContentPack.materials.Add(indicatorMaterial);
                     }
                 }
 
-                if (eliteAurelioniteWard.transform.ExpectChildComponent("Indicator/IndicatorSphere", out MeshRenderer indicatorRenderer))
+                Material flagMaterial = null;
                 {
-                    Material indicatorMaterial = new Material(indicatorRenderer.sharedMaterial);
-                    indicatorMaterial.name = "matEliteAurelioniteWardSphereIndicator";
+                    if (warbannerWardPrefab.transform.ExpectChildComponent("mdlWarbanner/Plane", out SkinnedMeshRenderer flagRenderer) &&
+                        args.ContentPack.textures.ExpectAsset("tex" + nameof(ItemQualitiesContent.Textures.GildedWarbannerFlagDiffuse), out Texture flagTexture))
+                    {
+                        flagMaterial = new Material(flagRenderer.sharedMaterial);
+                        flagMaterial.name = "matEliteAurelioniteQualityWardFlag";
 
-                    indicatorMaterial.SetColor("_TintColor", new Color32(255, 66, 0, 255));
-                    indicatorMaterial.SetFloat("_InvFade", 0.75f);
-                    indicatorMaterial.SetFloat("_IntersectionStrength", 0.65f);
+                        flagMaterial.SetTexture("_MainTex", flagTexture);
 
-                    indicatorRenderer.sharedMaterial = indicatorMaterial;
-                    args.ContentPack.materials.Add(indicatorMaterial);
+                        args.ContentPack.materials.Add(flagMaterial);
+                    }
                 }
 
-                if (eliteAurelioniteWard.transform.ExpectChildComponent("mdlWarbanner/Plane", out SkinnedMeshRenderer flagRenderer) &&
-                    args.ContentPack.textures.ExpectAsset("tex" + nameof(ItemQualitiesContent.Textures.GildedWarbannerFlagDiffuse), out Texture flagTexture))
+                for (QualityTier qualityTier = 0; qualityTier < QualityTier.Count; qualityTier++)
                 {
-                    Material flagMaterial = new Material(flagRenderer.sharedMaterial);
-                    flagMaterial.name = "matEliteAurelioniteQualityWardFlag";
+                    GameObject eliteAurelioniteWard = warbannerWardPrefab.InstantiateClone("EliteAurelioniteQualityWard" + qualityTier.ToString());
 
-                    flagMaterial.SetTexture("_MainTex", flagTexture);
+                    if (eliteAurelioniteWard.transform.ExpectChild("mdlWarbanner", out Transform modelTransform))
+                    {
+                        float scaleMult = qualityTier switch
+                        {
+                            QualityTier.Uncommon => 1.75f,
+                            QualityTier.Rare => 2f,
+                            QualityTier.Epic => 2.25f,
+                            QualityTier.Legendary => 2.5f,
+                            _ => 1f
+                        };
 
-                    flagRenderer.sharedMaterial = flagMaterial;
-                    args.ContentPack.materials.Add(flagMaterial);
+                        modelTransform.localScale *= scaleMult;
+                        modelTransform.localPosition *= scaleMult;
+                    }
+
+                    if (eliteAurelioniteWard.ExpectComponent(out BuffWard buffWard))
+                    {
+                        buffWard.buffDuration = 2f;
+                        buffWard.interval = 0.5f;
+
+                        if (args.ContentPack.buffQualityGroups.ExpectAsset("bg" + nameof(ItemQualitiesContent.BuffQualityGroups.EliteAurelioniteWardBuff), out BuffQualityGroup buffGroup))
+                        {
+                            buffWard.buffDef = buffGroup.GetBuffDef(qualityTier);
+                        }
+                    }
+
+                    if (indicatorMaterial &&
+                        eliteAurelioniteWard.transform.ExpectChildComponent("Indicator/IndicatorSphere", out MeshRenderer indicatorRenderer))
+                    {
+                        indicatorRenderer.sharedMaterial = indicatorMaterial;
+                    }
+
+                    if (flagMaterial &&
+                        eliteAurelioniteWard.transform.ExpectChildComponent("mdlWarbanner/Plane", out SkinnedMeshRenderer flagRenderer))
+                    {
+                        flagRenderer.sharedMaterial = flagMaterial;
+                    }
+
+                    Deployable deployable = eliteAurelioniteWard.EnsureComponent<Deployable>();
+                    deployable.onUndeploy = new UnityEvent();
+                    deployable.onUndeploy.AddPersistentListener(deployable.DestroyGameObject);
+
+                    args.ContentPack.networkedObjectPrefabs.Add(eliteAurelioniteWard);
+
+                    qualityEliteWards[(int)qualityTier] = eliteAurelioniteWard;
                 }
-
-                args.ContentPack.networkedObjectPrefabs.Add(eliteAurelioniteWard);
             });
 
             AsyncOperationHandle<GameObject> warbannerBuffEffectLoad = AddressableUtil.LoadAssetAsync<GameObject>(RoR2_Base_WardOnLevel.WarbannerBuffEffect_prefab);
@@ -99,9 +141,19 @@ namespace ItemQualities.Elites
             return coroutine;
         }
 
+        private static DeployableSlot gildedBannerDeployableSlot = DeployableSlot.None;
+        private static int getGildedBannerLimit(CharacterMaster master, int swarmsMultiplier)
+        {
+            return 1;
+        }
+
         [SystemInitializer]
         private static void Init()
         {
+            gildedBannerDeployableSlot = DeployableAPI.RegisterDeployableSlot(getGildedBannerLimit);
+
+            GlobalEventManager.onCharacterDeathServer += onCharacterDeathServer;
+
             RecalculateStatsAPI.GetStatCoefficients += getStatCoefficients;
 
             BuffHooks.OnBuffFirstStackGainedGlobal += onBuffFirstStackGainedGlobal;
@@ -109,20 +161,57 @@ namespace ItemQualities.Elites
             On.RoR2.AffixAurelioniteBehavior.FireAurelioniteAttack += AffixAurelioniteBehavior_FireAurelioniteAttack;
         }
 
+        private static void onCharacterDeathServer(DamageReport damageReport)
+        {
+            if (damageReport.victimMaster)
+            {
+                damageReport.victimMaster.DestroyDeployablesInSlot(gildedBannerDeployableSlot);
+            }
+        }
+
         private static void onBuffFirstStackGainedGlobal(CharacterBody body, BuffDef buffDef)
         {
-            if (NetworkServer.active && ReferenceEquals(buffDef, ItemQualitiesContent.Buffs.EliteAurelioniteWardBuff))
+            if (NetworkServer.active)
             {
-                body.healthComponent.AddBarrier(body.healthComponent.fullBarrier * 0.3f);
+                BuffQualityGroupIndex buffGroupIndex = QualityCatalog.FindBuffQualityGroupIndex(buffDef.buffIndex);
+                if (buffGroupIndex == ItemQualitiesContent.BuffQualityGroups.EliteAurelioniteWardBuff.GroupIndex)
+                {
+                    body.healthComponent.AddBarrier(body.healthComponent.fullBarrier * 0.3f);
+                }
             }
         }
 
         private static void getStatCoefficients(CharacterBody sender, RecalculateStatsAPI.StatHookEventArgs args)
         {
-            if (sender.HasBuff(ItemQualitiesContent.Buffs.EliteAurelioniteWardBuff))
+            BuffQualityCounts wardBuffCounts = sender.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.EliteAurelioniteWardBuff);
+            QualityTier wardQualityTier = wardBuffCounts.HighestQuality;
+            if (wardQualityTier != QualityTier.None)
             {
-                args.moveSpeedMultAdd += 0.5f;
-                args.attackSpeedMultAdd += 0.5f;
+                float moveSpeedAdd = 0f;
+                float attackSpeedAdd = 0f;
+
+                switch (wardBuffCounts.HighestQuality)
+                {
+                    case QualityTier.Uncommon:
+                        moveSpeedAdd = 0.5f;
+                        attackSpeedAdd = 0.5f;
+                        break;
+                    case QualityTier.Rare:
+                        moveSpeedAdd = 0.75f;
+                        attackSpeedAdd = 0.8f;
+                        break;
+                    case QualityTier.Epic:
+                        moveSpeedAdd = 1f;
+                        attackSpeedAdd = 1.2f;
+                        break;
+                    case QualityTier.Legendary:
+                        moveSpeedAdd = 1.25f;
+                        attackSpeedAdd = 1.5f;
+                        break;
+                }
+
+                args.moveSpeedMultAdd += moveSpeedAdd;
+                args.attackSpeedMultAdd += attackSpeedAdd;
                 args.allSkills.bonusStockAdd += 1;
             }
         }
@@ -138,19 +227,10 @@ namespace ItemQualities.Elites
 
             QualityTier attackQualityTier = QualityTier.None;
 
-            if (attackerBody.inventory)
+            QualityTier eliteQualityTier = attackerBody.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.EliteAurelionite).HighestQuality;
+            if (eliteQualityTier > attackQualityTier)
             {
-                EquipmentState currentEquipment = attackerBody.inventory.GetEquipment(attackerBody.inventory.activeEquipmentLocation);
-                EquipmentIndex currentEquipmentIndex = currentEquipment.equipmentIndex;
-                EquipmentQualityGroupIndex currentEquipmentGroupIndex = QualityCatalog.FindEquipmentQualityGroupIndex(currentEquipmentIndex);
-                if (currentEquipmentGroupIndex == ItemQualitiesContent.EquipmentQualityGroups.EliteAurelioniteEquipment.GroupIndex)
-                {
-                    QualityTier currentEquipmentQualityTier = QualityCatalog.GetQualityTier(currentEquipmentIndex);
-                    if (currentEquipmentQualityTier > attackQualityTier)
-                    {
-                        attackQualityTier = currentEquipmentQualityTier;
-                    }
-                }
+                attackQualityTier = eliteQualityTier;
             }
 
             if (attackerBody.equipmentSlot)
@@ -164,29 +244,29 @@ namespace ItemQualities.Elites
 
             if (attackQualityTier != QualityTier.None)
             {
-                GameObject wardObj = GameObject.Instantiate(ItemQualitiesContent.NetworkedPrefabs.EliteAurelioniteQualityWard, groundPosition, Quaternion.LookRotation(UnityEngine.Random.onUnitSphere, groundNormal));
-
-                wardObj.GetComponent<DestroyOnTimer>().duration = attackQualityTier switch
+                GameObject wardPrefab = ArrayUtils.GetSafe(qualityEliteWards, (int)attackQualityTier);
+                if (wardPrefab)
                 {
-                    QualityTier.Uncommon => 8f,
-                    QualityTier.Rare => 12f,
-                    QualityTier.Epic => 16f,
-                    QualityTier.Legendary => 20f,
-                    _ => 5f
-                };
+                    GameObject wardObj = GameObject.Instantiate(wardPrefab, groundPosition, Quaternion.LookRotation(UnityEngine.Random.onUnitSphere, groundNormal));
 
-                wardObj.GetComponent<BuffWard>().Networkradius = attackerBody.radius + attackQualityTier switch
-                {
-                    QualityTier.Uncommon => 12f,
-                    QualityTier.Rare => 16f,
-                    QualityTier.Epic => 20f,
-                    QualityTier.Legendary => 24f,
-                    _ => 10f
-                };
+                    wardObj.GetComponent<BuffWard>().Networkradius = attackerBody.radius + attackQualityTier switch
+                    {
+                        QualityTier.Uncommon => 25f,
+                        QualityTier.Rare => 35f,
+                        QualityTier.Epic => 50f,
+                        QualityTier.Legendary => 75f,
+                        _ => 10f
+                    };
 
-                wardObj.GetComponent<TeamFilter>().teamIndex = attackerBody.teamComponent.teamIndex;
+                    wardObj.GetComponent<TeamFilter>().teamIndex = attackerBody.teamComponent.teamIndex;
 
-                NetworkServer.Spawn(wardObj);
+                    NetworkServer.Spawn(wardObj);
+
+                    if (attackerBody.master)
+                    {
+                        attackerBody.master.AddDeployable(wardObj.GetComponent<Deployable>(), gildedBannerDeployableSlot);
+                    }
+                }
             }
         }
     }

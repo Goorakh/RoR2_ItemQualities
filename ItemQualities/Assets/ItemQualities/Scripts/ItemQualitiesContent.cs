@@ -947,6 +947,8 @@ namespace ItemQualities
             public static BuffQualityGroup EliteCollective;
 
             public static BuffQualityGroup EliteDeath;
+
+            public static BuffQualityGroup EliteAurelioniteWardBuff;
         }
 
         public static class Buffs
@@ -990,8 +992,6 @@ namespace ItemQualities
             public static BuffDef DeathMarkSouls;
 
             public static BuffDef EliteLightningArmorDisabled;
-
-            public static BuffDef EliteAurelioniteWardBuff;
         }
 
         public static class Prefabs
@@ -1086,8 +1086,6 @@ namespace ItemQualities
             public static GameObject EliteVoidQualityAttachment;
 
             public static GameObject EliteLightningPulse;
-
-            public static GameObject EliteAurelioniteQualityWard;
         }
 
         public static class ProjectilePrefabs

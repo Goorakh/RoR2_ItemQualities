@@ -566,7 +566,7 @@ namespace ItemQualities
             _body.UpdateSingleTemporaryVisualEffect(ref _voidBearFogEffectInstance, CharacterBody.AssetReferences.voidFogMildEffectPrefab, _body.radius, _body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.BearVoidFog).TotalQualityCount > 0);
             _body.UpdateSingleTemporaryVisualEffect(ref _constructBubbleEffectInstance, ItemQualitiesContent.Prefabs.MinorConstructBubbleEffect, _body.bestFitActualRadius * 1.15f, _body.HasBuff(ItemQualitiesContent.Buffs.ConstructBubble));
             _body.UpdateSingleTemporaryVisualEffect(ref _eliteEarthArmorEffectInstance, ItemQualitiesContent.Prefabs.EliteEarthArmor, _body.radius + 1f, _body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.EliteEarthArmor).TotalQualityCount > 0);
-            _body.UpdateSingleTemporaryVisualEffect(ref _eliteAurelioniteBuffEffectInstance, ItemQualitiesContent.Prefabs.EliteAurelioniteBuffEffect, _body.radius, _body.HasBuff(ItemQualitiesContent.Buffs.EliteAurelioniteWardBuff));
+            _body.UpdateSingleTemporaryVisualEffect(ref _eliteAurelioniteBuffEffectInstance, ItemQualitiesContent.Prefabs.EliteAurelioniteBuffEffect, _body.radius, _body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.EliteAurelioniteWardBuff).TotalQualityCount > 0);
         }
 
         public void OnQuailJumpAuthority()
