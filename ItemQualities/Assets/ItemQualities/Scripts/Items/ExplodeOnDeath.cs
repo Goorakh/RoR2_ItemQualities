@@ -58,20 +58,30 @@ namespace ItemQualities.Items
 
         public static float GetExplosionRadius(float radius, CharacterBody attacker)
         {
-            if (attacker && attacker.inventory)
+            if (attacker)
             {
-                ItemQualityCounts explodeOnDeath = attacker.inventory.GetItemCountsEffective(ItemQualitiesContent.ItemQualityGroups.ExplodeOnDeath);
-                if (explodeOnDeath.TotalQualityCount > 0)
+                if (attacker.inventory)
                 {
-                    float radiusIncrease = (0.25f * explodeOnDeath.UncommonCount) +
-                                           (0.5f * explodeOnDeath.RareCount) +
-                                           (1.0f * explodeOnDeath.EpicCount) +
-                                           (2.0f * explodeOnDeath.LegendaryCount);
-
-                    if (radiusIncrease > 0)
+                    ItemQualityCounts explodeOnDeath = attacker.inventory.GetItemCountsEffective(ItemQualitiesContent.ItemQualityGroups.ExplodeOnDeath);
+                    if (explodeOnDeath.TotalQualityCount > 0)
                     {
-                        radius *= 1f + radiusIncrease;
+                        float radiusIncrease = (0.25f * explodeOnDeath.UncommonCount) +
+                                               (0.5f * explodeOnDeath.RareCount) +
+                                               (1.0f * explodeOnDeath.EpicCount) +
+                                               (2.0f * explodeOnDeath.LegendaryCount);
+
+                        if (radiusIncrease > 0)
+                        {
+                            radius *= 1f + radiusIncrease;
+                        }
                     }
+                }
+
+                QualityTier bodyQualityTier = BodyQualityManager.GetBodyHeldQualityTier(attacker);
+                if (bodyQualityTier != QualityTier.None)
+                {
+                    float bodyScale = BodyQualityManager.GetBodyScale(bodyQualityTier);
+                    radius *= bodyScale;
                 }
             }
 
