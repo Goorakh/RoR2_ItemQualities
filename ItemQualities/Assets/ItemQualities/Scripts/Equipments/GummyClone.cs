@@ -147,12 +147,19 @@ namespace ItemQualities.Equipments
                 {
                     Func<ItemIndex, bool> itemCopyFilter = _qualityItemCopyFilters[(int)gummyCloneQualityTier];
 
-                    bool shouldCopyItemCount = gummyCloneQualityTier == QualityTier.Legendary;
-
-                    ReadOnlyArray<ItemIndex> allBaseQualityIems = QualityCatalog.GetAllItemsOfQuality(QualityTier.None);
-                    for (int i = 0; i < allBaseQualityIems.Length; i++)
+                    int maxItemCountToCopy = gummyCloneQualityTier switch
                     {
-                        ItemIndex itemIndex = allBaseQualityIems[i];
+                        QualityTier.Uncommon => 3,
+                        QualityTier.Rare => 5,
+                        QualityTier.Epic => 7,
+                        QualityTier.Legendary => int.MaxValue,
+                        _ => 1
+                    };
+
+                    ReadOnlyArray<ItemIndex> allBaseQualityItems = QualityCatalog.GetAllItemsOfQuality(QualityTier.None);
+                    for (int i = 0; i < allBaseQualityItems.Length; i++)
+                    {
+                        ItemIndex itemIndex = allBaseQualityItems[i];
 
                         int qualityPermanentItemCountAccumulator = 0;
                         int qualityRentalItemCountAccumulator = 0;
@@ -173,76 +180,80 @@ namespace ItemQualities.Equipments
                             {
                                 bool qualityItemPassesFilter = itemCopyFilter(qualityItemIndex);
 
-                                if (qualityItemCountPermanent > 0)
+                                int remainingItemStacksToCopy = maxItemCountToCopy;
+
+                                int getItemCountToGiveAccumulated(int itemCount, ref int itemCountAccumulator)
                                 {
+                                    int itemCountToGive = 0;
+
                                     if (qualityItemPassesFilter)
                                     {
-                                        qualityPermanentItemCountAccumulator = 0;
+                                        itemCountToGive = Mathf.Min(remainingItemStacksToCopy, itemCount + itemCountAccumulator);
 
-                                        spawnCard.GiveItem(qualityItemIndex, shouldCopyItemCount ? qualityItemCountPermanent : 1);
+                                        itemCountAccumulator = 0;
+                                        remainingItemStacksToCopy -= itemCountToGive;
                                     }
                                     else
                                     {
-                                        qualityPermanentItemCountAccumulator += qualityItemCountPermanent;
+                                        itemCountAccumulator += itemCount - itemCountToGive;
                                     }
+
+                                    return itemCountToGive;
                                 }
 
-                                if (qualityItemCountRental > 0)
+                                float getTempItemCountToGiveAccumulated(float itemCount, ref float itemCountAccumulator)
                                 {
+                                    float itemCountToGive = 0;
+
                                     if (qualityItemPassesFilter)
                                     {
-                                        qualityRentalItemCountAccumulator = 0;
+                                        itemCountToGive = Mathf.Min(remainingItemStacksToCopy, itemCount + itemCountAccumulator);
 
-                                        spawnCard.srcRentalItemStacks[(int)qualityItemIndex] += shouldCopyItemCount ? qualityItemCountRental : 1;
+                                        itemCountAccumulator = 0;
+                                        remainingItemStacksToCopy -= Mathf.CeilToInt(itemCountToGive);
                                     }
                                     else
                                     {
-                                        qualityRentalItemCountAccumulator += qualityItemCountRental;
+                                        itemCountAccumulator += itemCount - itemCountToGive;
                                     }
+
+                                    return itemCountToGive;
                                 }
 
-                                if (qualityTempItemRawValue > 0f)
-                                {
-                                    if (qualityItemPassesFilter)
-                                    {
-                                        qualityTempItemRawValueAccumulator = 0f;
+                                spawnCard.GiveItem(qualityItemIndex, getItemCountToGiveAccumulated(qualityItemCountPermanent, ref qualityPermanentItemCountAccumulator));
 
-                                        spawnCard.srcTempItemRawValues[(int)qualityItemIndex] += shouldCopyItemCount ? qualityTempItemRawValue : Mathf.Min(qualityTempItemRawValue, 1f);
-                                    }
-                                    else
-                                    {
-                                        qualityTempItemRawValueAccumulator += qualityTempItemRawValue;
-                                    }
-                                }
+                                spawnCard.srcRentalItemStacks[(int)qualityItemIndex] += getItemCountToGiveAccumulated(qualityItemCountRental, ref qualityRentalItemCountAccumulator);
+
+                                spawnCard.srcTempItemRawValues[(int)qualityItemIndex] += getTempItemCountToGiveAccumulated(qualityTempItemRawValue, ref qualityTempItemRawValueAccumulator);
                             }
                         }
 
                         // Base item
                         if (itemCopyFilter(itemIndex))
                         {
-                            int permanentItemCount = ownerBody.inventory.GetItemCountPermanent(itemIndex) + qualityPermanentItemCountAccumulator;
-                            qualityPermanentItemCountAccumulator = 0;
+                            int remainingItemStacksToCopy = maxItemCountToCopy;
 
-                            if (permanentItemCount > 0)
+                            int getItemCountToGive(int itemCount, ref int itemCountAccumulator)
                             {
-                                spawnCard.GiveItem(itemIndex, shouldCopyItemCount ? permanentItemCount : 1);
+                                int itemCountToGive = Mathf.Min(remainingItemStacksToCopy, itemCount + itemCountAccumulator);
+                                itemCountAccumulator = 0;
+                                remainingItemStacksToCopy -= itemCountToGive;
+                                return itemCountToGive;
                             }
 
-                            int rentalItemCount = ownerBody.inventory.GetItemCountRented(itemIndex) + qualityRentalItemCountAccumulator;
-                            qualityRentalItemCountAccumulator = 0;
-
-                            if (rentalItemCount > 0)
+                            float getTempItemCountToGive(float itemCount, ref float itemCountAccumulator)
                             {
-                                spawnCard.srcRentalItemStacks[(int)itemIndex] += shouldCopyItemCount ? rentalItemCount : 1;
+                                float itemCountToGive = Mathf.Min(remainingItemStacksToCopy, itemCount + itemCountAccumulator);
+                                itemCountAccumulator = 0;
+                                remainingItemStacksToCopy -= Mathf.CeilToInt(itemCountToGive);
+                                return itemCountToGive;
                             }
 
-                            float tempItemRawValue = ownerBody.inventory.GetTempItemRawValue(itemIndex) + qualityTempItemRawValueAccumulator;
-                            qualityTempItemRawValueAccumulator = 0f;
+                            spawnCard.GiveItem(itemIndex, getItemCountToGive(ownerBody.inventory.GetItemCountPermanent(itemIndex), ref qualityPermanentItemCountAccumulator));
 
-                            if (tempItemRawValue > 0)
-                            {
-                                spawnCard.srcTempItemRawValues[(int)itemIndex] += shouldCopyItemCount ? tempItemRawValue : Mathf.Min(tempItemRawValue, 1f);
-                            }
+                            spawnCard.srcRentalItemStacks[(int)itemIndex] += getItemCountToGive(ownerBody.inventory.GetItemCountRented(itemIndex), ref qualityRentalItemCountAccumulator);
+
+                            spawnCard.srcTempItemRawValues[(int)itemIndex] += getTempItemCountToGive(ownerBody.inventory.GetTempItemRawValue(itemIndex), ref qualityTempItemRawValueAccumulator);
                         }
                     }
                 }

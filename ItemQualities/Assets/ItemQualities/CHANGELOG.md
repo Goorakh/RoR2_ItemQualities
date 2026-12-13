@@ -225,6 +225,12 @@
         * Epic: +70% (+70% per stack) -> +100% (+100% per stack)
         * Legendary: +100% (+100% per stack) -> +250% (2+50% per stack)
 
+* Goobo Jr.:
+    * Max stacks of an item inherited:
+        * Uncommon: 1 -> 3
+        * Rare: 1 -> 5
+        * Epic: 1 -> 7
+
 * The Crowdfunder:
     * Ricochet interval:
         * Uncommon: every 10th bullet -> every 4th bullet
