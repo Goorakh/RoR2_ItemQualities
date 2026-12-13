@@ -62,6 +62,13 @@
         * Epic: 10 (+10 per stack) -> 7 (+7 per stack)
         * Legendary: 15 (+15 per stack) -> 10 (+10 per stack)
 
+* Rejuvenation Rack:
+    * Invulnerability duration per 10% max health healed:
+        * Uncommon: 0.2s (+0.2s per stack) -> 0.3s (+0.3s per stack)
+        * Rare: 0.4s (+0.4s per stack) -> 0.5s (+0.5s per stack)
+        * Epic: 0.6s (+0.6s per stack) -> 0.7s (+0.7s per stack)
+        * Legendary: 0.8s (+0.8s per stack) -> 0.9s (+0.9s per stack)
+
 * H3AD-5T v2:
     * Distance required for maximum damage:
         * Uncommon: -10% (-10% per stack) -> -30% (-30% per stack)

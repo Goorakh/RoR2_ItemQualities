@@ -2,7 +2,7 @@ using RoR2;
 
 namespace ItemQualities.Items
 {
-    public class IncreaseHealingQualityBehavior : QualityItemBodyBehavior, IBodyBehaviorFixedUpdate
+    public sealed class IncreaseHealingQualityBehavior : QualityItemBodyBehavior, IBodyBehaviorFixedUpdate
     {
         [ItemGroupAssociation(QualityItemBehaviorUsageFlags.Server)]
         private static ItemQualityGroup GetItemGroup() => ItemQualitiesContent.ItemQualityGroups.IncreaseHealing;
