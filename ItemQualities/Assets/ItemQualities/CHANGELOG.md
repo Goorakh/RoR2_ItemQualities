@@ -47,7 +47,7 @@
 * Weeping Fungus:
     * Removed healing orb spawn sound.
 
-* Fixed some characters with a quality tier not becoming bigger. 
+* Fixed some characters with a quality tier not becoming bigger.
 
 ## 0.8.6 Changes:
 
