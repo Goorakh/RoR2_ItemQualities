@@ -78,10 +78,10 @@ namespace ItemQualities.Equipments
                         switch (qualityTier)
                         {
                             case QualityTier.Uncommon:
-                                missileBonusPerMissileItem = 2;
+                                missileBonusPerMissileItem = 4;
                                 break;
                             case QualityTier.Rare:
-                                missileBonusPerMissileItem = 5;
+                                missileBonusPerMissileItem = 6;
                                 break;
                             case QualityTier.Epic:
                                 missileBonusPerMissileItem = 8;
