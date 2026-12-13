@@ -156,6 +156,20 @@
         * Epic: 40m (+40m per stack) -> 50m (+50m per stack)
         * Legendary: 50m (+50m per stack) -> 60m (+60m per stack)
 
+* Mired Urn:
+    * Required siphon damage:
+        * Rare: 500% -> 650%
+        * Epic: 300% -> 500%
+        * Legendary: 200% -> 300%
+    * Tar explosion radius:
+        * Uncommon: 25m -> 35m
+        * Rare: 35m -> 45m
+        * Epic: 50m -> 60m
+    * Tar explosion damage:
+        * Uncommon: 800% (+800% per stack) -> 1000% (+1000% per stack)
+        * Rare: 1000% (+1000% per stack) -> 1100% (+1100% per stack)
+        * Epic: 1200% (+1200% per stack) -> 1300% (+1300% per stack)
+
 * The Crowdfunder:
     * Ricochet interval:
         * Uncommon: every 10th bullet -> every 4th bullet
