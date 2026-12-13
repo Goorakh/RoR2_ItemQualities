@@ -32,6 +32,13 @@
         * Epic: +30% (+30% per stack) -> +35% (+35% per stack)
         * Legendary: +50% (+50% per stack) -> +55% (+55% per stack)
 
+* Runald's Band:
+    * Freeze execute threshold increase:
+        * Uncommon: +5% (+5% per stack) -> +5% (+2.5% per stack)
+        * Rare: +10% (+10% per stack) -> +10% (+5% per stack)
+        * Epic: +20% (+20% per stack) -> +15% (+7.5% per stack)
+        * Legendary: +40% (+40% per stack) -> +20% (+10% per stack)
+
 * Harvester's Scythe:
     * Damage:
         * Uncommon: 600% (+600% per stack) -> 750% (+750% per stack)
