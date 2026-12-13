@@ -138,8 +138,8 @@ namespace ItemQualities.Items
 
                         if (enemiesInRange > 0)
                         {
-                            float damageBonus = (0.10f * nearbyDamageBonus.UncommonCount) +
-                                                (0.20f * nearbyDamageBonus.RareCount) +
+                            float damageBonus = (0.15f * nearbyDamageBonus.UncommonCount) +
+                                                (0.25f * nearbyDamageBonus.RareCount) +
                                                 (0.35f * nearbyDamageBonus.EpicCount) +
                                                 (0.50f * nearbyDamageBonus.LegendaryCount);
 
