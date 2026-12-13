@@ -161,10 +161,10 @@ namespace ItemQualities.Equipments
 
             float damageCoefficient = qualityTier switch
             {
-                QualityTier.Uncommon => 40f,
-                QualityTier.Rare => 50f,
-                QualityTier.Epic => 60f,
-                QualityTier.Legendary => 70f,
+                QualityTier.Uncommon => 45f,
+                QualityTier.Rare => 55f,
+                QualityTier.Epic => 65f,
+                QualityTier.Legendary => 75f,
                 _ => 0f
             };
 
@@ -180,7 +180,7 @@ namespace ItemQualities.Equipments
                 explosionPosition = victimPickupController.pickupDisplay.transform.position;
             }
 
-            float explosionRadius = ExplodeOnDeath.GetExplosionRadius(30f, attackerBody);
+            float explosionRadius = ExplodeOnDeath.GetExplosionRadius(25f, attackerBody);
 
             EffectManager.SpawnEffect(_explosionEffectIndex, new EffectData
             {
