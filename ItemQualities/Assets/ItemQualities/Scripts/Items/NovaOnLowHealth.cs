@@ -62,10 +62,10 @@ namespace ItemQualities.Items
 
                 float extraBlastChance = qualityTier switch
                 {
-                    QualityTier.Uncommon => 2f,
-                    QualityTier.Rare => 4f,
-                    QualityTier.Epic => 6f,
-                    QualityTier.Legendary => 8f,
+                    QualityTier.Uncommon => 4f,
+                    QualityTier.Rare => 6f,
+                    QualityTier.Epic => 8f,
+                    QualityTier.Legendary => 10f,
                     _ => 0f,
                 };
 
