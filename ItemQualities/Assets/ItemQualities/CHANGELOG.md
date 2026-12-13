@@ -4,6 +4,13 @@
 
 * Quality Boss Printers will no longer appear before stage 4.
 
+* Bandolier:
+    * Temporary skill charges chance: 8% -> 25%
+    * Temporary skill charges:
+        * Rare: 6 (+6 per stack) -> 5 (+5 per stack)
+        * Epic: 10 (+10 per stack) -> 7 (+7 per stack)
+        * Legendary: 15 (+15 per stack) -> 10 (+10 per stack)
+
 * Shattering Justice:
     * Increased beam distance: 30m -> 35m
 

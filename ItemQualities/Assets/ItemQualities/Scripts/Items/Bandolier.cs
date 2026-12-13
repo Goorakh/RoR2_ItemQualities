@@ -60,12 +60,12 @@ namespace ItemQualities.Items
                     bandolier = attackerInventory.GetItemCountsEffective(ItemQualitiesContent.ItemQualityGroups.Bandolier);
                 }
 
-                if (bandolier.TotalQualityCount > 0 && RollUtil.CheckRoll(8f, attackerMaster, damageReport.damageInfo.procChainMask.HasProc(ProcType.SureProc)))
+                if (bandolier.TotalQualityCount > 0 && RollUtil.CheckRoll(25f, attackerMaster, damageReport.damageInfo.procChainMask.HasProc(ProcType.SureProc)))
                 {
                     int extraSkillRestocks = (3 * bandolier.UncommonCount) +
-                                             (6 * bandolier.RareCount) +
-                                             (10 * bandolier.EpicCount) +
-                                             (15 * bandolier.LegendaryCount);
+                                             (5 * bandolier.RareCount) +
+                                             (7 * bandolier.EpicCount) +
+                                             (10 * bandolier.LegendaryCount);
 
                     if (extraSkillRestocks > 0 && bandolierObj.TryGetComponent(out BandolierQualityInfo bandolierQualityInfo))
                     {
