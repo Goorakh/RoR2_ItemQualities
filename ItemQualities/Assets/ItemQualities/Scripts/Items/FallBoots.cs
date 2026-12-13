@@ -37,10 +37,10 @@ namespace ItemQualities.Items
                         ItemQualityCounts fallBoots = inventory.GetItemCountsEffective(ItemQualitiesContent.ItemQualityGroups.FallBoots);
                         if (fallBoots.TotalQualityCount > 0)
                         {
-                            float distanceMultiplier = Mathf.Pow(1f - 0.1f, fallBoots.UncommonCount) *
-                                                       Mathf.Pow(1f - 0.2f, fallBoots.RareCount) *
-                                                       Mathf.Pow(1f - 0.3f, fallBoots.EpicCount) *
-                                                       Mathf.Pow(1f - 0.4f, fallBoots.LegendaryCount);
+                            float distanceMultiplier = Mathf.Pow(1f - 0.30f, fallBoots.UncommonCount) *
+                                                       Mathf.Pow(1f - 0.45f, fallBoots.RareCount) *
+                                                       Mathf.Pow(1f - 0.65f, fallBoots.EpicCount) *
+                                                       Mathf.Pow(1f - 0.80f, fallBoots.LegendaryCount);
 
                             maxDistance *= distanceMultiplier;
                         }

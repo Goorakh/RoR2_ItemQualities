@@ -33,6 +33,13 @@
         * Epic: 10 (+10 per stack) -> 7 (+7 per stack)
         * Legendary: 15 (+15 per stack) -> 10 (+10 per stack)
 
+* H3AD-5T v2:
+    * Distance required for maximum damage:
+        * Uncommon: -10% (-10% per stack) -> -30% (-30% per stack)
+        * Rare: -20% (-20% per stack) -> -45% (-50% per stack)
+        * Epic: -30% (-30% per stack) -> -65% (-65% per stack)
+        * Legendary: -40% (-40% per stack) -> -80% (-80% per stack)
+
 * Laser Scope:
     * Double Crit chance:
         * Uncommon: 20% (+20% per stack) -> 15% (+15% per stack)
