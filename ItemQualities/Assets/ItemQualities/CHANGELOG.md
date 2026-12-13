@@ -4,6 +4,13 @@
 
 * Quality Boss Printers will no longer appear before stage 4.
 
+* Armor Piercing Rounds:
+    * Maximum marks:
+        * Uncommon: 15 -> 15 (+5 per stack)
+        * Rare: 30 -> 25 (+10 per stack)
+        * Epic: 45 -> 35 (+15 per stack)
+        * Legendary: 60 -> 45 (+20 per stack)
+
 * Needletick:
     * Collapse damage increase:
         * Uncommon: +10% (+10% per stack) -> +15% (+15% per stack)
