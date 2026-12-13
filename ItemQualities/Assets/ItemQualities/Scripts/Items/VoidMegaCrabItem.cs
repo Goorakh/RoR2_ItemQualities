@@ -43,10 +43,10 @@ namespace ItemQualities.Items
                     ItemQualityCounts voidMegaCrabItem = inventory.GetItemCountsEffective(ItemQualitiesContent.ItemQualityGroups.VoidMegaCrabItem);
                     if (voidMegaCrabItem.TotalQualityCount > 0)
                     {
-                        spawnRate += (0.1f * voidMegaCrabItem.UncommonCount) +
-                                     (0.3f * voidMegaCrabItem.RareCount) +
-                                     (0.5f * voidMegaCrabItem.EpicCount) +
-                                     (1.0f * voidMegaCrabItem.LegendaryCount);
+                        spawnRate += (0.5f * voidMegaCrabItem.UncommonCount) +
+                                     (1.0f * voidMegaCrabItem.RareCount) +
+                                     (1.5f * voidMegaCrabItem.EpicCount) +
+                                     (2.5f * voidMegaCrabItem.LegendaryCount);
                     }
                 }
 
@@ -69,10 +69,10 @@ namespace ItemQualities.Items
             ItemQualityCounts voidMegaCrabItem = summonerInventory.GetItemCountsEffective(ItemQualitiesContent.ItemQualityGroups.VoidMegaCrabItem);
             if (voidMegaCrabItem.TotalQualityCount > 0)
             {
-                int damageBoostAmount = (3 * voidMegaCrabItem.UncommonCount) +
-                                        (5 * voidMegaCrabItem.RareCount) +
-                                        (7 * voidMegaCrabItem.EpicCount) +
-                                        (10 * voidMegaCrabItem.LegendaryCount);
+                int damageBoostAmount = (5 * voidMegaCrabItem.UncommonCount) +
+                                        (8 * voidMegaCrabItem.RareCount) +
+                                        (10 * voidMegaCrabItem.EpicCount) +
+                                        (25 * voidMegaCrabItem.LegendaryCount);
 
                 spawnedMaster.inventory.GiveItemPermanent(RoR2Content.Items.BoostDamage, damageBoostAmount);
                 spawnedMaster.inventory.GiveItemPermanent(ItemQualitiesContent.ItemQualityGroups.QualityTier.GetItemIndex(voidMegaCrabItem.HighestQuality));
