@@ -121,7 +121,7 @@ namespace ItemQualities.Elites
                     sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(1f);
 
                     ParticleSystem.MainModule main = symbolParticleSystem.main;
-                    main.startSize = new ParticleSystem.MinMaxCurve(1.75f);
+                    main.startSize = new ParticleSystem.MinMaxCurve(2f);
 
                     if (symbolParticleSystem.ExpectComponent(out ParticleSystemRenderer symbolParticleRenderer) &&
                         args.ContentPack.textures.ExpectAsset("tex" + nameof(ItemQualitiesContent.Textures.GildedWarbannerMask), out Texture symbolMask))
@@ -171,12 +171,20 @@ namespace ItemQualities.Elites
 
         private static void onBuffFirstStackGainedGlobal(CharacterBody body, BuffDef buffDef)
         {
-            if (NetworkServer.active)
+            BuffQualityGroupIndex buffGroupIndex = QualityCatalog.FindBuffQualityGroupIndex(buffDef.buffIndex);
+            if (buffGroupIndex == ItemQualitiesContent.BuffQualityGroups.EliteAurelioniteWardBuff.GroupIndex)
             {
-                BuffQualityGroupIndex buffGroupIndex = QualityCatalog.FindBuffQualityGroupIndex(buffDef.buffIndex);
-                if (buffGroupIndex == ItemQualitiesContent.BuffQualityGroups.EliteAurelioniteWardBuff.GroupIndex)
+                if (NetworkServer.active)
                 {
-                    body.healthComponent.AddBarrier(body.healthComponent.fullBarrier * 0.3f);
+                    body.healthComponent.AddBarrier(body.healthComponent.fullCombinedHealth * 0.3f);
+                }
+
+                if (body.hasEffectiveAuthority)
+                {
+                    foreach (GenericSkill skill in body.skillLocator.AllSkills)
+                    {
+                        skill.AddOneStock();
+                    }
                 }
             }
         }
