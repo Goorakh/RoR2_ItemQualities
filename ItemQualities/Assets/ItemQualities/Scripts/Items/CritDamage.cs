@@ -62,10 +62,10 @@ namespace ItemQualities.Items
                         ItemQualityCounts critDamage = attackerBody.inventory.GetItemCountsEffective(ItemQualitiesContent.ItemQualityGroups.CritDamage);
                         if (critDamage.TotalQualityCount > 0)
                         {
-                            float critStackChance = (20f * critDamage.UncommonCount) +
-                                                    (35f * critDamage.RareCount) +
-                                                    (50f * critDamage.EpicCount) +
-                                                    (75f * critDamage.LegendaryCount);
+                            float critStackChance = (15f * critDamage.UncommonCount) +
+                                                    (25f * critDamage.RareCount) +
+                                                    (35f * critDamage.EpicCount) +
+                                                    (50f * critDamage.LegendaryCount);
 
                             int critStacks = RollUtil.GetOverflowRoll(critStackChance, attackerBody.master, damageInfo.procChainMask.HasProc(ProcType.SureProc));
                             if (critStacks > 0)
