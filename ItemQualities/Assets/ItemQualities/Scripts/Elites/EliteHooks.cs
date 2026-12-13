@@ -91,24 +91,31 @@ namespace ItemQualities.Elites
                                         master.inventory.SetEquipmentIndex(qualityEquipmentIndex, equipmentLocation);
 
                                         int boostHpCount = 0;
+                                        int healthThresholdCount = 0;
                                         switch (newEquipmentQualityTier)
                                         {
                                             case QualityTier.Uncommon:
                                                 boostHpCount = 30;
+                                                healthThresholdCount = 3;
                                                 break;
                                             case QualityTier.Rare:
                                                 boostHpCount = 40;
+                                                healthThresholdCount = 5;
                                                 break;
                                             case QualityTier.Epic:
                                                 boostHpCount = 50;
+                                                healthThresholdCount = 8;
                                                 break;
                                             case QualityTier.Legendary:
                                                 boostHpCount = 60;
+                                                healthThresholdCount = 10;
                                                 break;
                                         }
 
                                         master.inventory.GiveItemPermanent(RoR2Content.Items.BoostDamage, 5);
                                         master.inventory.GiveItemPermanent(RoR2Content.Items.BoostHp, boostHpCount);
+
+                                        master.inventory.GiveItemPermanent(ItemQualitiesContent.Items.DamageHealthThreshold, healthThresholdCount);
                                     }
                                 }
                             }

@@ -775,6 +775,8 @@ namespace ItemQualities
             public static ItemDef KillOnTimer;
 
             public static ItemDef QualityDroneWeaponsRandomElite;
+
+            public static ItemDef DamageHealthThreshold;
         }
 
         public static class EquipmentQualityGroups
@@ -992,6 +994,8 @@ namespace ItemQualities
             public static BuffDef DeathMarkSouls;
 
             public static BuffDef EliteLightningArmorDisabled;
+
+            public static BuffDef DamageHealthThresholdConsumed;
         }
 
         public static class Prefabs
