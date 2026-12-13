@@ -65,7 +65,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -6044943682181855606, guid: 98a624c23ce55d14592720828ff9e551, type: 3}
+  - {fileID: 0}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -101,6 +101,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   useOverallCurveOnly: 1
   resetOnAwake: 1
+  resetOnReady: 0
   resetOnDisable: 0
   useUnscaledTime: 0
   curveX:
@@ -148,6 +149,7 @@ MonoBehaviour:
   timeMax: 0.4
   ignoreResetOnEnable: 0
   loop: 0
+  playOnlyWhenReady: 0
 --- !u!114 &3753420191909477643
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -189,6 +191,8 @@ MonoBehaviour:
   pauseTime: 0
   destroyOnEnd: 0
   disableOnEnd: 1
+  disableObjectOnEnd: 0
+  resetOnEnable: 0
   time: 0
   initialyEnabled: 0
   OnFinished:
@@ -285,11 +289,16 @@ MonoBehaviour:
   m_Script: {fileID: 678291247, guid: 951ce57ad999ac1f040a4dceb5f8b763, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  ghostReference:
+    m_AssetGUID: 
+    m_SubObjectName: 
+    m_SubObjectType: 
   emh: {fileID: 0}
   inheritScaleFromProjectile: 1
   ParentProjectileDestroyedEvent:
     m_PersistentCalls:
       m_Calls: []
+  resetScaleOnDisable: 0
 --- !u!114 &7184619678962124538
 MonoBehaviour:
   m_ObjectHideFlags: 0
