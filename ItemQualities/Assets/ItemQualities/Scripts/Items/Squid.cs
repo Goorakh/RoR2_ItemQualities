@@ -53,43 +53,41 @@ namespace ItemQualities.Items
             int maxUpgradeLevel = Mathf.Min(squidUpgradeOnKillCount, (int)QualityTier.Count);
 
             int upgradeCount = attackerInventory.GetItemCountEffective(ItemQualitiesContent.Items.SquidUpgradeHidden);
-            if (RollUtil.CheckRoll(10 + (squidUpgradeOnKillCount * 10), attackerMaster, damageReport.damageInfo.procChainMask.HasProc(ProcType.SureProc)))
+
+            if (upgradeCount < maxUpgradeLevel)
             {
-                if (upgradeCount < maxUpgradeLevel)
+                QualityTier currentQualityTier = (QualityTier)upgradeCount - 1;
+
+                bool upgradeSuccessful;
+                if (currentQualityTier != QualityTier.None)
                 {
-                    QualityTier currentQualityTier = (QualityTier)upgradeCount - 1;
-
-                    bool upgradeSuccessful;
-                    if (currentQualityTier != QualityTier.None)
+                    Inventory.ItemTransformation upgradeTransformation = new Inventory.ItemTransformation
                     {
-                        Inventory.ItemTransformation upgradeTransformation = new Inventory.ItemTransformation
-                        {
-                            originalItemIndex = ItemQualitiesContent.ItemQualityGroups.QualityTier.GetItemIndex(currentQualityTier),
-                            newItemIndex = ItemQualitiesContent.ItemQualityGroups.QualityTier.GetItemIndex(currentQualityTier + 1),
-                            allowWhenDisabled = true,
-                            minToTransform = 1,
-                            maxToTransform = 1,
-                            transformationType = ItemTransformationTypeIndex.None
-                        };
+                        originalItemIndex = ItemQualitiesContent.ItemQualityGroups.QualityTier.GetItemIndex(currentQualityTier),
+                        newItemIndex = ItemQualitiesContent.ItemQualityGroups.QualityTier.GetItemIndex(currentQualityTier + 1),
+                        allowWhenDisabled = true,
+                        minToTransform = 1,
+                        maxToTransform = 1,
+                        transformationType = ItemTransformationTypeIndex.None
+                    };
 
-                        upgradeSuccessful = upgradeTransformation.TryTransform(attackerInventory, out _);
-                    }
-                    else
-                    {
-                        attackerInventory.GiveItemPermanent(ItemQualitiesContent.ItemQualityGroups.QualityTier.UncommonItemIndex);
-                        upgradeSuccessful = true;
-                    }
-
-                    if (upgradeSuccessful)
-                    {
-                        attackerInventory.GiveItemPermanent(ItemQualitiesContent.Items.SquidUpgradeHidden);
-                    }
+                    upgradeSuccessful = upgradeTransformation.TryTransform(attackerInventory, out _);
+                }
+                else
+                {
+                    attackerInventory.GiveItemPermanent(ItemQualitiesContent.ItemQualityGroups.QualityTier.UncommonItemIndex);
+                    upgradeSuccessful = true;
                 }
 
-                if (attackerInventory.GetItemCountEffective(RoR2Content.Items.HealthDecay) > 0)
+                if (upgradeSuccessful)
                 {
-                    attackerInventory.GiveItemPermanent(RoR2Content.Items.HealthDecay, 10);
+                    attackerInventory.GiveItemPermanent(ItemQualitiesContent.Items.SquidUpgradeHidden);
                 }
+            }
+
+            if (attackerInventory.GetItemCountEffective(RoR2Content.Items.HealthDecay) > 0)
+            {
+                attackerInventory.GiveItemPermanent(RoR2Content.Items.HealthDecay, 10);
             }
         }
 

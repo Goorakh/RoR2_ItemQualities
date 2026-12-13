@@ -47,6 +47,9 @@
         * Epic: +30% (+30% per stack) -> +35% (+35% per stack)
         * Legendary: +50% (+50% per stack) -> +55% (+55% per stack)
 
+* Squid Polyp:
+    * Squid Turret upgrade is now guaranteed whenever it gets a kill, instead of only having a chance to upgrade.
+
 * Shuriken:
     * Size:
         * Uncommon: +30% (+30% per stack) -> +50% (+50% per stack)
