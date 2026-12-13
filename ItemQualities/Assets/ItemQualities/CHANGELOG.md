@@ -91,6 +91,13 @@
         * Epic: 10 (+10 per stack) -> 7 (+7 per stack)
         * Legendary: 15 (+15 per stack) -> 10 (+10 per stack)
 
+* Tentabauble:
+    * Root radius:
+        * Uncommon: 4m (+4m per stack) -> 7m (+7m per stack)
+        * Rare: 7m (+7m per stack) -> 10m (+10m per stack)
+        * Epic: 10m (+10m per stack) -> 15m (+15m per stack)
+        * Legendary: 15m (+15m per stack) -> 20m (+20m per stack)
+
 * Networked Suffering:
     * Network Crystal range:
         * Uncommon: 25m (+25m per stack) -> 30m (+30m per stack)
