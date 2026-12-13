@@ -50,18 +50,18 @@ namespace ItemQualities.Items
                 {
                     case QualityTier.Uncommon:
                         requiredDamageCoefficient = 8f;
-                        explosionRadius = 25f;
-                        break;
-                    case QualityTier.Rare:
-                        requiredDamageCoefficient = 5f;
                         explosionRadius = 35f;
                         break;
+                    case QualityTier.Rare:
+                        requiredDamageCoefficient = 6.5f;
+                        explosionRadius = 45f;
+                        break;
                     case QualityTier.Epic:
-                        requiredDamageCoefficient = 3f;
-                        explosionRadius = 50f;
+                        requiredDamageCoefficient = 5f;
+                        explosionRadius = 60f;
                         break;
                     case QualityTier.Legendary:
-                        requiredDamageCoefficient = 2f;
+                        requiredDamageCoefficient = 3f;
                         explosionRadius = 75f;
                         break;
                     default:
@@ -78,9 +78,9 @@ namespace ItemQualities.Items
                     int thresholdCount = (int)(_accumulatedDamageCoefficient / requiredDamageCoefficient);
                     _accumulatedDamageCoefficient -= thresholdCount * requiredDamageCoefficient;
 
-                    float explosionDamageCoefficient = (siphonOnLowHealth.UncommonCount * 8f) +
-                                                       (siphonOnLowHealth.RareCount * 10f) +
-                                                       (siphonOnLowHealth.EpicCount * 12f) +
+                    float explosionDamageCoefficient = (siphonOnLowHealth.UncommonCount * 10f) +
+                                                       (siphonOnLowHealth.RareCount * 11f) +
+                                                       (siphonOnLowHealth.EpicCount * 13f) +
                                                        (siphonOnLowHealth.LegendaryCount * 15f);
 
                     if (_explosionEffectIndex != EffectIndex.Invalid)
