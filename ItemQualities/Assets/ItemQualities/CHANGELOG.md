@@ -4,6 +4,11 @@
 
 * Quality Boss Printers will no longer appear before stage 4.
 
+* Focus Crystal:
+    * Maximum damage bonus (when exactly 1 enemy nearby):
+        * Uncommon: 10% (+10% per stack) -> 15% (+15% per stack)
+        * Rare: 20% (+20% per stack) -> 25% (+25% per stack)
+
 * Power Elixir:
     * Proc chance increase per consumed item:
         * Uncommon: 0.5% (+0.5% per stack) -> 1% (+1% per stack)
