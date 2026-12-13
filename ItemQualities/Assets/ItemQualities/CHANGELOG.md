@@ -107,6 +107,13 @@
         * Epic: 10m (+10m per stack) -> 15m (+15m per stack)
         * Legendary: 15m (+15m per stack) -> 20m (+20m per stack)
 
+* Soulbound Catalyst:
+    * Equipment cooldown reduction on elite kill:
+        * Uncommon: 5% (+5% per stack) -> 20% (+20% per stack)
+        * Rare: 10% (+10% per stack) -> 30% (+30% per stack)
+        * Epic: 20% (+20% per stack) -> 40% (+40% per stack)
+        * Legendary: 33% (+33% per stack) -> 50% (+50% per stack)
+
 * Networked Suffering:
     * Network Crystal range:
         * Uncommon: 25m (+25m per stack) -> 30m (+30m per stack)
