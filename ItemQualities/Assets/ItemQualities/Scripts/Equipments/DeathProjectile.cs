@@ -36,16 +36,16 @@ namespace ItemQualities.Equipments
                     switch (qualityTier)
                     {
                         case QualityTier.Uncommon:
-                            durationIncrease = 1f;
+                            durationIncrease = 4f;
                             break;
                         case QualityTier.Rare:
-                            durationIncrease = 3f;
+                            durationIncrease = 6f;
                             break;
                         case QualityTier.Epic:
-                            durationIncrease = 5f;
+                            durationIncrease = 8f;
                             break;
                         case QualityTier.Legendary:
-                            durationIncrease = 8f;
+                            durationIncrease = 10f;
                             break;
                         default:
                             throw new NotImplementedException($"Quality tier {qualityTier} is not implemented");

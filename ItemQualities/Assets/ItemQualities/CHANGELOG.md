@@ -11,6 +11,13 @@
         * Epic: 800% (+800% per stack) -> 1000% (+1000% per stack)
         * Legendary: 1000% (+1000% per stack) -> 1200% (+1200% per stack)
 
+* Forgive Me Please:
+    * Increased doll duration:
+        * Uncommon: 9s -> 12s
+        * Rare: 11s -> 14s
+        * Epic: 13s -> 16s
+        * Legendary: 16s -> 18s
+
 * Disposable Missile Launcher:
     * Increased extra missiles per missile item:
         * Uncommon: 2 -> 4
