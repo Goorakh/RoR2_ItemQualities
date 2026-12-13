@@ -73,6 +73,13 @@
         * Epic: 10 (+10 per stack) -> 7 (+7 per stack)
         * Legendary: 15 (+15 per stack) -> 10 (+10 per stack)
 
+* Brainstalks:
+    * Damage increase for every elite killed during the frenzy:
+        * Uncommon: +10% (+10 per stack) -> +15% (+15 per stack)
+        * Rare: +20% (+20 per stack) -> +25% (+25 per stack)
+        * Epic: +40% (+40 per stack) -> +45% (+45 per stack)
+        * Legendary: +60% (+60 per stack) -> +65% (+65 per stack)
+
 * Rejuvenation Rack:
     * Invulnerability duration per 10% max health healed:
         * Uncommon: 0.2s (+0.2s per stack) -> 0.3s (+0.3s per stack)
