@@ -4,6 +4,13 @@
 
 * Quality Boss Printers will no longer appear before stage 4.
 
+* Needletick:
+    * Collapse damage increase:
+        * Uncommon: +10% (+10% per stack) -> +15% (+15% per stack)
+        * Rare: +20% (+20% per stack) -> +25% (+25% per stack)
+        * Epic: +30% (+30% per stack) -> +35% (+35% per stack)
+        * Legendary: +50% (+50% per stack) -> +55% (+55% per stack)
+
 * Bandolier:
     * Temporary skill charges chance: 8% -> 25%
     * Temporary skill charges:

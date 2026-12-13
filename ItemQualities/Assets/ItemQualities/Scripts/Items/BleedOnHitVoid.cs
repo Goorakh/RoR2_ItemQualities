@@ -26,10 +26,10 @@ namespace ItemQualities.Items
 
                         if (bleedOnHitVoid.TotalQualityCount > 0)
                         {
-                            float damageMultAdd = (0.10f * bleedOnHitVoid.UncommonCount) +
-                                                  (0.20f * bleedOnHitVoid.RareCount) +
-                                                  (0.30f * bleedOnHitVoid.EpicCount) +
-                                                  (0.50f * bleedOnHitVoid.LegendaryCount);
+                            float damageMultAdd = (0.15f * bleedOnHitVoid.UncommonCount) +
+                                                  (0.25f * bleedOnHitVoid.RareCount) +
+                                                  (0.35f * bleedOnHitVoid.EpicCount) +
+                                                  (0.55f * bleedOnHitVoid.LegendaryCount);
 
                             inflictDotInfo.damageMultiplier += damageMultAdd;
                         }
