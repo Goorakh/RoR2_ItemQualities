@@ -137,7 +137,7 @@ namespace ItemQualities.Items
                 trajectoryAimAssistMultiplier = 0f,
                 tracerEffectPrefab = tracerEffectPrefab,
                 radius = 1f,
-                maxDistance = 30f,
+                maxDistance = 35f,
             }.Fire();
         }
 
