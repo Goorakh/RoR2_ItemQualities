@@ -1122,17 +1122,17 @@
         "ITEM_PERMANENTDEBUFFONHIT_LEGENDARY_PICKUP": "{0}\n<sprite name=\"Quality\"> Chance to apply Venom, dealing more damage with each DoT effect applied",
         "ITEM_PERMANENTDEBUFFONHIT_LEGENDARY_DESC": "{0}\n<sprite name=\"Quality\"> <style=cIsDamage>15% chance</style> to apply <style=cIsDamage>Venom</style>, dealing <sprite name=\"Quality\"> <style=cIsDamage>200% <style=cStack>(+200% per stack)</style></style> damage per second for 10 seconds for every <style=cIsDamage>damage over time effect</style> applied.",
         
-        "ITEM_SPEEDBOOSTPICKUP_UNCOMMON_PICKUP": "{0}\n<sprite name=\"Quality\"> Picking up an orb while at maximum capacity grants temporary invisibility.",
-        "ITEM_SPEEDBOOSTPICKUP_UNCOMMON_DESC": "{0}\nPicking up an orb while at <style=cIsUtility>6+</style> stacks or at <style=cIsUtility>maximum capacity</style> grants <style=cIsUtility>invisibility</style> for <sprite name=\"Quality\"> <style=cIsUtility>1</style> <style=cStack>(+1 per stack)</style> second(s).",
+        "ITEM_SPEEDBOOSTPICKUP_UNCOMMON_PICKUP": "{0}\n<sprite name=\"Quality\"> Picking up an orb while at 3 or more stacks grants temporary invisibility.",
+        "ITEM_SPEEDBOOSTPICKUP_UNCOMMON_DESC": "{0}\nPicking up an orb while at <style=cIsUtility>3+</style> stacks grants <style=cIsUtility>invisibility</style> for <sprite name=\"Quality\"> <style=cIsUtility>1</style> <style=cStack>(+1 per stack)</style> second(s).",
 
-        "ITEM_SPEEDBOOSTPICKUP_RARE_PICKUP": "{0}\n<sprite name=\"Quality\"> Picking up an orb while at maximum capacity grants temporary invisibility.",
-        "ITEM_SPEEDBOOSTPICKUP_RARE_DESC": "{0}\nPicking up an orb while at <style=cIsUtility>6+</style> stacks or at <style=cIsUtility>maximum capacity</style> grants <style=cIsUtility>invisibility</style> for <sprite name=\"Quality\"> <style=cIsUtility>3</style> <style=cStack>(+3 per stack)</style> seconds.",
+        "ITEM_SPEEDBOOSTPICKUP_RARE_PICKUP": "{0}\n<sprite name=\"Quality\"> Picking up an orb while at 3 or more stacks grants temporary invisibility.",
+        "ITEM_SPEEDBOOSTPICKUP_RARE_DESC": "{0}\nPicking up an orb while at <style=cIsUtility>3+</style> stacks grants <style=cIsUtility>invisibility</style> for <sprite name=\"Quality\"> <style=cIsUtility>3</style> <style=cStack>(+3 per stack)</style> seconds.",
 
-        "ITEM_SPEEDBOOSTPICKUP_EPIC_PICKUP": "{0}\n<sprite name=\"Quality\"> Picking up an orb while at maximum capacity grants temporary invisibility.",
-        "ITEM_SPEEDBOOSTPICKUP_EPIC_DESC": "{0}\nPicking up an orb while at <style=cIsUtility>6+</style> stacks or at <style=cIsUtility>maximum capacity</style> grants <style=cIsUtility>invisibility</style> for <sprite name=\"Quality\"> <style=cIsUtility>6</style> <style=cStack>(+6 per stack)</style> seconds.",
+        "ITEM_SPEEDBOOSTPICKUP_EPIC_PICKUP": "{0}\n<sprite name=\"Quality\"> Picking up an orb while at 3 or more stacks grants temporary invisibility.",
+        "ITEM_SPEEDBOOSTPICKUP_EPIC_DESC": "{0}\nPicking up an orb while at <style=cIsUtility>3+</style> stacks grants <style=cIsUtility>invisibility</style> for <sprite name=\"Quality\"> <style=cIsUtility>6</style> <style=cStack>(+6 per stack)</style> seconds.",
 
-        "ITEM_SPEEDBOOSTPICKUP_LEGENDARY_PICKUP": "{0}\n<sprite name=\"Quality\"> Picking up an orb while at maximum capacity grants temporary invisibility.",
-        "ITEM_SPEEDBOOSTPICKUP_LEGENDARY_DESC": "{0}\nPicking up an orb while at <style=cIsUtility>6+</style> stacks or at <style=cIsUtility>maximum capacity</style> grants <style=cIsUtility>invisibility</style> for <sprite name=\"Quality\"> <style=cIsUtility>8</style> <style=cStack>(+8 per stack)</style> seconds.",
+        "ITEM_SPEEDBOOSTPICKUP_LEGENDARY_PICKUP": "{0}\n<sprite name=\"Quality\"> Picking up an orb while at 3 or more stacks grants temporary invisibility.",
+        "ITEM_SPEEDBOOSTPICKUP_LEGENDARY_DESC": "{0}\nPicking up an orb while at <style=cIsUtility>3+</style> stacks grants <style=cIsUtility>invisibility</style> for <sprite name=\"Quality\"> <style=cIsUtility>8</style> <style=cStack>(+8 per stack)</style> seconds.",
 
         "ITEM_BOUNCENEARBY_UNCOMMON_PICKUP": "{0}\n<sprite name=\"Quality\"> Hooked enemies stay grouped for longer.",
         "ITEM_BOUNCENEARBY_UNCOMMON_DESC": "{0}\n<style=cIsDamage>Hooked</style> enemies are <style=cIsUtility>kept in place</style> for <sprite name=\"Quality\"> <style=cIsUtility>1</style> <style=cStack>(+1 per stack)</style> second(s)",
