@@ -45,11 +45,12 @@ namespace ItemQualities.Items
 
                         if (triggerEnemyDebuffs.TotalQualityCount > 0)
                         {
-                            float durationMultiplier = 1f;
-                            durationMultiplier += 0.20f * triggerEnemyDebuffs.UncommonCount;
-                            durationMultiplier += 0.50f * triggerEnemyDebuffs.RareCount;
-                            durationMultiplier += 0.75f * triggerEnemyDebuffs.EpicCount;
-                            durationMultiplier += 1.50f * triggerEnemyDebuffs.LegendaryCount;
+                            float durationMultiplierAdd = (0.40f * triggerEnemyDebuffs.UncommonCount) +
+                                                          (0.75f * triggerEnemyDebuffs.RareCount) +
+                                                          (1.25f * triggerEnemyDebuffs.EpicCount) +
+                                                          (1.50f * triggerEnemyDebuffs.LegendaryCount);
+
+                            float durationMultiplier = 1f + durationMultiplierAdd;
 
                             splitDebuffInfo.duration = Mathf.Min(MaxDebuffDuration, splitDebuffInfo.duration * durationMultiplier);
                         }

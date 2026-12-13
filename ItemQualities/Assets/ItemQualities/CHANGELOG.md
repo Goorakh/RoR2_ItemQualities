@@ -100,6 +100,12 @@
         * Epic: 10 (+10 per stack) -> 7 (+7 per stack)
         * Legendary: 15 (+15 per stack) -> 10 (+10 per stack)
 
+* Noxious Thorn:
+    * Transferred debuff duration:
+        * Uncommon: +20% (+20% per stack) -> +40% (+40% per stack)
+        * Rare: +50% (+50% per stack) -> +75% (+75% per stack)
+        * Epic: +75% (+75% per stack) -> +125% (+125% per stack)
+
 * Tentabauble:
     * Root radius:
         * Uncommon: 4m (+4m per stack) -> 7m (+7m per stack)
