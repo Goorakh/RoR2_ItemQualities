@@ -76,8 +76,7 @@ namespace ItemQualities.Items
                     return;
 
                 ItemQualityCounts speedBoostPickup = body.inventory.GetItemCountsEffective(ItemQualitiesContent.ItemQualityGroups.SpeedBoostPickup);
-                if (speedBoostPickup.TotalQualityCount > 0 &&
-                    body.GetBuffCount(DLC2Content.Buffs.ElusiveAntlersBuff) >= Mathf.Min(6, body.GetElusiveAntlersCurrentMaxStack()))
+                if (speedBoostPickup.TotalQualityCount > 0 && body.GetBuffCount(DLC2Content.Buffs.ElusiveAntlersBuff) >= 3)
                 {
                     float invisibilityDuration = (1f * speedBoostPickup.UncommonCount) +
                                                  (3f * speedBoostPickup.RareCount) +

@@ -34,6 +34,9 @@
     * Max buffs lost at a time:
         * Uncommon: 10 -> 7
 
+* Elusive Antlers:
+    * Now grants the invisibility at 3 or more buff stacks, instead of only when at max stacks.
+
 * Needletick:
     * Collapse damage increase:
         * Uncommon: +10% (+10% per stack) -> +15% (+15% per stack)
