@@ -45,10 +45,22 @@ namespace ItemQualities.Items
                 ItemQualityCounts iceRing = inventory.GetItemCountsEffective(ItemQualitiesContent.ItemQualityGroups.IceRing);
                 if (iceRing.TotalQualityCount > 0)
                 {
-                    float freezeThresholdReduction = (0.05f * iceRing.UncommonCount) +
-                                                     (0.10f * iceRing.RareCount) +
-                                                     (0.20f * iceRing.EpicCount) +
-                                                     (0.40f * iceRing.LegendaryCount);
+                    float freezeThresholdReduction = iceRing.HighestQuality switch
+                    {
+                        QualityTier.Uncommon => 0.05f,
+                        QualityTier.Rare => 0.10f,
+                        QualityTier.Epic => 0.15f,
+                        QualityTier.Legendary => 0.20f,
+                        _ => 0f
+                    };
+
+                    ItemQualityCounts iceRingStackCounts = iceRing;
+                    iceRingStackCounts[iceRingStackCounts.HighestQuality]--;
+
+                    freezeThresholdReduction += (0.025f * iceRingStackCounts.UncommonCount) +
+                                                (0.050f * iceRingStackCounts.RareCount) +
+                                                (0.075f * iceRingStackCounts.EpicCount) +
+                                                (0.100f * iceRingStackCounts.LegendaryCount);
 
                     freezeThreshold = 1f - ((1f - freezeThreshold) / (1f + freezeThresholdReduction));
                 }
