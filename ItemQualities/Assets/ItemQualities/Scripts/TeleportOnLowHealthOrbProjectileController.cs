@@ -30,8 +30,8 @@ namespace ItemQualities
                 teleportOnLowHealth.UncommonCount = 1;
             }
 
-            float radius = (3f * teleportOnLowHealth.UncommonCount) +
-                           (6f * teleportOnLowHealth.RareCount) +
+            float radius = (4f * teleportOnLowHealth.UncommonCount) +
+                           (7f * teleportOnLowHealth.RareCount) +
                            (10f * teleportOnLowHealth.EpicCount) +
                            (15f * teleportOnLowHealth.LegendaryCount);
 
