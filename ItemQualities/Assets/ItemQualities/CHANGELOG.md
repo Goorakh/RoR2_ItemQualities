@@ -4,6 +4,13 @@
 
 * Quality Boss Printers will no longer appear before stage 4.
 
+* Orphaned Core:
+    * Increased impact damage when kicked:
+        * Uncommon: 400% (+400% per stack) -> 600% (+600% per stack)
+        * Rare: 600% (+600% per stack) -> 800% (+800% per stack)
+        * Epic: 800% (+800% per stack) -> 1000% (+1000% per stack)
+        * Legendary: 1000% (+1000% per stack) -> 1200% (+1200% per stack)
+
 * Super Massive Leech:
     * Reduced healing required per +1% move speed buff: 5% -> 3.5%
 

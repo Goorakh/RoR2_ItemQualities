@@ -86,16 +86,16 @@ namespace EntityStates.FriendUnit
                 switch (physicsProjectile.HighestQuality)
                 {
                     case QualityTier.Uncommon:
-                        damageCoefficient = 4f;
-                        break;
-                    case QualityTier.Rare:
                         damageCoefficient = 6f;
                         break;
-                    case QualityTier.Epic:
+                    case QualityTier.Rare:
                         damageCoefficient = 8f;
                         break;
-                    case QualityTier.Legendary:
+                    case QualityTier.Epic:
                         damageCoefficient = 10f;
+                        break;
+                    case QualityTier.Legendary:
+                        damageCoefficient = 12f;
                         break;
                     default:
                         Log.Error($"Quality tier {physicsProjectile.HighestQuality} is not implemented");
