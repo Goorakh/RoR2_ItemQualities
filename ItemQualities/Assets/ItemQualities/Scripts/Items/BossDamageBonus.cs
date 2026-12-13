@@ -45,10 +45,13 @@ namespace ItemQualities.Items
                 _ => 0,
             };
 
-            maxHitlistBonus += (5 * bossDamageBonus.UncommonCount) +
-                               (10 * bossDamageBonus.RareCount) +
-                               (15 * bossDamageBonus.EpicCount) +
-                               (20 * bossDamageBonus.LegendaryCount);
+            ItemQualityCounts bossDamageBonusStackCounts = bossDamageBonus;
+            bossDamageBonusStackCounts[bossDamageBonusStackCounts.HighestQuality]--;
+
+            maxHitlistBonus += (5 * bossDamageBonusStackCounts.UncommonCount) +
+                               (10 * bossDamageBonusStackCounts.RareCount) +
+                               (15 * bossDamageBonusStackCounts.EpicCount) +
+                               (20 * bossDamageBonusStackCounts.LegendaryCount);
 
             if (!attackerMaster.TryGetComponentCached(out CharacterMasterExtraStatsTracker masterExtraStats))
                 return;
