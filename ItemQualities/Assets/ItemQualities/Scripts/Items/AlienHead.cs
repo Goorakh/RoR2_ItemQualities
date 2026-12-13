@@ -25,9 +25,9 @@ namespace ItemQualities.Items
             ItemQualityCounts alienHead = attackerBody.inventory.GetItemCountsEffective(ItemQualitiesContent.ItemQualityGroups.AlienHead);
             if (alienHead.TotalQualityCount > 0)
             {
-                float cooldownReductionChance = (15f * alienHead.UncommonCount) +
-                                                (35f * alienHead.RareCount) +
-                                                (75f * alienHead.EpicCount) +
+                float cooldownReductionChance = (30f * alienHead.UncommonCount) +
+                                                (50f * alienHead.RareCount) +
+                                                (80f * alienHead.EpicCount) +
                                                 (100f * alienHead.LegendaryCount);
 
                 float cooldownReduction = 1f * RollUtil.GetOverflowRoll(cooldownReductionChance, deathReport.attackerMaster, deathReport.damageInfo.procChainMask.HasProc(ProcType.SureProc));
