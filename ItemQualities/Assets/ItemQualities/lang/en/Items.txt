@@ -1039,16 +1039,16 @@
         "ITEM_PLANT_LEGENDARY_DESC": "{0}\nIncreases <style=cIsHealing>healing rate</style> by <sprite name=\"Quality\"> <style=cIsHealing>100%</style> <style=cStack>(+100% per stack)</style>",
 
         "ITEM_CRITDAMAGE_UNCOMMON_PICKUP": "{0}\n<sprite name=\"Quality\"> Critical Strikes can trigger multiple times.",
-        "ITEM_CRITDAMAGE_UNCOMMON_DESC": "{0}\n<style=cIsDamage>Critical Strikes</style> gain a <sprite name=\"Quality\"> <style=cIsDamage>20%</style> <style=cStack>(+20% per stack)</style> chance to crit an additional time.",
+        "ITEM_CRITDAMAGE_UNCOMMON_DESC": "{0}\n<style=cIsDamage>Critical Strikes</style> gain a <sprite name=\"Quality\"> <style=cIsDamage>15%</style> <style=cStack>(+15% per stack)</style> chance to crit an additional time.",
 
         "ITEM_CRITDAMAGE_RARE_PICKUP": "{0}\n<sprite name=\"Quality\"> Critical Strikes can trigger multiple times.",
-        "ITEM_CRITDAMAGE_RARE_DESC": "{0}\n<style=cIsDamage>Critical Strikes</style> gain a <sprite name=\"Quality\"> <style=cIsDamage>35%</style> <style=cStack>(+35% per stack)</style> chance to crit an additional time.",
+        "ITEM_CRITDAMAGE_RARE_DESC": "{0}\n<style=cIsDamage>Critical Strikes</style> gain a <sprite name=\"Quality\"> <style=cIsDamage>25%</style> <style=cStack>(+25% per stack)</style> chance to crit an additional time.",
 
         "ITEM_CRITDAMAGE_EPIC_PICKUP": "{0}\n<sprite name=\"Quality\"> Critical Strikes can trigger multiple times.",
-        "ITEM_CRITDAMAGE_EPIC_DESC": "{0}\n<style=cIsDamage>Critical Strikes</style> gain a <sprite name=\"Quality\"> <style=cIsDamage>50%</style> <style=cStack>(+50% per stack)</style> chance to crit an additional time.",
+        "ITEM_CRITDAMAGE_EPIC_DESC": "{0}\n<style=cIsDamage>Critical Strikes</style> gain a <sprite name=\"Quality\"> <style=cIsDamage>35%</style> <style=cStack>(+35% per stack)</style> chance to crit an additional time.",
 
         "ITEM_CRITDAMAGE_LEGENDARY_PICKUP": "{0}\n<sprite name=\"Quality\"> Critical Strikes can trigger multiple times.",
-        "ITEM_CRITDAMAGE_LEGENDARY_DESC": "{0}\n<style=cIsDamage>Critical Strikes</style> gain a <sprite name=\"Quality\"> <style=cIsDamage>75%</style> <style=cStack>(+75% per stack)</style> chance to crit an additional time.",
+        "ITEM_CRITDAMAGE_LEGENDARY_DESC": "{0}\n<style=cIsDamage>Critical Strikes</style> gain a <sprite name=\"Quality\"> <style=cIsDamage>50%</style> <style=cStack>(+50% per stack)</style> chance to crit an additional time.",
 
         "ITEM_INCREASEHEALING_UNCOMMON_PICKUP": "{0}\n<sprite name=\"Quality\"> Store up healing, peridodically granting temporary invulnerability.",
         "ITEM_INCREASEHEALING_UNCOMMON_DESC": "{0}\nStore up <style=cIsHealing>all healing</style>. Every 10 seconds become <style=cIsUtility>immune</style> to all damage for <sprite name=\"Quality\"> <style=cIsHealing>0.2</style> <style=cStack>(+0.2 per stack)</style> seconds for every <style=cIsHealing>10%</style> of <style=cIsHealing>maximum health stored</style>.",

@@ -33,6 +33,13 @@
         * Epic: 10 (+10 per stack) -> 7 (+7 per stack)
         * Legendary: 15 (+15 per stack) -> 10 (+10 per stack)
 
+* Laser Scope:
+    * Double Crit chance:
+        * Uncommon: 20% (+20% per stack) -> 15% (+15% per stack)
+        * Rare: 35% (+35% per stack) -> 25% (+25% per stack)
+        * Epic: 50% (+50% per stack) -> 35% (+35% per stack)
+        * Legendary: 75% (+75% per stack) -> 50% (+50% per stack)
+
 * Shattering Justice:
     * Increased beam distance: 30m -> 35m
 
