@@ -23,10 +23,10 @@ namespace ItemQualities.Items
             BuffQualityCounts killEliteFrenzyBuff = sender.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.KillEliteFrenzyBuff);
             if (killEliteFrenzy.TotalQualityCount > 0 && killEliteFrenzyBuff.TotalQualityCount > 0)
             {
-                float damagePerBuff = (0.10f * killEliteFrenzy.UncommonCount) +
-                                      (0.20f * killEliteFrenzy.RareCount) +
-                                      (0.40f * killEliteFrenzy.EpicCount) +
-                                      (0.60f * killEliteFrenzy.LegendaryCount);
+                float damagePerBuff = (0.15f * killEliteFrenzy.UncommonCount) +
+                                      (0.25f * killEliteFrenzy.RareCount) +
+                                      (0.45f * killEliteFrenzy.EpicCount) +
+                                      (0.65f * killEliteFrenzy.LegendaryCount);
 
                 if (damagePerBuff > 0f)
                 {
