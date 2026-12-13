@@ -128,6 +128,13 @@
         * Epic: 800% (+800% per stack) -> 1000% (+1000% per stack)
         * Legendary: 1000% (+1000% per stack) -> 1200% (+1200% per stack)
 
+* Genesis Loop:
+    * Lesser nova chance on explosion:
+        * Uncommon: 2% (+2% per stack) -> 4% (+4% per stack)
+        * Rare: 4% (+4% per stack) -> 6% (+6% per stack)
+        * Epic: 6% (+6% per stack) -> 8% (+8% per stack)
+        * Legendary: 8% (+8% per stack) -> 10% (+10% per stack)
+
 * The Crowdfunder:
     * Ricochet interval:
         * Uncommon: every 10th bullet -> every 4th bullet
