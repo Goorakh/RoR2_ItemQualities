@@ -36,6 +36,12 @@
         * Epic: +30% (+30% per stack) -> +35% (+35% per stack)
         * Legendary: +50% (+50% per stack) -> +55% (+55% per stack)
 
+* AtG Missile Mk. 1:
+    * Base missile chance:
+        * Rare: 14% -> 12%
+        * Epic: 16% -> 12%
+        * Legendary: 20% -> 12%
+
 * Faraday Spur:
     * Charge used per jump:
         * Uncommon: 75% -> 40%
