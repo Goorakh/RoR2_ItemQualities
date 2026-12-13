@@ -39,11 +39,16 @@ namespace ItemQualities.Items
             int maxHitlistBonus = bossDamageBonus.HighestQuality switch
             {
                 QualityTier.Uncommon => 15,
-                QualityTier.Rare => 30,
-                QualityTier.Epic => 45,
-                QualityTier.Legendary => 60,
+                QualityTier.Rare => 25,
+                QualityTier.Epic => 35,
+                QualityTier.Legendary => 45,
                 _ => 0,
             };
+
+            maxHitlistBonus += (5 * bossDamageBonus.UncommonCount) +
+                               (10 * bossDamageBonus.RareCount) +
+                               (15 * bossDamageBonus.EpicCount) +
+                               (20 * bossDamageBonus.LegendaryCount);
 
             if (!attackerMaster.TryGetComponentCached(out CharacterMasterExtraStatsTracker masterExtraStats))
                 return;
