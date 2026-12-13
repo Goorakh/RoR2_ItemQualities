@@ -39,10 +39,10 @@ namespace ItemQualities.Items
 
             if (slowOnHitVoid.TotalQualityCount > 0 && deathReport.victimBody && deathReport.victimBody.HasBuff(RoR2Content.Buffs.Nullified))
             {
-                float rootRadius = (4f * slowOnHitVoid.UncommonCount) +
-                                   (7f * slowOnHitVoid.RareCount) +
-                                   (10f * slowOnHitVoid.EpicCount) +
-                                   (15f * slowOnHitVoid.LegendaryCount);
+                float rootRadius = (7f * slowOnHitVoid.UncommonCount) +
+                                   (10f * slowOnHitVoid.RareCount) +
+                                   (15f * slowOnHitVoid.EpicCount) +
+                                   (20f * slowOnHitVoid.LegendaryCount);
 
                 Vector3 rootAreaPosition = deathReport.victimBody.footPosition;
                 if (Physics.Raycast(new Ray(rootAreaPosition, Vector3.down), out RaycastHit hit, 100f, LayerIndex.world.mask))
