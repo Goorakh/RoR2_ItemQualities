@@ -99,13 +99,13 @@ namespace ItemQualities.Items
             switch (critAtLowerElevation.HighestQuality)
             {
                 case QualityTier.Uncommon:
-                    pushDownForce = 30f;
-                    break;
-                case QualityTier.Rare:
                     pushDownForce = 35f;
                     break;
-                case QualityTier.Epic:
+                case QualityTier.Rare:
                     pushDownForce = 40f;
+                    break;
+                case QualityTier.Epic:
+                    pushDownForce = 45f;
                     break;
                 case QualityTier.Legendary:
                     pushDownForce = 50f;
