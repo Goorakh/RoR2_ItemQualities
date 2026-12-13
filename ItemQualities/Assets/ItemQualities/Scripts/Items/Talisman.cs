@@ -95,10 +95,10 @@ namespace ItemQualities.Items
 
                             if (damageReport.victimIsElite)
                             {
-                                cooldownReductionFraction += (0.05f * talisman.UncommonCount) +
-                                                             (0.10f * talisman.RareCount) +
-                                                             (0.20f * talisman.EpicCount) +
-                                                             (0.33f * talisman.LegendaryCount);
+                                cooldownReductionFraction += (0.20f * talisman.UncommonCount) +
+                                                             (0.30f * talisman.RareCount) +
+                                                             (0.40f * talisman.EpicCount) +
+                                                             (0.50f * talisman.LegendaryCount);
                             }
 
                             if (cooldownReductionFraction > 0f)
