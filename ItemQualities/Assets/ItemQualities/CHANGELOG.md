@@ -4,6 +4,9 @@
 
 * Quality Boss Printers will no longer appear before stage 4.
 
+* Super Massive Leech:
+    * Reduced healing required per +1% move speed buff: 5% -> 3.5%
+
 * Trophy Hunter's Tricorn (Consumed):
     * Reduced cooldown:
         * Uncommon: 50s -> 15s
