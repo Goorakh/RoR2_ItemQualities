@@ -11,6 +11,12 @@
         * Epic: 800% (+800% per stack) -> 1000% (+1000% per stack)
         * Legendary: 1000% (+1000% per stack) -> 1200% (+1200% per stack)
 
+* Disposable Missile Launcher:
+    * Increased extra missiles per missile item:
+        * Uncommon: 2 -> 4
+        * Rare: 5 -> 6
+        * Remaining qualities unchanged
+
 * Super Massive Leech:
     * Reduced healing required per +1% move speed buff: 5% -> 3.5%
 
