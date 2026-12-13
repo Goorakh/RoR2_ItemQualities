@@ -19,10 +19,10 @@ namespace ItemQualities.Items
                 if (increaseHealing.TotalQualityCount > 0)
                 {
                     float healFraction = amount / healthComponent.fullHealth;
-                    float invincibilityCoeff =  (increaseHealing.UncommonCount * 2f) +
-                                                (increaseHealing.RareCount * 4f) +
-                                                (increaseHealing.EpicCount * 6f) +
-                                                (increaseHealing.LegendaryCount * 8f);
+                    float invincibilityCoeff = (increaseHealing.UncommonCount * 3f) +
+                                               (increaseHealing.RareCount * 5f) +
+                                               (increaseHealing.EpicCount * 7f) +
+                                               (increaseHealing.LegendaryCount * 9f);
 
                     bodyStats.IncreaseHealingStoredEnergy += invincibilityCoeff * healFraction;
                 }
