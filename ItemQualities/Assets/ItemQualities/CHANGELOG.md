@@ -36,6 +36,17 @@
         * Epic: +30% (+30% per stack) -> +35% (+35% per stack)
         * Legendary: +50% (+50% per stack) -> +55% (+55% per stack)
 
+* Faraday Spur:
+    * Charge used per jump:
+        * Uncommon: 75% -> 40%
+        * Rare: 50% -> 30%
+        * Epic: 25% -> 20%
+    * Damage per 100% move speed:
+        * Uncommon: +150% (+150% per stack) -> +200% (+200% per stack)
+        * Rare: +250% (+250% per stack) -> +300% (+300% per stack)
+        * Epic: +350% (+350% per stack) -> +400% (+400% per stack)
+        * Legendary: +500% (+500% per stack) -> +550% (+550% per stack)
+
 * Runald's Band:
     * Freeze execute threshold increase:
         * Uncommon: +5% (+5% per stack) -> +5% (+2.5% per stack)

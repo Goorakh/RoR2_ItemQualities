@@ -38,12 +38,12 @@ namespace ItemQualities.Items
                         ItemQualityCounts jumpDamageStrike = body.inventory.GetItemCountsEffective(ItemQualitiesContent.ItemQualityGroups.JumpDamageStrike);
                         if (jumpDamageStrike.TotalQualityCount > 0)
                         {
-                            float damageCoefficientPerMoveSpeedIncreaseCoefficient = (1.5f * jumpDamageStrike.UncommonCount) +
-                                                                                     (2.5f * jumpDamageStrike.RareCount) +
-                                                                                     (3.5f * jumpDamageStrike.EpicCount) +
-                                                                                     (5.0f * jumpDamageStrike.LegendaryCount);
+                            float damageCoefficientPerMoveSpeedIncreaseCoefficient = (2.0f * jumpDamageStrike.UncommonCount) +
+                                                                                     (3.0f * jumpDamageStrike.RareCount) +
+                                                                                     (4.0f * jumpDamageStrike.EpicCount) +
+                                                                                     (5.5f * jumpDamageStrike.LegendaryCount);
 
-                            float currentMoveSpeedIncreaseCoefficient = body.baseMoveSpeed > 0 ? Mathf.Max(0f, (body.moveSpeed / body.baseMoveSpeed) - 1f) : 0f;
+                            float currentMoveSpeedIncreaseCoefficient = body.baseMoveSpeed > 0 ? Mathf.Max(0f, body.moveSpeed / body.baseMoveSpeed) : 0f;
 
                             float damageCoefficient = damageCoefficientPerMoveSpeedIncreaseCoefficient * currentMoveSpeedIncreaseCoefficient;
                             blastDamage += damageCoefficient * body.damage;
@@ -80,13 +80,13 @@ namespace ItemQualities.Items
                                 maxChargeToConsume = int.MaxValue;
                                 break;
                             case QualityTier.Uncommon:
-                                maxChargeToConsume = 75;
+                                maxChargeToConsume = 40;
                                 break;
                             case QualityTier.Rare:
-                                maxChargeToConsume = 50;
+                                maxChargeToConsume = 30;
                                 break;
                             case QualityTier.Epic:
-                                maxChargeToConsume = 25;
+                                maxChargeToConsume = 20;
                                 break;
                             case QualityTier.Legendary:
                                 maxChargeToConsume = 10;
