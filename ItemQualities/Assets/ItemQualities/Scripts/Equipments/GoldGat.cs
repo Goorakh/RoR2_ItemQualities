@@ -80,10 +80,10 @@ namespace ItemQualities.Equipments
 
                     int ricochetInterval = qualityTier switch
                     {
-                        QualityTier.Uncommon  => 10,
-                        QualityTier.Rare      => 9,
-                        QualityTier.Epic      => 8,
-                        QualityTier.Legendary => 7,
+                        QualityTier.Uncommon  => 4,
+                        QualityTier.Rare      => 3,
+                        QualityTier.Epic      => 2,
+                        QualityTier.Legendary => 1,
                         _ => throw new NotImplementedException()
                     };
 
@@ -95,9 +95,9 @@ namespace ItemQualities.Equipments
 
                     int maxRicochets = qualityTier switch
                     {
-                        QualityTier.Uncommon  => 1,
-                        QualityTier.Rare      => 3,
-                        QualityTier.Epic      => 6,
+                        QualityTier.Uncommon  => 2,
+                        QualityTier.Rare      => 4,
+                        QualityTier.Epic      => 7,
                         QualityTier.Legendary => 10,
                         _ => throw new NotImplementedException()
                     };
