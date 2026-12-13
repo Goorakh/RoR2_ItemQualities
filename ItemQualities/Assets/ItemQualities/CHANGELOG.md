@@ -4,6 +4,9 @@
 
 * Quality Boss Printers will no longer appear before stage 4.
 
+* Shattering Justice:
+    * Increased beam distance: 30m -> 35m
+
 * Alien Head:
     * Increased chance to reduce skill cooldown on kill:
         * Uncommon: 15% (+15% per stack) -> 30% (+30% per stack)
