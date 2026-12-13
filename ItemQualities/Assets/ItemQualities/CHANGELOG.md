@@ -25,6 +25,10 @@
         * Epic: 45 -> 35 (+15 per stack)
         * Legendary: 60 -> 45 (+20 per stack)
 
+* Chronic Expansion:
+    * Max buffs lost at a time:
+        * Uncommon: 10 -> 7
+
 * Needletick:
     * Collapse damage increase:
         * Uncommon: +10% (+10% per stack) -> +15% (+15% per stack)

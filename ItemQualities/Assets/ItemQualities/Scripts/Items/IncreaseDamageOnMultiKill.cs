@@ -108,7 +108,7 @@ namespace ItemQualities.Items
                 switch (increaseDamageOnMultiKill.HighestQuality)
                 {
                     case QualityTier.Uncommon:
-                        maxStacksToRemove = 10;
+                        maxStacksToRemove = 7;
                         break;
                     case QualityTier.Rare:
                         maxStacksToRemove = 5;
