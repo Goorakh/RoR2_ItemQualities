@@ -1027,6 +1027,8 @@ namespace ItemQualities
             public static GameObject EliteEarthArmor;
 
             public static GameObject EliteAurelioniteBuffEffect;
+
+            public static GameObject QualityEliteLightningPulseWarningEffect;
         }
 
         public static class NetworkedPrefabs
@@ -1088,6 +1090,8 @@ namespace ItemQualities
             public static GameObject ScytheMeleeSwing;
 
             public static GameObject EliteVoidQualityAttachment;
+
+            public static GameObject EliteLightningWave;
 
             public static GameObject EliteLightningPulse;
         }

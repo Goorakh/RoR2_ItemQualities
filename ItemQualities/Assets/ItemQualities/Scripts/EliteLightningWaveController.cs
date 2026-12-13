@@ -7,7 +7,7 @@ using UnityEngine.Networking;
 
 namespace ItemQualities
 {
-    public sealed class EliteLightningPulseController : NetworkBehaviour
+    public sealed class EliteLightningWaveController : NetworkBehaviour
     {
         [Min(0f)]
         [SyncVar]
@@ -27,6 +27,7 @@ namespace ItemQualities
 
         public BuffDef pulseBuff;
 
+        [Min(0f)]
         [SyncVar]
         public float pulseBuffDuration;
 

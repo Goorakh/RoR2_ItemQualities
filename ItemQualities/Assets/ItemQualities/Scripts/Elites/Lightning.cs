@@ -17,8 +17,6 @@ namespace ItemQualities.Elites
 {
     internal static class Lightning
     {
-        public static GameObject PulseWarningEffectPrefab { get; private set; }
-
         [SystemInitializer]
         private static void Init()
         {
@@ -39,11 +37,15 @@ namespace ItemQualities.Elites
                     GameObject shockDamageAuraWarningEffect = childLocator.FindChildGameObject("Warning");
                     if (shockDamageAuraWarningEffect)
                     {
-                        GameObject warningEffect = EffectScalingFixer.CreateFixedScalingCopy(shockDamageAuraWarningEffect, 0.5f,"QualityEliteLightningPulseWarningEffect");
+                        GameObject warningEffect = EffectScalingFixer.CreateFixedScalingCopy(shockDamageAuraWarningEffect, 0.5f, nameof(ItemQualitiesContent.Prefabs.QualityEliteLightningPulseWarningEffect));
                         EffectComponent effectComponent = warningEffect.EnsureComponent<EffectComponent>();
                         effectComponent.applyScale = true;
                         effectComponent.positionAtReferencedTransform = true;
                         effectComponent.parentToReferencedTransform = true;
+
+                        SimplePlaySoundOnEnable playSound = warningEffect.AddComponent<SimplePlaySoundOnEnable>();
+                        playSound.soundEventName = "Play_defectiveUnit_attack_projectile_chargeup";
+                        playSound.attackSpeedRTPC = 2f / AffixLightningQualityBehavior.PulseWarnDuration;
 
                         VFXAttributes vfxAttributes = warningEffect.EnsureComponent<VFXAttributes>();
                         vfxAttributes.vfxIntensity = VFXAttributes.VFXIntensity.Medium;
@@ -54,7 +56,13 @@ namespace ItemQualities.Elites
                         warningEffect.AddComponent<DestroyOnTimer>().duration = 0.5f;
 
                         args.ContentPack.effectDefs.Add(new EffectDef(warningEffect));
-                        PulseWarningEffectPrefab = warningEffect;
+                        args.ContentPack.prefabs.Add(warningEffect);
+
+                        if (args.ContentPack.networkedObjectPrefabs.ExpectAsset(nameof(ItemQualitiesContent.NetworkedPrefabs.EliteLightningPulse), out GameObject pulsePrefab) &&
+                            pulsePrefab.ExpectComponent(out EliteLighthingPulseController pulseController))
+                        {
+                            pulseController.warnEffectPrefab = warningEffect;
+                        }
                     }
                     else
                     {
@@ -138,32 +146,76 @@ namespace ItemQualities.Elites
 
     public sealed class AffixLightningQualityBehavior : QualityBuffBodyBehavior, IBodyBehaviorFixedUpdate
     {
-        [BuffGroupAssociation(QualityBuffBehaviorUsageFlags.Server)]
+        [BuffGroupAssociation(QualityBuffBehaviorUsageFlags.Server | QualityBuffBehaviorUsageFlags.Client)]
         private static BuffQualityGroup GetBuffGroup() => ItemQualitiesContent.BuffQualityGroups.EliteLightning;
 
+        private static AK.Wwise.Bank _invalidatorBank;
+
+        private static int instanceCount;
+
+        [SystemInitializer]
+        private static void Init()
+        {
+            // DLC3_Monster_DefectiveUnit
+            AddressableUtil.LoadAssetAsync<WwiseBankReference>(Wwise.BEAA94FA_350B_40C5_85D7_0F65C52B693D_asset).OnSuccess(invalidatorBankReference =>
+            {
+                if (ItemQualitiesContent.NetworkedPrefabs.EliteLightningWave)
+                {
+                    ItemQualitiesContent.NetworkedPrefabs.EliteLightningWave.AddComponent<AkBank>().data = new AK.Wwise.Bank
+                    {
+                        WwiseObjectReference = invalidatorBankReference
+                    };
+                }
+
+                if (ItemQualitiesContent.Prefabs.QualityEliteLightningPulseWarningEffect)
+                {
+                    ItemQualitiesContent.Prefabs.QualityEliteLightningPulseWarningEffect.AddComponent<AkBank>().data = new AK.Wwise.Bank
+                    {
+                        WwiseObjectReference = invalidatorBankReference
+                    };
+                }
+
+                _invalidatorBank = new AK.Wwise.Bank
+                {
+                    WwiseObjectReference = invalidatorBankReference
+                };
+            });
+        }
+
+        public const float PulseWarnDuration = 0.75f;
+
         private float _pulseInterval = 20f;
-        private float _pulseChargeTimer;
-        private float _pulseWarnTimer;
+        private float _pulseTimer;
 
         protected override void OnEnable()
         {
             body.OnBodyDeath += onBodyDeath;
 
-            _pulseChargeTimer = 0f;
-            _pulseWarnTimer = 0f;
+            _pulseTimer = 0f;
             calculatePulseInterval();
+
+            if (++instanceCount == 1)
+            {
+                _invalidatorBank?.LoadAsync();
+            }
         }
 
         protected override void OnDisable()
         {
             body.OnBodyDeath -= onBodyDeath;
+
+            if (--instanceCount == 0)
+            {
+                _invalidatorBank?.Unload();
+            }
         }
 
         private void onBodyDeath(CharacterBody body)
         {
-            if (_pulseWarnTimer <= 0f)
+            // If a pulse hasn't been started recently, fire one on death
+            if (NetworkServer.active && _pulseTimer > 1f)
             {
-                startPulse();
+                startPulseServer();
             }
         }
 
@@ -191,65 +243,49 @@ namespace ItemQualities.Elites
                     break;
             }
 
-            _pulseInterval = interval;
+            _pulseInterval = interval + PulseWarnDuration;
         }
 
         public void FixedUpdate(float delta)
         {
-            if (_pulseWarnTimer > 0f)
+            if (!NetworkServer.active)
             {
-                _pulseWarnTimer -= delta;
-                if (_pulseWarnTimer <= 0f)
-                {
-                    createPulse();
-                }
+                return;
             }
-            else if (body.healthComponent.alive)
-            {
-                _pulseChargeTimer += delta;
-                if (_pulseChargeTimer >= _pulseInterval)
-                {
-                    _pulseChargeTimer -= _pulseInterval;
 
-                    startPulse();
+            if (body.healthComponent.alive)
+            {
+                _pulseTimer += delta;
+                if (_pulseTimer >= _pulseInterval)
+                {
+                    _pulseTimer -= _pulseInterval;
+
+                    startPulseServer();
                 }
             }
         }
 
-        private void startPulse()
+        private void startPulseServer()
         {
-            EffectData pulseWarningEffectData = new EffectData
+            if (!NetworkServer.active)
             {
-                origin = body.corePosition,
-                scale = body.radius + 3f
-            };
-
-            pulseWarningEffectData.SetNetworkedObjectReference(body.gameObject);
-
-            EffectManager.SpawnEffect(Lightning.PulseWarningEffectPrefab, pulseWarningEffectData, true);
-
-            _pulseWarnTimer = 0.5f;
-        }
-
-        private void createPulse()
-        {
-            EffectManager.SpawnEffect(CharacterBody.CommonAssets.shockDamagePulseEffect, new EffectData
-            {
-                origin = body.corePosition,
-                scale = body.radius
-            }, true);
+                Log.Warning("Called on client");
+                return;
+            }
 
             QualityTier qualityTier = stacks.HighestQuality;
 
             GameObject pulseObj = Instantiate(ItemQualitiesContent.NetworkedPrefabs.EliteLightningPulse, body.corePosition, Quaternion.identity);
 
-            EliteLightningPulseController pulseController = pulseObj.GetComponent<EliteLightningPulseController>();
-            pulseController.maxRadius = body.radius + 125f;
+            pulseObj.GetComponent<GenericOwnership>().ownerObject = body.gameObject;
 
-            pulseController.speed = 65f;
+            EliteLighthingPulseController pulseController = pulseObj.GetComponent<EliteLighthingPulseController>();
+            pulseController.warnDuration = PulseWarnDuration;
+
+            pulseController.pulseRange = body.radius + 125f;
+
+            pulseController.pulseSpeed = 65f;
             pulseController.pulseBuffDuration = Lightning.GetArmorDisableDuration(qualityTier);
-
-            pulseObj.GetComponent<TeamFilter>().teamIndex = body.teamComponent.teamIndex;
 
             NetworkServer.Spawn(pulseObj);
         }
