@@ -19,7 +19,6 @@
         * Uncommon: 15% (+15% per stack) -> 30% (+30% per stack)
         * Rare: 35% (+35% per stack) -> 50% (+50% per stack)
         * Epic: 75% (+75% per stack) -> 80% (+80% per stack)
-        * Legendary unchanged
 
 * Orphaned Core:
     * Increased impact damage when kicked:
@@ -38,7 +37,6 @@
         * Uncommon: 1 -> 2
         * Rare: 3 -> 4
         * Epic: 6 -> 7
-        * Legendary unchanged
 
 * Forgive Me Please:
     * Increased doll duration:
@@ -51,7 +49,6 @@
     * Increased extra missiles per missile item:
         * Uncommon: 2 -> 4
         * Rare: 5 -> 6
-        * Remaining qualities unchanged
 
 * Super Massive Leech:
     * Reduced healing required per +1% move speed buff: 5% -> 3.5%
