@@ -32,6 +32,18 @@
         * Epic: +30% (+30% per stack) -> +35% (+35% per stack)
         * Legendary: +50% (+50% per stack) -> +55% (+55% per stack)
 
+* Harvester's Scythe:
+    * Damage:
+        * Uncommon: 600% (+600% per stack) -> 750% (+750% per stack)
+        * Rare: 900% (+900% per stack) -> 1100% (+1100% per stack)
+        * Epic: 1200% (+1200% per stack) -> 1300% (+1300% per stack)
+        * Legendary: 1500% (+1500% per stack) -> 1600% (+1600% per stack)
+    * Healing required:
+        * Uncommon: 200% of max hp -> 60% of max hp
+        * Rare: 100% of max hp -> 50% of max hp
+        * Epic: 50% of max hp -> 40% of max hp
+        * Legendary: 20% of max hp -> 30% of max hp
+
 * Bandolier:
     * Temporary skill charges chance: 8% -> 25%
     * Temporary skill charges:
