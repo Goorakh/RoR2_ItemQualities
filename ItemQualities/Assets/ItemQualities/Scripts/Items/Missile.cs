@@ -209,14 +209,10 @@ namespace ItemQualities.Items
                 if (attackerInventory)
                 {
                     ItemQualityCounts missile = attackerInventory.GetItemCountsEffective(ItemQualitiesContent.ItemQualityGroups.Missile);
-                    chance += missile.HighestQuality switch
+                    if (missile.TotalQualityCount > 0)
                     {
-                        QualityTier.Uncommon => 2,
-                        QualityTier.Rare => 4,
-                        QualityTier.Epic => 6,
-                        QualityTier.Legendary => 10,
-                        _ => 0
-                    };
+                        chance += 2f;
+                    }
                 }
 
                 return chance;
