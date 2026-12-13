@@ -12,6 +12,7 @@
         * Epic: 40m/s -> 45m/s
 
 * Armor Piercing Rounds:
+    * Fixed being able to target invisible enemies.
     * Maximum marks:
         * Uncommon: 15 -> 15 (+5 per stack)
         * Rare: 30 -> 25 (+10 per stack)
@@ -83,9 +84,6 @@
 
 * Bustling Fungus:
     * Fixed hitscan attacks sometimes being blocked by the shield.
-
-* Armor Piercing Rounds:
-    * Fixed being able to target invisible enemies.
 
 ## 0.8.8 Changes
 
