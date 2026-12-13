@@ -4,6 +4,13 @@
 
 * Quality Boss Printers will no longer appear before stage 4.
 
+* Hiker's Boots:
+    * Fixed proc effect sometimes appearing with a missing pink texture.
+    * Ground pull speed:
+        * Uncommon: 30m/s -> 35m/s
+        * Rare: 35m/s -> 40m/s
+        * Epic: 40m/s -> 45m/s
+
 * Armor Piercing Rounds:
     * Maximum marks:
         * Uncommon: 15 -> 15 (+5 per stack)
@@ -79,9 +86,6 @@
 
 * Armor Piercing Rounds:
     * Fixed being able to target invisible enemies.
-
-* Hiker's Boots:
-    * Fixed proc effect sometimes appearing with a missing pink texture.
 
 ## 0.8.8 Changes
 
