@@ -32,10 +32,10 @@ namespace ItemQualities.Items
 
             if (primarySkillShuriken.TotalQualityCount > 0)
             {
-                float scaleMultAdd = (0.3f * primarySkillShuriken.UncommonCount) +
-                                     (0.6f * primarySkillShuriken.RareCount) +
-                                     (1f * primarySkillShuriken.EpicCount) +
-                                     (1.5f * primarySkillShuriken.LegendaryCount);
+                float scaleMultAdd = (0.5f * primarySkillShuriken.UncommonCount) +
+                                     (0.8f * primarySkillShuriken.RareCount) +
+                                     (1.2f * primarySkillShuriken.EpicCount) +
+                                     (1.6f * primarySkillShuriken.LegendaryCount);
 
                 if (scaleMultAdd > 0f)
                 {

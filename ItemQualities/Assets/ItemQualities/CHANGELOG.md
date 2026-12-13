@@ -41,6 +41,13 @@
         * Epic: +30% (+30% per stack) -> +35% (+35% per stack)
         * Legendary: +50% (+50% per stack) -> +55% (+55% per stack)
 
+* Shuriken:
+    * Size:
+        * Uncommon: +30% (+30% per stack) -> +50% (+50% per stack)
+        * Rare: +60% (+60% per stack) -> +80% (+80% per stack)
+        * Epic: +100% (+100% per stack) -> +120% (+120% per stack)
+        * Legendary: +150% (+150% per stack) -> +160% (+160% per stack)
+
 * AtG Missile Mk. 1:
     * Base missile chance:
         * Rare: 14% -> 12%
