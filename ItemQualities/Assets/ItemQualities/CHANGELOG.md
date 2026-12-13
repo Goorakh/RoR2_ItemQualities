@@ -4,265 +4,382 @@
 
 * Quality Boss Printers will no longer appear before stage 4.
 
-* Focus Crystal:
-    * Maximum damage bonus (when exactly 1 enemy nearby):
-        * Uncommon: 10% (+10% per stack) -> 15% (+15% per stack)
-        * Rare: 20% (+20% per stack) -> 25% (+25% per stack)
+<details>
+<summary>Focus Crystal</summary>
 
-* Power Elixir:
-    * Proc chance increase per consumed item:
-        * Uncommon: 0.5% (+0.5% per stack) -> 1% (+1% per stack)
-        * Rare: 1% (+1% per stack) -> 2% (+2% per stack)
-        * Epic: 3% (+3% per stack) -> 4% (+4% per stack)
+* Maximum damage bonus (when exactly 1 enemy nearby):
+    * Uncommon: 10% (+10% per stack) -> 15% (+15% per stack)
+    * Rare: 20% (+20% per stack) -> 25% (+25% per stack)
+</details>
 
-* Hiker's Boots:
-    * Fixed proc effect sometimes appearing with a missing pink texture.
-    * Ground pull speed:
-        * Uncommon: 30m/s -> 35m/s
-        * Rare: 35m/s -> 40m/s
-        * Epic: 40m/s -> 45m/s
+<details>
+<summary>Power Elixir</summary>
 
-* Armor Piercing Rounds:
-    * Fixed being able to target invisible enemies.
-    * Maximum marks:
-        * Uncommon: 15 -> 15 (+5 per stack)
-        * Rare: 30 -> 25 (+10 per stack)
-        * Epic: 45 -> 35 (+15 per stack)
-        * Legendary: 60 -> 45 (+20 per stack)
+* Proc chance increase per consumed item:
+    * Uncommon: 0.5% (+0.5% per stack) -> 1% (+1% per stack)
+    * Rare: 1% (+1% per stack) -> 2% (+2% per stack)
+    * Epic: 3% (+3% per stack) -> 4% (+4% per stack)
+</details>
 
-* Chronic Expansion:
-    * Max buffs lost at a time:
-        * Uncommon: 10 -> 7
+<details>
+<summary>Hiker's Boots</summary>
 
-* Elusive Antlers:
-    * Now grants the invisibility at 3 or more buff stacks, instead of only when at max stacks.
+* Fixed proc effect sometimes appearing with a missing pink texture.
+* Ground pull speed:
+    * Uncommon: 30m/s -> 35m/s
+    * Rare: 35m/s -> 40m/s
+    * Epic: 40m/s -> 45m/s
+</details>
 
-* Bustling Fungus:
-    * Fixed hitscan attacks sometimes being blocked by the shield.
+<details>
+<summary>Armor Piercing Rounds</summary>
 
-* Needletick:
-    * Collapse damage increase:
-        * Uncommon: +10% (+10% per stack) -> +15% (+15% per stack)
-        * Rare: +20% (+20% per stack) -> +25% (+25% per stack)
-        * Epic: +30% (+30% per stack) -> +35% (+35% per stack)
-        * Legendary: +50% (+50% per stack) -> +55% (+55% per stack)
+* Fixed being able to target invisible enemies.
+* Maximum marks:
+    * Uncommon: 15 -> 15 (+5 per stack)
+    * Rare: 30 -> 25 (+10 per stack)
+    * Epic: 45 -> 35 (+15 per stack)
+    * Legendary: 60 -> 45 (+20 per stack)
+</details>
 
-* Squid Polyp:
-    * Squid Turret upgrade is now guaranteed whenever it gets a kill, instead of only having a chance to upgrade.
+<details>
+<summary>Chronic Expansion</summary>
 
-* Shuriken:
-    * Size:
-        * Uncommon: +30% (+30% per stack) -> +50% (+50% per stack)
-        * Rare: +60% (+60% per stack) -> +80% (+80% per stack)
-        * Epic: +100% (+100% per stack) -> +120% (+120% per stack)
-        * Legendary: +150% (+150% per stack) -> +160% (+160% per stack)
+* Max buffs lost at a time:
+    * Uncommon: 10 -> 7
+</details>
 
-* AtG Missile Mk. 1:
-    * Base missile chance:
-        * Rare: 14% -> 12%
-        * Epic: 16% -> 12%
-        * Legendary: 20% -> 12%
+<details>
+<summary>Elusive Antlers</summary>
 
-* Faraday Spur:
-    * Charge used per jump:
-        * Uncommon: 75% -> 40%
-        * Rare: 50% -> 30%
-        * Epic: 25% -> 20%
-    * Damage per 100% move speed:
-        * Uncommon: +150% (+150% per stack) -> +200% (+200% per stack)
-        * Rare: +250% (+250% per stack) -> +300% (+300% per stack)
-        * Epic: +350% (+350% per stack) -> +400% (+400% per stack)
-        * Legendary: +500% (+500% per stack) -> +550% (+550% per stack)
+* Now grants the invisibility at 3 or more buff stacks, instead of only when at max stacks.
+</details>
 
-* Runald's Band:
-    * Freeze execute threshold increase:
-        * Uncommon: +5% (+5% per stack) -> +5% (+2.5% per stack)
-        * Rare: +10% (+10% per stack) -> +10% (+5% per stack)
-        * Epic: +20% (+20% per stack) -> +15% (+7.5% per stack)
-        * Legendary: +40% (+40% per stack) -> +20% (+10% per stack)
+<details>
+<summary>Bustling Fungus</summary>
 
-* Harvester's Scythe:
-    * Damage:
-        * Uncommon: 600% (+600% per stack) -> 750% (+750% per stack)
-        * Rare: 900% (+900% per stack) -> 1100% (+1100% per stack)
-        * Epic: 1200% (+1200% per stack) -> 1300% (+1300% per stack)
-        * Legendary: 1500% (+1500% per stack) -> 1600% (+1600% per stack)
-    * Healing required:
-        * Uncommon: 200% of max hp -> 60% of max hp
-        * Rare: 100% of max hp -> 50% of max hp
-        * Epic: 50% of max hp -> 40% of max hp
-        * Legendary: 20% of max hp -> 30% of max hp
+* Fixed hitscan attacks sometimes being blocked by the shield.
+</details>
 
-* Bandolier:
-    * Temporary skill charges chance: 8% -> 25%
-    * Temporary skill charges:
-        * Rare: 6 (+6 per stack) -> 5 (+5 per stack)
-        * Epic: 10 (+10 per stack) -> 7 (+7 per stack)
-        * Legendary: 15 (+15 per stack) -> 10 (+10 per stack)
+<details>
+<summary>Needletick</summary>
 
-* Noxious Thorn:
-    * Transferred debuff duration:
-        * Uncommon: +20% (+20% per stack) -> +40% (+40% per stack)
-        * Rare: +50% (+50% per stack) -> +75% (+75% per stack)
-        * Epic: +75% (+75% per stack) -> +125% (+125% per stack)
+* Collapse damage increase:
+    * Uncommon: +10% (+10% per stack) -> +15% (+15% per stack)
+    * Rare: +20% (+20% per stack) -> +25% (+25% per stack)
+    * Epic: +30% (+30% per stack) -> +35% (+35% per stack)
+    * Legendary: +50% (+50% per stack) -> +55% (+55% per stack)
+</details>
 
-* Unstable Transmitter:
-    * Orb projectile radius:
-        * Uncommon: 3m (+3m per stack) -> 4m (+4m per stack)
-        * Rare: 6m (+6m per stack) -> 7m (+7m per stack)
+<details>
+<summary>Squid Polyp</summary>
 
-* Old Guillotine:
-    * Boss execute threshold:
-        * Legendary: 40% (+40% per stack) -> 35% (+35% per stack)
+* Squid Turret upgrade is now guaranteed whenever it gets a kill, instead of only having a chance to upgrade.
+</details>
 
-* Tentabauble:
-    * Root radius:
-        * Uncommon: 4m (+4m per stack) -> 7m (+7m per stack)
-        * Rare: 7m (+7m per stack) -> 10m (+10m per stack)
-        * Epic: 10m (+10m per stack) -> 15m (+15m per stack)
-        * Legendary: 15m (+15m per stack) -> 20m (+20m per stack)
+<details>
+<summary>Shuriken</summary>
 
-* Soulbound Catalyst:
-    * Equipment cooldown reduction on elite kill:
-        * Uncommon: 5% (+5% per stack) -> 20% (+20% per stack)
-        * Rare: 10% (+10% per stack) -> 30% (+30% per stack)
-        * Epic: 20% (+20% per stack) -> 40% (+40% per stack)
-        * Legendary: 33% (+33% per stack) -> 50% (+50% per stack)
+* Size:
+    * Uncommon: +30% (+30% per stack) -> +50% (+50% per stack)
+    * Rare: +60% (+60% per stack) -> +80% (+80% per stack)
+    * Epic: +100% (+100% per stack) -> +120% (+120% per stack)
+    * Legendary: +150% (+150% per stack) -> +160% (+160% per stack)
+</details>
 
-* Networked Suffering:
-    * Network Crystal range:
-        * Uncommon: 25m (+25m per stack) -> 30m (+30m per stack)
-        * Rare: 35m (+35m per stack) -> 40m (+40m per stack)
-        * Epic: 50m (+50m per stack) -> 60m (+60m per stack)
-        * Legendary: 65m (+65m per stack) -> 70m (+70m per stack)
+<details>
+<summary>AtG Missile Mk. 1</summary>
 
-* Brainstalks:
-    * Damage increase for every elite killed during the frenzy:
-        * Uncommon: +10% (+10 per stack) -> +15% (+15 per stack)
-        * Rare: +20% (+20 per stack) -> +25% (+25 per stack)
-        * Epic: +40% (+40 per stack) -> +45% (+45 per stack)
-        * Legendary: +60% (+60 per stack) -> +65% (+65 per stack)
+* Base missile chance:
+    * Rare: 14% -> 12%
+    * Epic: 16% -> 12%
+    * Legendary: 20% -> 12%
+</details>
 
-* Rejuvenation Rack:
-    * Invulnerability duration per 10% max health healed:
-        * Uncommon: 0.2s (+0.2s per stack) -> 0.3s (+0.3s per stack)
-        * Rare: 0.4s (+0.4s per stack) -> 0.5s (+0.5s per stack)
-        * Epic: 0.6s (+0.6s per stack) -> 0.7s (+0.7s per stack)
-        * Legendary: 0.8s (+0.8s per stack) -> 0.9s (+0.9s per stack)
+<details>
+<summary>Faraday Spur</summary>
 
-* H3AD-5T v2:
-    * Distance required for maximum damage:
-        * Uncommon: -10% (-10% per stack) -> -30% (-30% per stack)
-        * Rare: -20% (-20% per stack) -> -45% (-50% per stack)
-        * Epic: -30% (-30% per stack) -> -65% (-65% per stack)
-        * Legendary: -40% (-40% per stack) -> -80% (-80% per stack)
+* Charge used per jump:
+    * Uncommon: 75% -> 40%
+    * Rare: 50% -> 30%
+    * Epic: 25% -> 20%
+* Damage per 100% move speed:
+    * Uncommon: +150% (+150% per stack) -> +200% (+200% per stack)
+    * Rare: +250% (+250% per stack) -> +300% (+300% per stack)
+    * Epic: +350% (+350% per stack) -> +400% (+400% per stack)
+    * Legendary: +500% (+500% per stack) -> +550% (+550% per stack)
+</details>
 
-* Laser Scope:
-    * Double Crit chance:
-        * Uncommon: 20% (+20% per stack) -> 15% (+15% per stack)
-        * Rare: 35% (+35% per stack) -> 25% (+25% per stack)
-        * Epic: 50% (+50% per stack) -> 35% (+35% per stack)
-        * Legendary: 75% (+75% per stack) -> 50% (+50% per stack)
+<details>
+<summary>Runald's Band</summary>
 
-* Shattering Justice:
-    * Increased beam distance: 30m -> 35m
+* Freeze execute threshold increase:
+    * Uncommon: +5% (+5% per stack) -> +5% (+2.5% per stack)
+    * Rare: +10% (+10% per stack) -> +10% (+5% per stack)
+    * Epic: +20% (+20% per stack) -> +15% (+7.5% per stack)
+    * Legendary: +40% (+40% per stack) -> +20% (+10% per stack)
+</details>
 
-* Alien Head:
-    * Increased chance to reduce skill cooldown on kill:
-        * Uncommon: 15% (+15% per stack) -> 30% (+30% per stack)
-        * Rare: 35% (+35% per stack) -> 50% (+50% per stack)
-        * Epic: 75% (+75% per stack) -> 80% (+80% per stack)
+<details>
+<summary>Harvester's Scythe</summary>
 
-* Hardlight Afterburner:
-    * Skill activation window after skill use:
-        * For cooldown reduction: 0.3s -> 0.8s
-        * For free skill use: 0.1s -> 0.5s
+* Damage:
+    * Uncommon: 600% (+600% per stack) -> 750% (+750% per stack)
+    * Rare: 900% (+900% per stack) -> 1100% (+1100% per stack)
+    * Epic: 1200% (+1200% per stack) -> 1300% (+1300% per stack)
+    * Legendary: 1500% (+1500% per stack) -> 1600% (+1600% per stack)
+* Healing required:
+    * Uncommon: 200% of max hp -> 60% of max hp
+    * Rare: 100% of max hp -> 50% of max hp
+    * Epic: 50% of max hp -> 40% of max hp
+    * Legendary: 20% of max hp -> 30% of max hp
+</details>
 
-* Orphaned Core:
-    * Increased impact damage when kicked:
-        * Uncommon: 400% (+400% per stack) -> 600% (+600% per stack)
-        * Rare: 600% (+600% per stack) -> 800% (+800% per stack)
-        * Epic: 800% (+800% per stack) -> 1000% (+1000% per stack)
-        * Legendary: 1000% (+1000% per stack) -> 1200% (+1200% per stack)
+<details>
+<summary>Bandolier</summary>
 
-* Genesis Loop:
-    * Lesser nova chance on explosion:
-        * Uncommon: 2% (+2% per stack) -> 4% (+4% per stack)
-        * Rare: 4% (+4% per stack) -> 6% (+6% per stack)
-        * Epic: 6% (+6% per stack) -> 8% (+8% per stack)
-        * Legendary: 8% (+8% per stack) -> 10% (+10% per stack)
+* Temporary skill charges chance: 8% -> 25%
+* Temporary skill charges:
+    * Rare: 6 (+6 per stack) -> 5 (+5 per stack)
+    * Epic: 10 (+10 per stack) -> 7 (+7 per stack)
+    * Legendary: 15 (+15 per stack) -> 10 (+10 per stack)
+</details>
 
-* Planula:
-    * Range:
-        * Uncommon: 20m (+20m per stack) -> 30m (+30m per stack)
-        * Rare: 30m (+30m per stack) -> 40m (+40m per stack)
-        * Epic: 40m (+40m per stack) -> 50m (+50m per stack)
-        * Legendary: 50m (+50m per stack) -> 60m (+60m per stack)
+<details>
+<summary>Noxious Thorn</summary>
 
-* Mired Urn:
-    * Required siphon damage:
-        * Rare: 500% -> 650%
-        * Epic: 300% -> 500%
-        * Legendary: 200% -> 300%
-    * Tar explosion radius:
-        * Uncommon: 25m -> 35m
-        * Rare: 35m -> 45m
-        * Epic: 50m -> 60m
-    * Tar explosion damage:
-        * Uncommon: 800% (+800% per stack) -> 1000% (+1000% per stack)
-        * Rare: 1000% (+1000% per stack) -> 1100% (+1100% per stack)
-        * Epic: 1200% (+1200% per stack) -> 1300% (+1300% per stack)
+* Transferred debuff duration:
+    * Uncommon: +20% (+20% per stack) -> +40% (+40% per stack)
+    * Rare: +50% (+50% per stack) -> +75% (+75% per stack)
+    * Epic: +75% (+75% per stack) -> +125% (+125% per stack)
+</details>
 
-* Newly Hatched Zoea:
-    * Void ally spawn rate:
-        * Uncommon: +10% (+10% per stack) -> +50% (+50% per stack)
-        * Rare: +30% (+30% per stack) -> +100% (+100% per stack)
-        * Epic: +50% (+50% per stack) -> +150% (+150% per stack)
-        * Legendary: +100% (+100% per stack) -> +250% (2+50% per stack)
-    * Void ally damage increase:
-        * Uncommon: +30% (+30% per stack) -> +50% (+50% per stack)
-        * Rare: +50% (+50% per stack) -> +80% (+80% per stack)
-        * Epic: +70% (+70% per stack) -> +100% (+100% per stack)
-        * Legendary: +100% (+100% per stack) -> +250% (2+50% per stack)
+<details>
+<summary>Unstable Transmitter</summary>
 
-* Goobo Jr.:
-    * Max stacks of an item inherited:
-        * Uncommon: 1 -> 3
-        * Rare: 1 -> 5
-        * Epic: 1 -> 7
+* Orb projectile radius:
+    * Uncommon: 3m (+3m per stack) -> 4m (+4m per stack)
+    * Rare: 6m (+6m per stack) -> 7m (+7m per stack)
+</details>
 
-* The Crowdfunder:
-    * Ricochet interval:
-        * Uncommon: every 10th bullet -> every 4th bullet
-        * Rare: every 9th bullet -> every 3rd bullet
-        * Epic: every 8th bullet -> every 2nd bullet
-        * Legendary: every 7th bullet -> every bullet
-    * Max ricochets:
-        * Uncommon: 1 -> 2
-        * Rare: 3 -> 4
-        * Epic: 6 -> 7
+<details>
+<summary>Old Guillotine</summary>
 
-* Forgive Me Please:
-    * Increased doll duration:
-        * Uncommon: 9s -> 12s
-        * Rare: 11s -> 14s
-        * Epic: 13s -> 16s
-        * Legendary: 16s -> 18s
+* Boss execute threshold:
+    * Legendary: 40% (+40% per stack) -> 35% (+35% per stack)
+</details>
 
-* Disposable Missile Launcher:
-    * Increased extra missiles per missile item:
-        * Uncommon: 2 -> 4
-        * Rare: 5 -> 6
+<details>
+<summary>Tentabauble</summary>
 
-* Super Massive Leech:
-    * Reduced healing required per +1% move speed buff: 5% -> 3.5%
+* Root radius:
+    * Uncommon: 4m (+4m per stack) -> 7m (+7m per stack)
+    * Rare: 7m (+7m per stack) -> 10m (+10m per stack)
+    * Epic: 10m (+10m per stack) -> 15m (+15m per stack)
+    * Legendary: 15m (+15m per stack) -> 20m (+20m per stack)
+</details>
 
-* Trophy Hunter's Tricorn (Consumed):
-    * Reduced cooldown:
-        * Uncommon: 50s -> 15s
-        * Rare: 40s -> 15s
-        * Epic: 25s -> 15s
-        * Legendary 15s -> 15s
+<details>
+<summary>Soulbound Catalyst</summary>
+
+* Equipment cooldown reduction on elite kill:
+    * Uncommon: 5% (+5% per stack) -> 20% (+20% per stack)
+    * Rare: 10% (+10% per stack) -> 30% (+30% per stack)
+    * Epic: 20% (+20% per stack) -> 40% (+40% per stack)
+    * Legendary: 33% (+33% per stack) -> 50% (+50% per stack)
+</details>
+
+<details>
+<summary>Networked Suffering</summary>
+
+* Network Crystal range:
+    * Uncommon: 25m (+25m per stack) -> 30m (+30m per stack)
+    * Rare: 35m (+35m per stack) -> 40m (+40m per stack)
+    * Epic: 50m (+50m per stack) -> 60m (+60m per stack)
+    * Legendary: 65m (+65m per stack) -> 70m (+70m per stack)
+</details>
+
+<details>
+<summary>Brainstalks</summary>
+
+* Damage increase for every elite killed during the frenzy:
+    * Uncommon: +10% (+10 per stack) -> +15% (+15 per stack)
+    * Rare: +20% (+20 per stack) -> +25% (+25 per stack)
+    * Epic: +40% (+40 per stack) -> +45% (+45 per stack)
+    * Legendary: +60% (+60 per stack) -> +65% (+65 per stack)
+</details>
+
+<details>
+<summary>Rejuvenation Rack</summary>
+
+* Invulnerability duration per 10% max health healed:
+    * Uncommon: 0.2s (+0.2s per stack) -> 0.3s (+0.3s per stack)
+    * Rare: 0.4s (+0.4s per stack) -> 0.5s (+0.5s per stack)
+    * Epic: 0.6s (+0.6s per stack) -> 0.7s (+0.7s per stack)
+    * Legendary: 0.8s (+0.8s per stack) -> 0.9s (+0.9s per stack)
+</details>
+
+<details>
+<summary>H3AD-5T v2</summary>
+
+* Distance required for maximum damage:
+    * Uncommon: -10% (-10% per stack) -> -30% (-30% per stack)
+    * Rare: -20% (-20% per stack) -> -45% (-50% per stack)
+    * Epic: -30% (-30% per stack) -> -65% (-65% per stack)
+    * Legendary: -40% (-40% per stack) -> -80% (-80% per stack)
+</details>
+
+<details>
+<summary>Laser Scope</summary>
+
+* Double Crit chance:
+    * Uncommon: 20% (+20% per stack) -> 15% (+15% per stack)
+    * Rare: 35% (+35% per stack) -> 25% (+25% per stack)
+    * Epic: 50% (+50% per stack) -> 35% (+35% per stack)
+    * Legendary: 75% (+75% per stack) -> 50% (+50% per stack)
+</details>
+
+<details>
+<summary>Laser Scope</summary>
+
+* Increased beam distance: 30m -> 35m
+</details>
+
+<details>
+<summary>Alien Head</summary>
+
+* Increased chance to reduce skill cooldown on kill:
+    * Uncommon: 15% (+15% per stack) -> 30% (+30% per stack)
+    * Rare: 35% (+35% per stack) -> 50% (+50% per stack)
+    * Epic: 75% (+75% per stack) -> 80% (+80% per stack)
+</details>
+
+<details>
+<summary>Hardlight Afterburner</summary>
+
+* Skill activation window after skill use:
+    * For cooldown reduction: 0.3s -> 0.8s
+    * For free skill use: 0.1s -> 0.5s
+</details>
+
+<details>
+<summary>Orphaned Core</summary>
+
+* Increased impact damage when kicked:
+    * Uncommon: 400% (+400% per stack) -> 600% (+600% per stack)
+    * Rare: 600% (+600% per stack) -> 800% (+800% per stack)
+    * Epic: 800% (+800% per stack) -> 1000% (+1000% per stack)
+    * Legendary: 1000% (+1000% per stack) -> 1200% (+1200% per stack)
+</details>
+
+<details>
+<summary>Genesis Loop</summary>
+
+* Lesser nova chance on explosion:
+    * Uncommon: 2% (+2% per stack) -> 4% (+4% per stack)
+    * Rare: 4% (+4% per stack) -> 6% (+6% per stack)
+    * Epic: 6% (+6% per stack) -> 8% (+8% per stack)
+    * Legendary: 8% (+8% per stack) -> 10% (+10% per stack)
+</details>
+
+<details>
+<summary>Planula</summary>
+
+* Range:
+    * Uncommon: 20m (+20m per stack) -> 30m (+30m per stack)
+    * Rare: 30m (+30m per stack) -> 40m (+40m per stack)
+    * Epic: 40m (+40m per stack) -> 50m (+50m per stack)
+    * Legendary: 50m (+50m per stack) -> 60m (+60m per stack)
+</details>
+
+<details>
+<summary>Mired Urn</summary>
+
+* Required siphon damage:
+    * Rare: 500% -> 650%
+    * Epic: 300% -> 500%
+    * Legendary: 200% -> 300%
+* Tar explosion radius:
+    * Uncommon: 25m -> 35m
+    * Rare: 35m -> 45m
+    * Epic: 50m -> 60m
+* Tar explosion damage:
+    * Uncommon: 800% (+800% per stack) -> 1000% (+1000% per stack)
+    * Rare: 1000% (+1000% per stack) -> 1100% (+1100% per stack)
+    * Epic: 1200% (+1200% per stack) -> 1300% (+1300% per stack)
+</details>
+
+<details>
+<summary>Newly Hatched Zoea</summary>
+
+* Void ally spawn rate:
+    * Uncommon: +10% (+10% per stack) -> +50% (+50% per stack)
+    * Rare: +30% (+30% per stack) -> +100% (+100% per stack)
+    * Epic: +50% (+50% per stack) -> +150% (+150% per stack)
+    * Legendary: +100% (+100% per stack) -> +250% (2+50% per stack)
+* Void ally damage increase:
+    * Uncommon: +30% (+30% per stack) -> +50% (+50% per stack)
+    * Rare: +50% (+50% per stack) -> +80% (+80% per stack)
+    * Epic: +70% (+70% per stack) -> +100% (+100% per stack)
+    * Legendary: +100% (+100% per stack) -> +250% (2+50% per stack)
+</details>
+
+<details>
+<summary>Goobo Jr.</summary>
+
+* Max stacks of an item inherited:
+    * Uncommon: 1 -> 3
+    * Rare: 1 -> 5
+    * Epic: 1 -> 7
+</details>
+
+<details>
+<summary>The Crowdfunder</summary>
+
+* Ricochet interval:
+    * Uncommon: every 10th bullet -> every 4th bullet
+    * Rare: every 9th bullet -> every 3rd bullet
+    * Epic: every 8th bullet -> every 2nd bullet
+    * Legendary: every 7th bullet -> every bullet
+* Max ricochets:
+    * Uncommon: 1 -> 2
+    * Rare: 3 -> 4
+    * Epic: 6 -> 7
+</details>
+
+<details>
+<summary>Forgive Me Please</summary>
+
+* Increased doll duration:
+    * Uncommon: 9s -> 12s
+    * Rare: 11s -> 14s
+    * Epic: 13s -> 16s
+    * Legendary: 16s -> 18s
+</details>
+
+<details>
+<summary>Disposable Missile Launcher</summary>
+
+* Increased extra missiles per missile item:
+    * Uncommon: 2 -> 4
+    * Rare: 5 -> 6
+</details>
+
+<details>
+<summary>Super Massive Leech</summary>
+
+* Reduced healing required per +1% move speed buff: 5% -> 3.5%
+</details>
+
+<details>
+<summary>Trophy Hunter's Tricorn (Consumed)</summary>
+
+* Reduced cooldown:
+    * Uncommon: 50s -> 15s
+    * Rare: 40s -> 15s
+    * Epic: 25s -> 15s
+    * Legendary 15s -> 15s
+</details>
 
 ## 0.8.8 Changes
 
