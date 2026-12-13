@@ -4,6 +4,13 @@
 
 * Quality Boss Printers will no longer appear before stage 4.
 
+* Trophy Hunter's Tricorn (Consumed):
+    * Reduced cooldown:
+        * Uncommon: 50s -> 15s
+        * Rare: 40s -> 15s
+        * Epic: 25s -> 15s
+        * Legendary 15s -> 15s
+
 * Bustling Fungus:
     * Fixed hitscan attacks sometimes being blocked by the shield.
 
