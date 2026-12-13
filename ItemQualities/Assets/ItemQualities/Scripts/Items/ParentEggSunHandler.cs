@@ -117,7 +117,7 @@ namespace ItemQualities
             {
                 if (owner.TryGetComponent(out CharacterBody body))
                 {
-                    int maxDistance = ParentEgg.SunRange(body);
+                    float maxDistance = ParentEgg.SunRange(body);
                     Transform visualRadius = transform.Find("VfxRoot/Mesh/AreaIndicator");
                     if (visualRadius)
                     {

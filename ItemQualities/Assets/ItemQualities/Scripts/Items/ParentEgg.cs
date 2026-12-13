@@ -56,13 +56,13 @@ namespace ItemQualities.Items
             return false;
         }
 
-        public static int SunRange(CharacterBody attacker)
+        public static float SunRange(CharacterBody attacker)
         {
             ItemQualityCounts parentEgg = attacker.inventory.GetItemCountsEffective(ItemQualitiesContent.ItemQualityGroups.ParentEgg);
-            return (parentEgg.UncommonCount * 20) +
-                    (parentEgg.RareCount * 30) +
-                    (parentEgg.EpicCount * 40) +
-                    (parentEgg.LegendaryCount * 50);
+            return (parentEgg.UncommonCount * 30f) +
+                   (parentEgg.RareCount * 40f) +
+                   (parentEgg.EpicCount * 50f) +
+                   (parentEgg.LegendaryCount * 60f);
         }
     }
 }
