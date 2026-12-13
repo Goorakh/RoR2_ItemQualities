@@ -124,16 +124,16 @@ namespace ItemQualities.Items
             switch (healOnCrit.HighestQuality)
             {
                 case QualityTier.Uncommon:
-                    healingThresholdFraction = 2f;
+                    healingThresholdFraction = 0.6f;
                     break;
                 case QualityTier.Rare:
-                    healingThresholdFraction = 1f;
-                    break;
-                case QualityTier.Epic:
                     healingThresholdFraction = 0.5f;
                     break;
+                case QualityTier.Epic:
+                    healingThresholdFraction = 0.4f;
+                    break;
                 case QualityTier.Legendary:
-                    healingThresholdFraction = 0.2f;
+                    healingThresholdFraction = 0.3f;
                     break;
                 default:
                     Log.Error($"Quality tier {healOnCrit.HighestQuality} is not implemented");

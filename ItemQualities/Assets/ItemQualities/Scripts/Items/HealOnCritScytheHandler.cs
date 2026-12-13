@@ -69,10 +69,10 @@ namespace ItemQualities
                     healOnCrit = ItemQualityCounts.zero;
                 }
 
-                float damageCoefficient = (healOnCrit.UncommonCount * 6) +
-                                          (healOnCrit.RareCount * 9) +
-                                          (healOnCrit.EpicCount * 12) +
-                                          (healOnCrit.LegendaryCount * 15);
+                float damageCoefficient = (healOnCrit.UncommonCount * 7.5f) +
+                                          (healOnCrit.RareCount * 11f) +
+                                          (healOnCrit.EpicCount * 13f) +
+                                          (healOnCrit.LegendaryCount * 16f);
 
                 _attack = new OverlapAttack
                 {
