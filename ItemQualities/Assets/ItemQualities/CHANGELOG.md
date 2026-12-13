@@ -84,6 +84,13 @@
         * Epic: 10 (+10 per stack) -> 7 (+7 per stack)
         * Legendary: 15 (+15 per stack) -> 10 (+10 per stack)
 
+* Networked Suffering:
+    * Network Crystal range:
+        * Uncommon: 25m (+25m per stack) -> 30m (+30m per stack)
+        * Rare: 35m (+35m per stack) -> 40m (+40m per stack)
+        * Epic: 50m (+50m per stack) -> 60m (+60m per stack)
+        * Legendary: 65m (+65m per stack) -> 70m (+70m per stack)
+
 * Brainstalks:
     * Damage increase for every elite killed during the frenzy:
         * Uncommon: +10% (+10 per stack) -> +15% (+15 per stack)
