@@ -4,6 +4,13 @@
 
 * Quality Boss Printers will no longer appear before stage 4.
 
+* Alien Head:
+    * Increased chance to reduce skill cooldown on kill:
+        * Uncommon: 15% (+15% per stack) -> 30% (+30% per stack)
+        * Rare: 35% (+35% per stack) -> 50% (+50% per stack)
+        * Epic: 75% (+75% per stack) -> 80% (+80% per stack)
+        * Legendary unchanged
+
 * Orphaned Core:
     * Increased impact damage when kicked:
         * Uncommon: 400% (+400% per stack) -> 600% (+600% per stack)
