@@ -50,8 +50,8 @@ namespace ItemQualities.Items
             {
                 ref readonly ItemQualityCounts utilitySkillMagazine = ref stacks;
 
-                float cooldownRefundWindow = 0.1f;
-                float cooldownReductionWindow = cooldownRefundWindow + 0.2f;
+                float cooldownRefundWindow = 0.5f;
+                float cooldownReductionWindow = cooldownRefundWindow + 0.3f;
 
                 if (_lastUtilitySkillRechargeTime.timeSince <= cooldownRefundWindow)
                 {

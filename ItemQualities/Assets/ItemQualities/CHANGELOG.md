@@ -173,6 +173,11 @@
         * Rare: 35% (+35% per stack) -> 50% (+50% per stack)
         * Epic: 75% (+75% per stack) -> 80% (+80% per stack)
 
+* Hardlight Afterburner:
+    * Skill activation window after skill use:
+        * For cooldown reduction: 0.3s -> 0.8s
+        * For free skill use: 0.1s -> 0.5s
+
 * Orphaned Core:
     * Increased impact damage when kicked:
         * Uncommon: 400% (+400% per stack) -> 600% (+600% per stack)
