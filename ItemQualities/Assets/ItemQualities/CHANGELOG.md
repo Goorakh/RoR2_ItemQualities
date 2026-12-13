@@ -37,6 +37,9 @@
 * Elusive Antlers:
     * Now grants the invisibility at 3 or more buff stacks, instead of only when at max stacks.
 
+* Bustling Fungus:
+    * Fixed hitscan attacks sometimes being blocked by the shield.
+
 * Needletick:
     * Collapse damage increase:
         * Uncommon: +10% (+10% per stack) -> +15% (+15% per stack)
@@ -212,9 +215,6 @@
         * Rare: 40s -> 15s
         * Epic: 25s -> 15s
         * Legendary 15s -> 15s
-
-* Bustling Fungus:
-    * Fixed hitscan attacks sometimes being blocked by the shield.
 
 ## 0.8.8 Changes
 
