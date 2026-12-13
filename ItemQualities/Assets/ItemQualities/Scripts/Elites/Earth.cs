@@ -30,8 +30,8 @@ namespace ItemQualities.Elites
         private static void GetStatCoefficients(CharacterBody sender, RecalculateStatsAPI.StatHookEventArgs args)
         {
             BuffQualityCounts eliteEarthArmorCounts = sender.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.EliteEarthArmor);
-            args.armorAdd += (eliteEarthArmorCounts.UncommonCount != 0 ? 50 : 0) +
-                             (eliteEarthArmorCounts.RareCount != 0 ? 100 : 0) +
+            args.armorAdd += (eliteEarthArmorCounts.UncommonCount != 0 ? 80 : 0) +
+                             (eliteEarthArmorCounts.RareCount != 0 ? 120 : 0) +
                              (eliteEarthArmorCounts.EpicCount != 0 ? 200 : 0) +
                              (eliteEarthArmorCounts.LegendaryCount != 0 ? 400 : 0);
         }
