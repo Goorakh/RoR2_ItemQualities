@@ -17,19 +17,24 @@ MonoBehaviour:
     m_AssetGUID: 
     m_SubObjectName: 
     m_SubObjectType: 
-  cooldown: 50
+  cooldown: 15
   nameToken: 
   pickupToken: EQUIPMENT_BOSSHUNTERCONSUMED_UNCOMMON_PICKUP
   descriptionToken: EQUIPMENT_BOSSHUNTERCONSUMED_UNCOMMON_DESC
   loreToken: 
   isConsumed: 0
   pickupIconSprite: {fileID: 21300000, guid: 102b2e0224ef21744b3099cb8d29644d, type: 3}
+  pickupIconSpriteReference:
+    m_AssetGUID: 
+    m_SubObjectName: 
+    m_SubObjectType: 
   unlockableDef: {fileID: 0}
   colorIndex: 0
   canDrop: 0
   dropOnDeathChance: 0
   canBeRandomlyTriggered: 1
   enigmaCompatible: 0
+  enigmaRequiresSpecialHandling: 0
   isLunar: 0
   isBoss: 0
   foodRelated: 0
