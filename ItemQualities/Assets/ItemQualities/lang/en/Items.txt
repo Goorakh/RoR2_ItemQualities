@@ -230,13 +230,13 @@
         "ITEM_HEALINGPOTIONCONSUMED_LEGENDARY_DESC": "An empty container for an Elixir. <sprite name=\"Quality\"> I can't go back, I need more. Does nothing.",
 
         "ITEM_TRIGGERENEMYDEBUFFS_UNCOMMON_PICKUP": "{0}\n<sprite name=\"Quality\"> Increase transferred debuff duration.",
-        "ITEM_TRIGGERENEMYDEBUFFS_UNCOMMON_DESC": "{0}\nIncreases <style=cIsUtility>durations</style> of <style=cIsDamage>transferred debuffs</style> by <sprite name=\"Quality\"> <style=cIsUtility>20%</style> <style=cStack>(+20% per stack)</style>",
+        "ITEM_TRIGGERENEMYDEBUFFS_UNCOMMON_DESC": "{0}\nIncreases <style=cIsUtility>durations</style> of <style=cIsDamage>transferred debuffs</style> by <sprite name=\"Quality\"> <style=cIsUtility>40%</style> <style=cStack>(+40% per stack)</style>",
 
         "ITEM_TRIGGERENEMYDEBUFFS_RARE_PICKUP": "{0}\n<sprite name=\"Quality\"> Increase transferred debuff duration.",
-        "ITEM_TRIGGERENEMYDEBUFFS_RARE_DESC": "{0}\nIncreases <style=cIsUtility>durations</style> of <style=cIsDamage>transferred debuffs</style> by <sprite name=\"Quality\"> <style=cIsUtility>50%</style> <style=cStack>(+50% per stack)</style>",
+        "ITEM_TRIGGERENEMYDEBUFFS_RARE_DESC": "{0}\nIncreases <style=cIsUtility>durations</style> of <style=cIsDamage>transferred debuffs</style> by <sprite name=\"Quality\"> <style=cIsUtility>75%</style> <style=cStack>(+75% per stack)</style>",
 
         "ITEM_TRIGGERENEMYDEBUFFS_EPIC_PICKUP": "{0}\n<sprite name=\"Quality\"> Increase transferred debuff duration.",
-        "ITEM_TRIGGERENEMYDEBUFFS_EPIC_DESC": "{0}\nIncreases <style=cIsUtility>durations</style> of <style=cIsDamage>transferred debuffs</style> by <sprite name=\"Quality\"> <style=cIsUtility>75%</style> <style=cStack>(+75% per stack)</style>",
+        "ITEM_TRIGGERENEMYDEBUFFS_EPIC_DESC": "{0}\nIncreases <style=cIsUtility>durations</style> of <style=cIsDamage>transferred debuffs</style> by <sprite name=\"Quality\"> <style=cIsUtility>125%</style> <style=cStack>(+125% per stack)</style>",
 
         "ITEM_TRIGGERENEMYDEBUFFS_LEGENDARY_PICKUP": "{0}\n<sprite name=\"Quality\"> Increase transferred debuff duration.",
         "ITEM_TRIGGERENEMYDEBUFFS_LEGENDARY_DESC": "{0}\nIncreases <style=cIsUtility>durations</style> of <style=cIsDamage>transferred debuffs</style> by <sprite name=\"Quality\"> <style=cIsUtility>150%</style> <style=cStack>(+150% per stack)</style>",
