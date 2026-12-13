@@ -135,6 +135,13 @@
         * Epic: 6% (+6% per stack) -> 8% (+8% per stack)
         * Legendary: 8% (+8% per stack) -> 10% (+10% per stack)
 
+* Planula:
+    * Range:
+        * Uncommon: 20m (+20m per stack) -> 30m (+30m per stack)
+        * Rare: 30m (+30m per stack) -> 40m (+40m per stack)
+        * Epic: 40m (+40m per stack) -> 50m (+50m per stack)
+        * Legendary: 50m (+50m per stack) -> 60m (+60m per stack)
+
 * The Crowdfunder:
     * Ricochet interval:
         * Uncommon: every 10th bullet -> every 4th bullet
