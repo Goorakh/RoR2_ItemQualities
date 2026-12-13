@@ -106,6 +106,10 @@
         * Rare: +50% (+50% per stack) -> +75% (+75% per stack)
         * Epic: +75% (+75% per stack) -> +125% (+125% per stack)
 
+* Old Guillotine:
+    * Boss execute threshold:
+        * Legendary: 40% (+40% per stack) -> 35% (+35% per stack)
+
 * Tentabauble:
     * Root radius:
         * Uncommon: 4m (+4m per stack) -> 7m (+7m per stack)

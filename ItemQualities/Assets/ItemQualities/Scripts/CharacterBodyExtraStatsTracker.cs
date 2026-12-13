@@ -420,7 +420,7 @@ namespace ItemQualities
                 (0.10f * executeLowHealthElite.UncommonCount) +
                 (0.15f * executeLowHealthElite.RareCount) +
                 (0.25f * executeLowHealthElite.EpicCount) +
-                (0.40f * executeLowHealthElite.LegendaryCount));
+                (0.35f * executeLowHealthElite.LegendaryCount));
 
             float stealthKitActivationThresholdIncrease = 1f;
             stealthKitActivationThresholdIncrease *= Mathf.Pow(1f - 0.10f, phasing.UncommonCount);

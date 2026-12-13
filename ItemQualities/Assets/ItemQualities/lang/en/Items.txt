@@ -491,7 +491,7 @@
         "ITEM_EXECUTELOWHEALTHELITE_EPIC_DESC": "{0}\nInstantly kill Boss monsters below <sprite name=\"Quality\"> <style=cIsHealth>25% <style=cStack>(+25% per stack)</style> health</style>.",
 
         "ITEM_EXECUTELOWHEALTHELITE_LEGENDARY_PICKUP": "{0}\n<sprite name=\"Quality\"> Instantly kill low health Boss monsters.",
-        "ITEM_EXECUTELOWHEALTHELITE_LEGENDARY_DESC": "{0}\nInstantly kill Boss monsters below <sprite name=\"Quality\"> <style=cIsHealth>40% <style=cStack>(+40% per stack)</style> health</style>.",
+        "ITEM_EXECUTELOWHEALTHELITE_LEGENDARY_DESC": "{0}\nInstantly kill Boss monsters below <sprite name=\"Quality\"> <style=cIsHealth>35% <style=cStack>(+35% per stack)</style> health</style>.",
 
         "ITEM_MOVESPEEDONKILL_UNCOMMON_PICKUP": "{0}\n<sprite name=\"Quality\"> Killing an enemy increases movement speed for the rest of the stage.",
         "ITEM_MOVESPEEDONKILL_UNCOMMON_DESC": "{0}\nKilling an enemy permanently increases <style=cIsUtility>movement speed</style> by <sprite name=\"Quality\"> <style=cIsUtility>0.5%</style> <style=cStack>(+0.5% per stack)</style>, stacks up to <sprite name=\"Quality\"> <style=cIsUtility>100 <style=cStack>(+100 per stack)</style> times</style>. Resets on stage exit or death.",
