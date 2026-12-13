@@ -4,6 +4,12 @@
 
 * Quality Boss Printers will no longer appear before stage 4.
 
+* Power Elixir:
+    * Proc chance increase per consumed item:
+        * Uncommon: 0.5% (+0.5% per stack) -> 1% (+1% per stack)
+        * Rare: 1% (+1% per stack) -> 2% (+2% per stack)
+        * Epic: 3% (+3% per stack) -> 4% (+4% per stack)
+
 * Hiker's Boots:
     * Fixed proc effect sometimes appearing with a missing pink texture.
     * Ground pull speed:

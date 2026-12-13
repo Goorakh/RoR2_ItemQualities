@@ -146,9 +146,9 @@ namespace ItemQualities.Items
 
             float extraChancePerConsumedItem = healingPotion.HighestQuality switch
             {
-                QualityTier.Uncommon => 0.5f,
-                QualityTier.Rare => 1f,
-                QualityTier.Epic => 3f,
+                QualityTier.Uncommon => 1f,
+                QualityTier.Rare => 2f,
+                QualityTier.Epic => 4f,
                 QualityTier.Legendary => 5f,
                 _ => 0f
             };
