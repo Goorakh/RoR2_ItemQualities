@@ -11,6 +11,18 @@
         * Epic: 800% (+800% per stack) -> 1000% (+1000% per stack)
         * Legendary: 1000% (+1000% per stack) -> 1200% (+1200% per stack)
 
+* The Crowdfunder:
+    * Ricochet interval:
+        * Uncommon: every 10th bullet -> every 4th bullet
+        * Rare: every 9th bullet -> every 3rd bullet
+        * Epic: every 8th bullet -> every 2nd bullet
+        * Legendary: every 7th bullet -> every bullet
+    * Max ricochets:
+        * Uncommon: 1 -> 2
+        * Rare: 3 -> 4
+        * Epic: 6 -> 7
+        * Legendary unchanged
+
 * Forgive Me Please:
     * Increased doll duration:
         * Uncommon: 9s -> 12s
