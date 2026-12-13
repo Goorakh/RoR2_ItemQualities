@@ -95,10 +95,10 @@ namespace ItemQualities.Items
             if (sharedSuffering.TotalQualityCount == 0)
                 sharedSuffering.UncommonCount = 1;
 
-            float radius = (25f * sharedSuffering.UncommonCount) +
-                           (35f * sharedSuffering.RareCount) +
-                           (50f * sharedSuffering.EpicCount) +
-                           (65f * sharedSuffering.LegendaryCount);
+            float radius = (30f * sharedSuffering.UncommonCount) +
+                           (40f * sharedSuffering.RareCount) +
+                           (60f * sharedSuffering.EpicCount) +
+                           (70f * sharedSuffering.LegendaryCount);
 
             if (_ownerBody)
             {
