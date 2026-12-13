@@ -199,6 +199,18 @@
         * Rare: 1000% (+1000% per stack) -> 1100% (+1100% per stack)
         * Epic: 1200% (+1200% per stack) -> 1300% (+1300% per stack)
 
+* Newly Hatched Zoea:
+    * Void ally spawn rate:
+        * Uncommon: +10% (+10% per stack) -> +50% (+50% per stack)
+        * Rare: +30% (+30% per stack) -> +100% (+100% per stack)
+        * Epic: +50% (+50% per stack) -> +150% (+150% per stack)
+        * Legendary: +100% (+100% per stack) -> +250% (2+50% per stack)
+    * Void ally damage increase:
+        * Uncommon: +30% (+30% per stack) -> +50% (+50% per stack)
+        * Rare: +50% (+50% per stack) -> +80% (+80% per stack)
+        * Epic: +70% (+70% per stack) -> +100% (+100% per stack)
+        * Legendary: +100% (+100% per stack) -> +250% (2+50% per stack)
+
 * The Crowdfunder:
     * Ricochet interval:
         * Uncommon: every 10th bullet -> every 4th bullet
