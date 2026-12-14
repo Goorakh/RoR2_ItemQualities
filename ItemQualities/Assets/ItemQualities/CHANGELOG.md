@@ -1,5 +1,7 @@
 ## \<Next Version\> Changes:
 
+Hey, Race here. Just want to add a little design commentary to the balance decisions in this patch considering there's a lot of them! Quite a lot of changes were introduced this patch to level out many of the items that were either far too strong or simply too weak to be loved, particularly in our uncommon variants. As always we keep the spoilers on for those looking for a surprise, but most items below will have a breakdown of the thought process for those curious!
+
 * Updated models of chests and printers to have glowing lights to match equipment barrels.
 
 * Quality Boss Printers will no longer appear before stage 4.
@@ -10,6 +12,8 @@
 * Maximum damage bonus (when exactly 1 enemy nearby):
     * Uncommon: 10% (+10% per stack) -> 15% (+15% per stack)
     * Rare: 20% (+20% per stack) -> 25% (+25% per stack)
+  
+  *After receiving some particularly mathed out data, we determined that Focus Crystal wasn't performing as well as we had hoped initially, it should now be more in line with some of the other items in terms of damage!*
 </details>
 
 <details>
@@ -19,6 +23,8 @@
     * Uncommon: 0.5% (+0.5% per stack) -> 1% (+1% per stack)
     * Rare: 1% (+1% per stack) -> 2% (+2% per stack)
     * Epic: 3% (+3% per stack) -> 4% (+4% per stack)
+ 
+  *When using the uncommon variant of Elixir we wanted to make sure the player was rightfully encouraged to engage with the breaking mechanic, we felt that 0.5% per item was far too low and this should make the tradeoff feel a lot better. The other tiers were raised to match uncommon's stat raise.*
 </details>
 
 <details>
@@ -29,6 +35,8 @@
     * Uncommon: 30m/s -> 35m/s
     * Rare: 35m/s -> 40m/s
     * Epic: 40m/s -> 45m/s
+  
+  *Sometimes when using uncommon Hiker's Boots the enemy wouldn't really take damage from the pull and instead just be placed near the floor. We wanted to make sure that the damage and slam is indeed a part of the item even at lower tiers so hopefully this helps feel better but we are also monitoring this one.*
 </details>
 
 <details>
@@ -40,6 +48,8 @@
     * Rare: 30 -> 25 (+10 per stack)
     * Epic: 45 -> 35 (+15 per stack)
     * Legendary: 60 -> 45 (+20 per stack)
+ 
+  *Prior to this patch Armor Piercing Rounds was a very potent damage item, especially after you stacked up all the charges. Overall this is a nerf to higher quality tiers gaining too much damage too quickly, but we added stacking bonuses to the marks instead to encourage the player to stack the quality version of the item a little more. Overall this item should feel a bit more reasonable at high quality but also more fun to get multiple of.*
 </details>
 
 <details>
@@ -47,12 +57,16 @@
 
 * Max buffs lost at a time:
     * Uncommon: 10 -> 7
+ 
+  *Uncommon Chronic Expansion unfortunately did close to nothing without being stacked with at least one more. This should at least help it feel like an upgrade, even if it is a smaller one.*
 </details>
 
 <details>
 <summary>Elusive Antlers</summary>
 
 * Now grants the invisibility at 3 or more buff stacks, instead of only when at max stacks.
+
+*Elusive Antlers prior to this update did two things we never want any item to do: discouraged stacking and was frustrating. Now, instead of needing max stacks to apply the buff, you only need to chain 3 antler wisps together which should help encourage players to stack the item as normal and also alleviate some of the frustrated feelings that accompany losing a large stack and having to work it back up over several minutes.*
 </details>
 
 <details>
@@ -69,12 +83,16 @@
     * Rare: +20% (+20% per stack) -> +25% (+25% per stack)
     * Epic: +30% (+30% per stack) -> +35% (+35% per stack)
     * Legendary: +50% (+50% per stack) -> +55% (+55% per stack)
+  
+  *Bleed has always been the more capable one of the pair so we wanted to make sure that Needletick scaled a bit better to account for bleed's scaling. This should help make it feel like more of a choice between the two.*
 </details>
 
 <details>
 <summary>Squid Polyp</summary>
 
 * Squid Turret upgrade is now guaranteed whenever it gets a kill, instead of only having a chance to upgrade.
+
+*When using Squid Polyp it felt disappointing to see your squid get a kill and fail to earn an upgrade. After a little thought we realized this wasn't a necessary component to the item's experience and removed it.*
 </details>
 
 <details>
@@ -85,6 +103,8 @@
     * Rare: +60% (+60% per stack) -> +80% (+80% per stack)
     * Epic: +100% (+100% per stack) -> +120% (+120% per stack)
     * Legendary: +150% (+150% per stack) -> +160% (+160% per stack)
+  
+  *Without stacking the quality shuriken variants it was a little difficult to tell the size upgrade at a glance, this should help make it feel noticeable.*
 </details>
 
 <details>
@@ -94,6 +114,8 @@
     * Rare: 14% -> 12%
     * Epic: 16% -> 12%
     * Legendary: 20% -> 12%
+  
+  *ATG is receiving another balance pass after becoming frankly too strong. While we do appreciate the item's increased proc frequency it was simply too much with high qualities and needed to be toned down.*
 </details>
 
 <details>
@@ -108,6 +130,8 @@
     * Rare: +250% (+250% per stack) -> +300% (+300% per stack)
     * Epic: +350% (+350% per stack) -> +400% (+400% per stack)
     * Legendary: +500% (+500% per stack) -> +550% (+550% per stack)
+  
+  *Faraday Spur is a difficult item to like for a lot of players which definitely acts as a barrier for us when tweaking the quality variants. We reduced Spur's charge loss per jump to help alleviate frustrations around the base item and increased damage to hopefully let it feel like more of a combo item.*
 </details>
 
 <details>
@@ -118,6 +142,8 @@
     * Rare: +10% (+10% per stack) -> +10% (+5% per stack)
     * Epic: +20% (+20% per stack) -> +15% (+7.5% per stack)
     * Legendary: +40% (+40% per stack) -> +20% (+10% per stack)
+  
+  *Runald's Band had dodged nerfs since the beginning for one reason or another but it was apparent it couldn't dodge forever. Reducing the amount of extra execute threshold should help this item feel a little less game winning.*
 </details>
 
 <details>
@@ -133,6 +159,8 @@
     * Rare: 100% of max hp -> 50% of max hp
     * Epic: 50% of max hp -> 40% of max hp
     * Legendary: 20% of max hp -> 30% of max hp
+  
+  *Harvester's Scythe's healing requirement hadn't been adjusted since extremely early on the in the project and since then we've learned a bit about creating such high gated barriers for effects, especially fun ones such as this. This should help players feel like they're actually using the effect while being encouraged to build into healing.*
 </details>
 
 <details>
@@ -143,6 +171,8 @@
     * Rare: 6 (+6 per stack) -> 5 (+5 per stack)
     * Epic: 10 (+10 per stack) -> 7 (+7 per stack)
     * Legendary: 15 (+15 per stack) -> 10 (+10 per stack)
+  
+  *Bandolier's original intention with its rework was to make fun but rare moments that would give a big boost to power, but unfortunately that didn't translate well within the experience and many players weren't able to notice the effect of the item at all in the worst of cases. Increasing the chance to proc on this should help it feel like it's impacting the player. And as such we reduced the overall ability stacks gained to feel more in line.*
 </details>
 
 <details>
@@ -152,6 +182,8 @@
     * Uncommon: +20% (+20% per stack) -> +40% (+40% per stack)
     * Rare: +50% (+50% per stack) -> +75% (+75% per stack)
     * Epic: +75% (+75% per stack) -> +125% (+125% per stack)
+  
+  *Noxious Thorn doesn't read as very powerful, specifically its uncommon variant, and we wanted to make sure that players felt a bit more excited to see it. This should be a very powerful buff, especially to bleed builds.*
 </details>
 
 <details>
@@ -160,6 +192,8 @@
 * Orb projectile radius:
     * Uncommon: 3m (+3m per stack) -> 4m (+4m per stack)
     * Rare: 6m (+6m per stack) -> 7m (+7m per stack)
+  
+  *Unstable transmitter's new effect is fun, we just wanted to make sure the effect felt good at all quality levels, more specifically uncommon and rare are getting size increases to the bubbles to feel more in line with our vision for the item.*
 </details>
 
 <details>
@@ -167,6 +201,8 @@
 
 * Boss execute threshold:
     * Legendary: 40% (+40% per stack) -> 35% (+35% per stack)
+  
+  *Old Guillotine sits in a very precarious position where on one hand it's fun to kill bosses quickly, but not TOO quickly. We just reined in the legendary variant a bit to make sure that you didn't cross that threshold as easily.*
 </details>
 
 <details>
@@ -177,6 +213,8 @@
     * Rare: 7m (+7m per stack) -> 10m (+10m per stack)
     * Epic: 10m (+10m per stack) -> 15m (+15m per stack)
     * Legendary: 15m (+15m per stack) -> 20m (+20m per stack)
+  
+  *Tentabauble's effect hadn't been touched since early on in the project and needed some buffs to feel more in line with the other items. A size increase should make the effect noticeable and more usable.*
 </details>
 
 <details>
@@ -187,6 +225,8 @@
     * Rare: 10% (+10% per stack) -> 30% (+30% per stack)
     * Epic: 20% (+20% per stack) -> 40% (+40% per stack)
     * Legendary: 33% (+33% per stack) -> 50% (+50% per stack)
+  
+  *Soulbound Catalyst's elite kill effect wasn't very noticeable in comparison to the boss kill effect so we wanted to make sure it received a bit more attention. This should help this item feel more like a quality red that it is.*
 </details>
 
 <details>
@@ -197,6 +237,8 @@
     * Rare: 35m (+35m per stack) -> 40m (+40m per stack)
     * Epic: 50m (+50m per stack) -> 60m (+60m per stack)
     * Legendary: 65m (+65m per stack) -> 70m (+70m per stack)
+  
+  *Networked Suffering IS receiving a buff but only because the uncommon variant's effect wasn't able to overshadow its insane innate effect, a size buff to the crystals should help this item feel like it's a quality item and not just a common Networked Suffering.*
 </details>
 
 <details>
@@ -207,6 +249,8 @@
     * Rare: +20% (+20 per stack) -> +25% (+25 per stack)
     * Epic: +40% (+40 per stack) -> +45% (+45 per stack)
     * Legendary: +60% (+60 per stack) -> +65% (+65 per stack)
+  
+  *With the newest system addition this patch we felt it fair that Brainstalks receives a buff to damage upon well earned kills.*
 </details>
 
 <details>
@@ -217,6 +261,8 @@
     * Rare: 0.4s (+0.4s per stack) -> 0.5s (+0.5s per stack)
     * Epic: 0.6s (+0.6s per stack) -> 0.7s (+0.7s per stack)
     * Legendary: 0.8s (+0.8s per stack) -> 0.9s (+0.9s per stack)
+  
+  *Rejuvenation Rack is a tricky item to balance, especially across modes with varying degrees of healing percentages like eclipse. With its new timer rework we just wanted to make sure that with an uncommon variant the player is able to achieve a reasonable amount of invulnerability if they spec into healing as a priority, so there's a slight buff to the healing conversion.*
 </details>
 
 <details>
@@ -227,6 +273,8 @@
     * Rare: -20% (-20% per stack) -> -45% (-50% per stack)
     * Epic: -30% (-30% per stack) -> -65% (-65% per stack)
     * Legendary: -40% (-40% per stack) -> -80% (-80% per stack)
+  
+  *Prior to this update we felt that this item wasn't transformative enough in it's gameplay style, a significant reduction to required distance should help the player feel like they can play with it differently. This is still an item we want to keep an eye on regarding these percentages.*
 </details>
 
 <details>
@@ -237,12 +285,16 @@
     * Rare: 35% (+35% per stack) -> 25% (+25% per stack)
     * Epic: 50% (+50% per stack) -> 35% (+35% per stack)
     * Legendary: 75% (+75% per stack) -> 50% (+50% per stack)
+  
+  *Laser Scope is definitely one of our stronger quality items and we needed to reduce the frequency of its effect to make sure it wasn't overshadowing other items and effects. This is another we're keeping an eye on if these changes aren't severe enough.*
 </details>
 
 <details>
-<summary>Laser Scope</summary>
+<summary>Shattering Justice</summary>
 
 * Increased beam distance: 30m -> 35m
+
+*Woosh.*
 </details>
 
 <details>
@@ -252,6 +304,8 @@
     * Uncommon: 15% (+15% per stack) -> 30% (+30% per stack)
     * Rare: 35% (+35% per stack) -> 50% (+50% per stack)
     * Epic: 75% (+75% per stack) -> 80% (+80% per stack)
+  
+  *As you can probably tell, there's a few reds that haven't been touched since the very beginning of the project. Alien Head unfortunately was starting to feel out of place with it's subpar chances to reduce cooldowns, this should help make it feel impactful.*
 </details>
 
 <details>
@@ -260,6 +314,8 @@
 * Skill activation window after skill use:
     * For cooldown reduction: 0.3s -> 0.8s
     * For free skill use: 0.1s -> 0.5s
+  
+  *Hardlight Afterburner is an item that expected a little too much from the player unfortunately which resulted in too many players not feeling any of the quality effects, we've opened up the windows for free uses and reductions to be more in line with other timing windows like parry in the game.*
 </details>
 
 <details>
@@ -270,6 +326,8 @@
     * Rare: 600% (+600% per stack) -> 800% (+800% per stack)
     * Epic: 800% (+800% per stack) -> 1000% (+1000% per stack)
     * Legendary: 1000% (+1000% per stack) -> 1200% (+1200% per stack)
+  
+  *Orphaned Core unfortunately isn't as consistently kickable as we would like so we granted our little masochistic orb a buff on damage for when you do manage to punt him into the crowd. This hopefully helps the item feel like it has more payoff.*
 </details>
 
 <details>
@@ -280,6 +338,8 @@
     * Rare: 4% (+4% per stack) -> 6% (+6% per stack)
     * Epic: 6% (+6% per stack) -> 8% (+8% per stack)
     * Legendary: 8% (+8% per stack) -> 10% (+10% per stack)
+  
+  *While definitely one of our stronger items in the project we did want to make sure that the effect was noticeable at lower quality tiers which then had a cascading effect on explosion chances up the ladder. It's a slight buff but hopefully only enough to feel seen. Keep in mind this percentage is multiplied by the proc coefficient of the explosion.*
 </details>
 
 <details>
@@ -290,6 +350,8 @@
     * Rare: 30m (+30m per stack) -> 40m (+40m per stack)
     * Epic: 40m (+40m per stack) -> 50m (+50m per stack)
     * Legendary: 50m (+50m per stack) -> 60m (+60m per stack)
+  
+  *Planula at uncommon wasn't exhibiting enough sun power so we increased the range for everything so the player can hopefully feel more in tune with their aberrant caretakers.*
 </details>
 
 <details>
@@ -307,6 +369,8 @@
     * Uncommon: 800% (+800% per stack) -> 1000% (+1000% per stack)
     * Rare: 1000% (+1000% per stack) -> 1100% (+1100% per stack)
     * Epic: 1200% (+1200% per stack) -> 1300% (+1300% per stack)
+  
+  *We wanted to make sure Mired Urn wasn't getting overshadowed by its extremely powerful boss counterparents so we increased range and damage across the board, now requiring more healing to activate. This should help feel the experience is a little less common but more noticeable.* 
 </details>
 
 <details>
@@ -322,6 +386,8 @@
     * Rare: +50% (+50% per stack) -> +80% (+80% per stack)
     * Epic: +70% (+70% per stack) -> +100% (+100% per stack)
     * Legendary: +100% (+100% per stack) -> +250% (2+50% per stack)
+  
+  *Zoea will never be worth losing your Legendary Charged Perforator but hopefully increased spawn rate and damage across the board help at least a little bit.*
 </details>
 
 <details>
@@ -331,6 +397,8 @@
     * Uncommon: 1 -> 3
     * Rare: 1 -> 5
     * Epic: 1 -> 7
+  
+  *Goobo Jr. is an equip that was being scaled too unevenly across its quality tiers so it now has increased inheritance of stacks received. This should help make Goobo feel like it's taking more of the player's build into account which opens up a bit more possibility.*
 </details>
 
 <details>
@@ -345,6 +413,8 @@
     * Uncommon: 1 -> 2
     * Rare: 3 -> 4
     * Epic: 6 -> 7
+  
+  *Crowdfunder prior to this update was powerful but not in a way that really captivated players. Now Crowdfunder should definitely be a star of the show, leaning more into ricochets. Not only are they more common but the max count of ricochets has been increased.*
 </details>
 
 <details>
@@ -355,6 +425,8 @@
     * Rare: 11s -> 14s
     * Epic: 13s -> 16s
     * Legendary: 16s -> 18s
+  
+  *Forgive Me Please's main synergy effect is the elite item synergy but unfortunately it's a very rare occurrence for players, so an increased duration for the doll should help it feel impactful even without those scarce elite items.*
 </details>
 
 <details>
@@ -363,12 +435,16 @@
 * Increased extra missiles per missile item:
     * Uncommon: 2 -> 4
     * Rare: 5 -> 6
+  
+  *DML didn't feel like its effect was noticed at lower tiers as much so we wanted to bring it more in line with the rest of the equipments with an increased buff of missiles per missile... item.*
 </details>
 
 <details>
 <summary>Super Massive Leech</summary>
 
 * Reduced healing required per +1% move speed buff: 5% -> 3.5%
+
+*Super Massive Leech is another item that relies heavily on healing thresholds and as such is a very difficult item to get right across multiple modes. A buff to it's healing/speed conversion should help the item feel impactful even at lower tiers.*
 </details>
 
 <details>
@@ -379,6 +455,8 @@
     * Rare: 40s -> 15s
     * Epic: 25s -> 15s
     * Legendary 15s -> 15s
+  
+  *You look fabulous and you should be allowed to say it more often.*
 </details>
 
 ## 0.8.8 Changes
