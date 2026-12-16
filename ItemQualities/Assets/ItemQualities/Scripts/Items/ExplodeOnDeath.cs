@@ -435,7 +435,7 @@ namespace ItemQualities.Items
             public EffectScaleFixConstantBaseRadiusProvider(float baseRadius)
             {
                 this.baseRadius = baseRadius;
-        }
+            }
 
             public readonly bool TryGetBaseRadius(EffectScaleFixContext context, out float baseRadius)
             {
@@ -892,7 +892,7 @@ namespace ItemQualities.Items
                 if (!baseRadiusProvider.TryGetBaseRadius(context, out float baseRadius))
                 {
                     yield break;
-            }
+                }
 
                 pipeline.Run(effectPrefabLoad.Result, baseRadius, context);
             }
@@ -2248,6 +2248,42 @@ namespace ItemQualities.Items
 
             ILCursor c = new ILCursor(il);
 
+            int patchCount = 0;
+
+            while (c.TryGotoNext(MoveType.After,
+                                 x => x.MatchLdsfld<EntityStates.Halcyonite.TriLaser>(nameof(EntityStates.Halcyonite.TriLaser.hitEffectPrefab))))
+            {
+                c.Emit(OpCodes.Ldarg_0);
+                c.EmitDelegate<Func<EntityStateGameObject, EntityStates.Halcyonite.TriLaser, EntityStateGameObject>>(getHitEffectPrefab);
+
+                static EntityStateGameObject getHitEffectPrefab(EntityStateGameObject prefab, EntityStates.Halcyonite.TriLaser self)
+                {
+                    if (isScaledExplosion(EntityStates.Halcyonite.TriLaser.blastRadius, self?.characterBody) && _halcyoniteTriLaserImpactScaleFixPrefab)
+                    {
+                        EntityStateGameObject prefabEntityStateGameObject = new EntityStateGameObject();
+                        prefabEntityStateGameObject.SetDirectRef(_halcyoniteTriLaserImpactScaleFixPrefab, true);
+                        return prefabEntityStateGameObject;
+                    }
+                    else
+                    {
+                        return prefab;
+                    }
+                }
+
+                patchCount++;
+            }
+
+            if (patchCount == 0)
+            {
+                Log.PatchError(il, "Failed to find hit effect prefab patch location");
+            }
+            else
+            {
+                Log.Debug($"Found {patchCount} hit effect prefab patch location(s)");
+            }
+
+            c.Index = 0;
+
             VariableDefinition effectDataVar = null;
             if (!c.TryFindNext(out ILCursor[] foundCursors,
                                x => x.MatchLdsfld<EntityStates.Halcyonite.TriLaser>(nameof(EntityStates.Halcyonite.TriLaser.hitEffectPrefab)),
@@ -2255,15 +2291,6 @@ namespace ItemQualities.Items
             {
                 Log.PatchError(il, "Failed to find hit effect scale patch location");
                 return;
-            }
-
-            c.Goto(foundCursors[0].Next, MoveType.After);
-            c.Emit(OpCodes.Ldarg_0);
-            c.EmitDelegate<Func<GameObject, EntityStates.Halcyonite.TriLaser, GameObject>>(getHitEffectPrefab);
-
-            static GameObject getHitEffectPrefab(GameObject prefab, EntityStates.Halcyonite.TriLaser self)
-            {
-                return isScaledExplosion(EntityStates.Halcyonite.TriLaser.blastRadius, self?.characterBody) && _halcyoniteTriLaserImpactScaleFixPrefab ? _halcyoniteTriLaserImpactScaleFixPrefab : prefab;
             }
 
             c.Goto(foundCursors[1].Next, MoveType.After);
