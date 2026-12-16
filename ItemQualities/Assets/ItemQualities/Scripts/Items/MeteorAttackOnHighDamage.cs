@@ -12,10 +12,10 @@ namespace ItemQualities.Items
 {
     internal static class MeteorAttackOnHighDamage
     {
-        private const float BaseRadius = 10f;
+        private static readonly float baseRadius = MeteorAttackOnHighDamageUtil.meteorRadius;
 
-        private static float _radiusToPredictionScale = 1f / BaseRadius;
-        private static float _radiusToImpactScale = 1f / BaseRadius;
+        private static float _radiusToPredictionScale = 1f / baseRadius;
+        private static float _radiusToImpactScale = 1f / baseRadius;
 
         [SystemInitializer]
         private static void Init()
@@ -161,7 +161,7 @@ namespace ItemQualities.Items
             static float getQualityMeteorPredictionScale(float scale, DamageInfo meteorItemBehavior)
             {
                 CharacterBody attackerBody = meteorItemBehavior?.attacker ? meteorItemBehavior.attacker.GetComponent<CharacterBody>() : null;
-                return GetMeteorRadius(attackerBody) * _radiusToPredictionScale * (scale / BaseRadius);
+                return GetMeteorRadius(attackerBody) * _radiusToPredictionScale * (scale / baseRadius);
             }
         }
     }

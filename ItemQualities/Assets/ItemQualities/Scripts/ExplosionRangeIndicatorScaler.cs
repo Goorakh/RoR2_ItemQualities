@@ -1,4 +1,5 @@
-﻿using ItemQualities.Items;
+﻿using HG;
+using ItemQualities.Items;
 using RoR2;
 using RoR2.Projectile;
 using System;
@@ -36,24 +37,14 @@ namespace ItemQualities
         {
             if (_projectileGhostController)
             {
-                ProjectileController ownerProjectileController = null;
-                foreach (ProjectileController projectileController in InstanceTracker.GetInstancesList<ProjectileController>())
-                {
-                    if (projectileController && projectileController.ghost == _projectileGhostController)
-                    {
-                        ownerProjectileController = projectileController;
-                        break;
-                    }
-                }
-
+                ProjectileController ownerProjectileController = _projectileGhostController.projectileController;
                 if (ownerProjectileController)
                 {
                     setProjectileControllerReference(ownerProjectileController);
                 }
-                else
-                {
-                    ProjectileHooks.OnProjectileLinkedToGhostGlobal += onProjectileLinkedToGhostGlobal;
-                }
+
+                _projectileGhostController.onProjectileControllerDiscovered += onGhostProjectileControllerDiscovered;
+                _projectileGhostController.onProjectileControllerLost += onGhostProjectileControllerLost;
             }
             else if (_projectileController)
             {
@@ -78,7 +69,8 @@ namespace ItemQualities
 
             if (_projectileGhostController)
             {
-                ProjectileHooks.OnProjectileLinkedToGhostGlobal -= onProjectileLinkedToGhostGlobal;
+                _projectileGhostController.onProjectileControllerDiscovered -= onGhostProjectileControllerDiscovered;
+                _projectileGhostController.onProjectileControllerLost -= onGhostProjectileControllerLost;
                 unsetProjectileControllerReference = true;
             }
             else if (_projectileController)
@@ -102,33 +94,31 @@ namespace ItemQualities
             }
         }
 
-        private void onProjectileLinkedToGhostGlobal(ProjectileController projectileController)
+        private void onGhostProjectileControllerDiscovered(ProjectileController projectileController)
         {
-            if (projectileController.ghost == _projectileGhostController)
-            {
-                setProjectileControllerReference(projectileController);
-            }
-            else if (projectileController == _projectileController)
-            {
-                setOwner(null);
-                setProjectileControllerReference(null);
-            }
+            setProjectileControllerReference(projectileController);
+        }
+
+        private void onGhostProjectileControllerLost(ProjectileController projectileController)
+        {
+            setOwner(null);
+            setProjectileControllerReference(null);
         }
 
         private void setProjectileControllerReference(ProjectileController projectileController)
         {
-            if (_projectileController == projectileController)
+            if (ReferenceEquals(_projectileController, projectileController))
                 return;
 
-            if (_projectileController)
+            if (!ReferenceEquals(_projectileController, null))
             {
                 _projectileController.onInitialized -= setProjectileControllerOwner;
             }
 
-            _projectileController = projectileController;
+            _projectileController = projectileController.AsValidOrNull();
             _projectileExplosion = _projectileController ? _projectileController.GetComponent<ProjectileExplosion>() : null;
 
-            if (_projectileController)
+            if (!ReferenceEquals(_projectileController, null))
             {
                 _projectileController.onInitialized += setProjectileControllerOwner;
             }
@@ -148,17 +138,17 @@ namespace ItemQualities
 
         private void setOwner(CharacterBody owner)
         {
-            if (_ownerBody == owner)
+            if (ReferenceEquals(_ownerBody, owner))
                 return;
 
-            if (_ownerBody)
+            if (!ReferenceEquals(_ownerBody, null))
             {
                 _ownerBody.onInventoryChanged -= onOwnerInventoryChanged;
             }
 
-            _ownerBody = owner;
+            _ownerBody = owner.AsValidOrNull();
 
-            if (_ownerBody)
+            if (!ReferenceEquals(_ownerBody, null))
             {
                 _ownerBody.onInventoryChanged += onOwnerInventoryChanged;
             }

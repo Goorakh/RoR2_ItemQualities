@@ -7,7 +7,9 @@ using ItemQualities.Utilities.Extensions;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
 using MonoMod.Cil;
+using R2API;
 using RoR2;
+using RoR2.AsyncManagement;
 using RoR2.ContentManagement;
 using RoR2.Items;
 using RoR2.Orbs;
@@ -17,7 +19,9 @@ using RoR2BepInExPack.GameAssetPathsBetter;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.Networking;
@@ -49,6 +53,16 @@ namespace ItemQualities.Items
         private static GameObject _impBossGroundPoundSlamScaleFixPrefab;
 
         private static GameObject _mageFlyUpBlinkScaleFixPrefab;
+
+        private static GameObject _commandoSabotageExplosionScalingFixPrefab;
+
+        private static GameObject _enforcerLeapImpactScalingFixPrefab;
+
+        private static GameObject _lilReaperSpawnVFXScalingFixPrefab;
+
+        private static GameObject _droneTechCommandCleanupDroneVacuumScalingFixPrefab;
+
+        private static GameObject _warpGateTeleportEffectScalingFixPrefab;
 
         // RoR2.Orbs.LightningStrikeOrb.OnArrival
         private const float LightningStrikeOrbRadius = 3f;
@@ -115,78 +129,274 @@ namespace ItemQualities.Items
             }
         }
 
+        #region EffectScaleFix
+        private class EffectScaleFixContext
+        {
+            public bool ExpectType<TContext>(out TContext context)
+            {
+                if (this is TContext tContext)
+                {
+                    context = tContext;
+                    return true;
+                }
+
+                Log.Error($"Expected context of type {typeof(TContext).FullName}: {new StackTrace()}");
+
+                context = default;
+                return false;
+            }
+        }
+
+        private sealed class EntityStateEffectScaleFixContext : EffectScaleFixContext
+        {
+            public readonly EntityStateConfiguration entityStateConfiguration;
+            public readonly string entityStateFieldName;
+
+            public EntityStateEffectScaleFixContext(EntityStateConfiguration entityStateConfiguration, string entityStateFieldName)
+                : base()
+            {
+                this.entityStateConfiguration = entityStateConfiguration;
+                this.entityStateFieldName = entityStateFieldName;
+            }
+        }
+
+        private interface IEffectScaleFixOutput<T>
+        {
+            bool AllowUnloadingSourceAsset { get; }
+
+            void SetResult(T scaleFixEffect, EffectScaleFixContext context);
+        }
+
+        private readonly struct EffectScaleFixEntityStateFieldOutput : IEffectScaleFixOutput<GameObject>
+        {
+            public readonly bool AllowUnloadingSourceAsset => false;
+
+            public readonly void SetResult(GameObject scaleFixEffect, EffectScaleFixContext context)
+            {
+                if (context.ExpectType(out EntityStateEffectScaleFixContext entityStateContext))
+                {
+                    entityStateContext.entityStateConfiguration.TrySetFieldValue(entityStateContext.entityStateFieldName, scaleFixEffect);
+                }
+            }
+        }
+
+        private readonly struct EffectScaleFixAssignFieldOutput<T> : IEffectScaleFixOutput<T>
+        {
+            public readonly FieldInfo fieldInfo;
+
+            public readonly bool AllowUnloadingSourceAsset => true;
+
+            public EffectScaleFixAssignFieldOutput(string fieldName)
+            {
+                FieldInfo field = typeof(ExplodeOnDeath).GetField(fieldName, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                if (field != null && field.FieldType == typeof(T))
+                {
+                    fieldInfo = field;
+                }
+                else
+                {
+                    fieldInfo = null;
+                    Log.Error($"Field '{fieldName}' in {typeof(ExplodeOnDeath).Name} is missing or invalid");
+                }
+            }
+
+            public readonly void SetResult(T scaleFixEffect, EffectScaleFixContext context)
+            {
+                fieldInfo?.SetValue(null, scaleFixEffect);
+            }
+        }
+
+        private interface IEffectScaleFixTransformer<TFrom, TTo, TConvertedOutput> : IEffectScaleFixOutput<TFrom>
+            where TConvertedOutput : IEffectScaleFixOutput<TTo>
+        {
+        }
+
+        private readonly struct EffectScaleFixEffectDefPrefabAccessor<TOutput> : IEffectScaleFixTransformer<EffectDef, GameObject, TOutput>
+            where TOutput : IEffectScaleFixOutput<GameObject>
+        {
+            private readonly TOutput output;
+
+            public readonly bool AllowUnloadingSourceAsset => output.AllowUnloadingSourceAsset;
+
+            public EffectScaleFixEffectDefPrefabAccessor(TOutput output)
+            {
+                this.output = output;
+            }
+
+            public readonly void SetResult(EffectDef scaleFixEffect, EffectScaleFixContext context)
+            {
+                output.SetResult(scaleFixEffect?.prefab, context);
+            }
+        }
+
+        private static class EffectScaleFixTransformerFactory
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            public static EffectScaleFixEffectDefPrefabAccessor<TOutput> EffectDefToPrefab<TOutput>(TOutput output)
+                where TOutput : IEffectScaleFixOutput<GameObject>
+            {
+                return new EffectScaleFixEffectDefPrefabAccessor<TOutput>(output);
+            }
+        }
+
+        private readonly struct EffectScaleFixAssetCollectionOutput<T> : IEffectScaleFixOutput<T>
+        {
+            public readonly NamedAssetCollection<T> destAssetCollection;
+
+            public bool AllowUnloadingSourceAsset => true;
+
+            public EffectScaleFixAssetCollectionOutput(NamedAssetCollection<T> destAssetCollection)
+            {
+                this.destAssetCollection = destAssetCollection;
+            }
+
+            public void SetResult(T scaleFixEffect, EffectScaleFixContext context)
+            {
+                destAssetCollection.Add(scaleFixEffect);
+            }
+        }
+
+        private readonly struct EffectScaleFixEffectDefOutput : IEffectScaleFixOutput<GameObject>, IEffectScaleFixOutput<EffectDef>
+        {
+            public readonly NamedAssetCollection<EffectDef> destEffectDefs;
+
+            public bool AllowUnloadingSourceAsset => true;
+
+            public EffectScaleFixEffectDefOutput(NamedAssetCollection<EffectDef> destEffectDefs)
+            {
+                this.destEffectDefs = destEffectDefs;
+            }
+
+            public void SetResult(GameObject scaleFixEffect, EffectScaleFixContext context)
+            {
+                destEffectDefs.Add(new EffectDef(scaleFixEffect));
+            }
+
+            public void SetResult(EffectDef scaleFixEffect, EffectScaleFixContext context)
+            {
+                destEffectDefs.Add(scaleFixEffect);
+            }
+        }
+
+        private readonly struct EffectScaleFixOutputSequence<TOutputA, TOutputB, TResult> : IEffectScaleFixOutput<TResult>
+            where TOutputA : IEffectScaleFixOutput<TResult>
+            where TOutputB : IEffectScaleFixOutput<TResult>
+        {
+            private readonly TOutputA outputA;
+            private readonly TOutputB outputB;
+
+            public readonly bool AllowUnloadingSourceAsset => outputA.AllowUnloadingSourceAsset && outputB.AllowUnloadingSourceAsset;
+
+            public EffectScaleFixOutputSequence(TOutputA outputA, TOutputB outputB)
+            {
+                this.outputA = outputA;
+                this.outputB = outputB;
+            }
+
+            public readonly void SetResult(TResult scaleFixEffect, EffectScaleFixContext context)
+            {
+                outputA.SetResult(scaleFixEffect, context);
+                outputB.SetResult(scaleFixEffect, context);
+            }
+        }
+
+        private interface IEffectScaleFixProvider<TResult>
+        {
+            TResult CreateFixedScalingCopy(GameObject original, float baseRadius);
+        }
+
+        private readonly struct GameObjectEffectScaleFixProvider : IEffectScaleFixProvider<GameObject>
+        {
+            public readonly GameObject CreateFixedScalingCopy(GameObject original, float baseRadius)
+            {
+                return EffectScalingFixer.CreateFixedScalingCopy(original, baseRadius);
+            }
+        }
+
+        private readonly struct CachedEffectDefScaleFixProvider : IEffectScaleFixProvider<EffectDef>
+        {
+            public EffectDef CreateFixedScalingCopy(GameObject original, float baseRadius)
+            {
+                return EffectScalingFixer.GetOrCreateFixedScalingCopy(original, baseRadius);
+            }
+        }
+
+        private readonly struct EffectScaleFixPipeline<TProvider, TOutput, TResult>
+            where TProvider : IEffectScaleFixProvider<TResult>
+            where TOutput : IEffectScaleFixOutput<TResult>
+        {
+            private readonly TProvider provider;
+            private readonly TOutput output;
+
+            public readonly bool AllowUnloadingSourceAsset => output.AllowUnloadingSourceAsset;
+
+            public EffectScaleFixPipeline(TProvider provider, TOutput output)
+            {
+                this.provider = provider;
+                this.output = output;
+            }
+
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            public readonly void Run(GameObject original, float baseRadius, EffectScaleFixContext context)
+            {
+                TResult fixedScalingCopy = provider.CreateFixedScalingCopy(original, baseRadius);
+
+                output.SetResult(fixedScalingCopy, context);
+            }
+        }
+
+        private static class EffectScaleFixPipelineFactory<TResult>
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            public static EffectScaleFixPipeline<TProvider, TOutput, TResult> Create<TProvider, TOutput>(TProvider provider, TOutput output)
+                where TProvider : IEffectScaleFixProvider<TResult>
+                where TOutput : IEffectScaleFixOutput<TResult>
+            {
+                return new EffectScaleFixPipeline<TProvider, TOutput, TResult>(provider, output);
+            }
+
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            public static EffectScaleFixPipeline<TProvider, EffectScaleFixOutputSequence<TOutputA, TOutputB, TResult>, TResult> Create<TProvider, TOutputA, TOutputB>(TProvider provider, TOutputA outputA, TOutputB outputB)
+                where TProvider : IEffectScaleFixProvider<TResult>
+                where TOutputA : IEffectScaleFixOutput<TResult>
+                where TOutputB : IEffectScaleFixOutput<TResult>
+            {
+                return Create(provider, Combine(outputA, outputB));
+            }
+
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            public static EffectScaleFixPipeline<TProvider, EffectScaleFixOutputSequence<EffectScaleFixOutputSequence<TOutputA, TOutputB, TResult>, TOutputC, TResult>, TResult> Create<TProvider, TOutputA, TOutputB, TOutputC>(TProvider provider, TOutputA outputA, TOutputB outputB, TOutputC outputC)
+                where TProvider : IEffectScaleFixProvider<TResult>
+                where TOutputA : IEffectScaleFixOutput<TResult>
+                where TOutputB : IEffectScaleFixOutput<TResult>
+                where TOutputC : IEffectScaleFixOutput<TResult>
+            {
+                return Create(provider, Combine(outputA, outputB, outputC));
+            }
+
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            public static EffectScaleFixOutputSequence<TOutputA, TOutputB, TResult> Combine<TOutputA, TOutputB>(TOutputA outputA, TOutputB outputB)
+                where TOutputA : IEffectScaleFixOutput<TResult>
+                where TOutputB : IEffectScaleFixOutput<TResult>
+            {
+                return new EffectScaleFixOutputSequence<TOutputA, TOutputB, TResult>(outputA, outputB);
+            }
+
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            public static EffectScaleFixOutputSequence<EffectScaleFixOutputSequence<TOutputA, TOutputB, TResult>, TOutputC, TResult> Combine<TOutputA, TOutputB, TOutputC>(TOutputA outputA, TOutputB outputB, TOutputC outputC)
+                where TOutputA : IEffectScaleFixOutput<TResult>
+                where TOutputB : IEffectScaleFixOutput<TResult>
+                where TOutputC : IEffectScaleFixOutput<TResult>
+            {
+                return Combine(Combine(outputA, outputB), outputC);
+            }
+        }
+        #endregion
+
         [ContentInitializer]
         private static IEnumerator LoadContent(ContentInitializerArgs args)
         {
             ParallelProgressCoroutine coroutine = new ParallelProgressCoroutine(args.ProgressReceiver);
-
-            static IEnumerator banditSmokeBombScaleFixAsync<TProgress>(TProgress progressReceiver)
-                where TProgress : IProgress<float>
-            {
-                AsyncOperationHandle<GameObject> smokeBombPrefabLoad = AddressableUtil.LoadTempAssetAsync<GameObject>(RoR2_Base_Bandit2.Bandit2SmokeBomb_prefab);
-                AsyncOperationHandle<EntityStateConfiguration> stealthModeConfigurationLoad = AddressableUtil.LoadTempAssetAsync<EntityStateConfiguration>(RoR2_Base_Bandit2.EntityStates_Bandit2_StealthMode_asset);
-
-                ParallelProgressCoroutine loadCoroutine = new ParallelProgressCoroutine(progressReceiver);
-                loadCoroutine.Add(smokeBombPrefabLoad);
-                loadCoroutine.Add(stealthModeConfigurationLoad);
-
-                yield return loadCoroutine;
-
-                if (!smokeBombPrefabLoad.AssertLoaded("Bandit2SmokeBomb") ||
-                    !stealthModeConfigurationLoad.AssertLoaded("EntityStates.Bandit2.StealthMode"))
-                {
-                    yield break;
-                }
-
-                if (stealthModeConfigurationLoad.Result.TryGetFieldValue(nameof(EntityStates.Bandit2.StealthMode.blastAttackRadius), out float radiusValue))
-                {
-                    EffectDef smokebombFixedScaling = EffectScalingFixer.GetOrCreateFixedScalingCopy(smokeBombPrefabLoad.Result, radiusValue);
-                    if (smokebombFixedScaling != null)
-                    {
-                        _banditSmokeBombScalingFixPrefab = smokebombFixedScaling.prefab;
-                    }
-                }
-            }
-
-            coroutine.AddProgressCoroutine(banditSmokeBombScaleFixAsync);
-
-            static IEnumerator lightningStrikeImpactScaleFixAsync<TProgress>(TProgress progressReceiver)
-                where TProgress : IProgress<float>
-            {
-                AsyncOperationHandle<GameObject> impactEffectLoad = AddressableUtil.LoadTempAssetAsync<GameObject>(RoR2_Base_Lightning.LightningStrikeImpact_prefab);
-
-                yield return impactEffectLoad.AsProgressCoroutine(progressReceiver);
-
-                if (!impactEffectLoad.AssertLoaded("LightningStrikeImpact"))
-                    yield break;
-
-                EffectDef impactEffectScaleFix = EffectScalingFixer.GetOrCreateFixedScalingCopy(impactEffectLoad.Result, LightningStrikeOrbRadius);
-                if (impactEffectScaleFix != null)
-                {
-                    _lightningStrikeScalingFixPrefab = impactEffectScaleFix.prefab;
-                }
-            }
-
-            coroutine.AddProgressCoroutine(lightningStrikeImpactScaleFixAsync);
-
-            static IEnumerator simpleLightningStrikeImpactScaleFixAsync<TProgress>(TProgress progressReceiver)
-                where TProgress : IProgress<float>
-            {
-                AsyncOperationHandle<GameObject> impactEffectLoad = AddressableUtil.LoadTempAssetAsync<GameObject>(RoR2_Base_LightningStrikeOnHit.SimpleLightningStrikeImpact_prefab);
-
-                yield return impactEffectLoad.AsProgressCoroutine(progressReceiver);
-
-                if (!impactEffectLoad.AssertLoaded("SimpleLightningStrikeImpact"))
-                    yield break;
-
-                EffectDef impactEffectScaleFix = EffectScalingFixer.GetOrCreateFixedScalingCopy(impactEffectLoad.Result, SimpleLightningStrikeOrbRadius);
-                if (impactEffectScaleFix != null)
-                {
-                    _simpleLightningStrikeScalingFixPrefab = impactEffectScaleFix.prefab;
-                }
-            }
-
-            coroutine.AddProgressCoroutine(simpleLightningStrikeImpactScaleFixAsync);
 
             static IEnumerator meteorStormScaleFixAsync<TProgress>(TProgress progressReceiver)
                 where TProgress : IProgress<float>
@@ -236,70 +446,6 @@ namespace ItemQualities.Items
             }
 
             coroutine.AddProgressCoroutine(meteorStormScaleFixAsync);
-
-            static IEnumerator brotherFistSlamScaleFixAsync<TProgress>(TProgress progressReceiver)
-                where TProgress : IProgress<float>
-            {
-                AsyncOperationHandle<EntityStateConfiguration> brotherFistSlamConfigurationLoad = AddressableUtil.LoadTempAssetAsync<EntityStateConfiguration>(RoR2_Base_Brother.EntityStates_BrotherMonster_FistSlam_asset);
-
-                yield return brotherFistSlamConfigurationLoad.AsProgressCoroutine(progressReceiver);
-
-                if (!brotherFistSlamConfigurationLoad.AssertLoaded("EntityStates.BrotherMonster.FistSlam"))
-                    yield break;
-
-                if (!brotherFistSlamConfigurationLoad.Result.TryGetFieldValue(nameof(EntityStates.BrotherMonster.FistSlam.radius), out float baseRadius))
-                {
-                    Log.Error("Failed to get EntityStates.BrotherMonster.FistSlam.radius field");
-                    yield break;
-                }
-
-                if (brotherFistSlamConfigurationLoad.Result.TryGetFieldValue(nameof(EntityStates.BrotherMonster.FistSlam.slamImpactEffect), out GameObject brotherFistSlamImpactPrefab))
-                {
-                    EffectDef brotherFistSlamImpactScaleFixPrefab = EffectScalingFixer.GetOrCreateFixedScalingCopy(brotherFistSlamImpactPrefab, baseRadius);
-                    if (brotherFistSlamImpactScaleFixPrefab != null)
-                    {
-                        _brotherFistSlamImpactScaleFixPrefab = brotherFistSlamImpactScaleFixPrefab.prefab;
-                    }
-                }
-                else
-                {
-                    Log.Error("Failed to get EntityStates.BrotherMonster.FistSlam.slamImpactEffect field");
-                }
-            }
-
-            coroutine.AddProgressCoroutine(brotherFistSlamScaleFixAsync);
-
-            static IEnumerator brotherWeaponSlamScaleFixAsync<TProgress>(TProgress progressReceiver)
-                where TProgress : IProgress<float>
-            {
-                AsyncOperationHandle<EntityStateConfiguration> brotherWeaponSlamConfigurationLoad = AddressableUtil.LoadTempAssetAsync<EntityStateConfiguration>(RoR2_Base_Brother.EntityStates_BrotherMonster_WeaponSlam_asset);
-
-                yield return brotherWeaponSlamConfigurationLoad.AsProgressCoroutine(progressReceiver);
-
-                if (!brotherWeaponSlamConfigurationLoad.AssertLoaded("EntityStates.BrotherMonster.WeaponSlam"))
-                    yield break;
-
-                if (!brotherWeaponSlamConfigurationLoad.Result.TryGetFieldValue(nameof(EntityStates.BrotherMonster.WeaponSlam.radius), out float baseRadius))
-                {
-                    Log.Error("Failed to get EntityStates.BrotherMonster.WeaponSlam.radius field");
-                    yield break;
-                }
-
-                if (brotherWeaponSlamConfigurationLoad.Result.TryGetFieldValue(nameof(EntityStates.BrotherMonster.WeaponSlam.slamImpactEffect), out GameObject brotherWeaponSlamImpactPrefab))
-                {
-                    EffectDef brotherWeaponSlamImpactScaleFixPrefab = EffectScalingFixer.GetOrCreateFixedScalingCopy(brotherWeaponSlamImpactPrefab, baseRadius);
-                    if (brotherWeaponSlamImpactScaleFixPrefab != null)
-                    {
-                        _brotherWeaponSlamImpactScaleFixPrefab = brotherWeaponSlamImpactScaleFixPrefab.prefab;
-                    }
-                }
-                else
-                {
-                    Log.Error("Failed to get EntityStates.BrotherMonster.WeaponSlam.slamImpactEffect field");
-                }
-            }
-
-            coroutine.AddProgressCoroutine(brotherWeaponSlamScaleFixAsync);
 
             static IEnumerator falseSonBossPrimarySlamScaleFixAsync<TProgress>(ExtendedContentPack contentPack, TProgress progressReceiver)
                 where TProgress : IProgress<float>
@@ -512,70 +658,6 @@ namespace ItemQualities.Items
 
             coroutine.AddProgressCoroutine(golemClapScaleFixAsync, args.ContentPack);
 
-            static IEnumerator golemLaserScaleFixAsync<TProgress>(TProgress progressReceiver)
-                where TProgress : IProgress<float>
-            {
-                AsyncOperationHandle<EntityStateConfiguration> golemLaserConfigurationLoad = AddressableUtil.LoadTempAssetAsync<EntityStateConfiguration>(RoR2_Base_Golem.EntityStates_GolemMonster_FireLaser_asset);
-
-                yield return golemLaserConfigurationLoad.AsProgressCoroutine(progressReceiver);
-
-                if (!golemLaserConfigurationLoad.AssertLoaded("EntityStates.GolemMonster.FireLaser"))
-                    yield break;
-
-                if (!golemLaserConfigurationLoad.Result.TryGetFieldValue(nameof(EntityStates.GolemMonster.FireLaser.blastRadius), out float baseRadius))
-                {
-                    Log.Error("Failed to get EntityStates.GolemMonster.FireLaser.blastRadius field");
-                    yield break;
-                }
-
-                if (golemLaserConfigurationLoad.Result.TryGetFieldValue(nameof(EntityStates.GolemMonster.FireLaser.hitEffectPrefab), out GameObject golemLaserImpactPrefab))
-                {
-                    EffectDef golemLaserImpactScaleFixPrefab = EffectScalingFixer.GetOrCreateFixedScalingCopy(golemLaserImpactPrefab, baseRadius);
-                    if (golemLaserImpactScaleFixPrefab != null)
-                    {
-                        _golemLaserImpactScaleFixPrefab = golemLaserImpactScaleFixPrefab.prefab;
-                    }
-                }
-                else
-                {
-                    Log.Error("Failed to get EntityStates.GolemMonster.FireLaser.hitEffectPrefab field");
-                }
-            }
-
-            coroutine.AddProgressCoroutine(golemLaserScaleFixAsync);
-
-            static IEnumerator halcyoniteTriLaserScaleFixAsync<TProgress>(TProgress progressReceiver)
-                where TProgress : IProgress<float>
-            {
-                AsyncOperationHandle<EntityStateConfiguration> halcyoniteTriLaserConfigurationLoad = AddressableUtil.LoadTempAssetAsync<EntityStateConfiguration>(RoR2_DLC2_Halcyonite.EntityStates_HalcyoniteMonster_TriLaser_asset);
-
-                yield return halcyoniteTriLaserConfigurationLoad.AsProgressCoroutine(progressReceiver);
-
-                if (!halcyoniteTriLaserConfigurationLoad.AssertLoaded("EntityStates.Halcyonite.TriLaser"))
-                    yield break;
-
-                if (!halcyoniteTriLaserConfigurationLoad.Result.TryGetFieldValue(nameof(EntityStates.Halcyonite.TriLaser.blastRadius), out float baseRadius))
-                {
-                    Log.Error("Failed to get EntityStates.Halcyonite.TriLaser.blastRadius field");
-                    yield break;
-                }
-
-                if (halcyoniteTriLaserConfigurationLoad.Result.TryGetFieldValue(nameof(EntityStates.Halcyonite.TriLaser.hitEffectPrefab), out GameObject halcyoniteTriLaserImpactPrefab))
-                {
-                    EffectDef halcyoniteTriLaserImpactScaleFixPrefab = EffectScalingFixer.GetOrCreateFixedScalingCopy(halcyoniteTriLaserImpactPrefab, baseRadius);
-                    if (halcyoniteTriLaserImpactScaleFixPrefab != null)
-                    {
-                        _halcyoniteTriLaserImpactScaleFixPrefab = halcyoniteTriLaserImpactScaleFixPrefab.prefab;
-                    }
-                }
-                else
-                {
-                    Log.Error("Failed to get EntityStates.Halcyonite.TriLaser.hitEffectPrefab field");
-                }
-            }
-
-            coroutine.AddProgressCoroutine(halcyoniteTriLaserScaleFixAsync);
-
             static IEnumerator impBossBlinkScaleFixAsync<TProgress>(TProgress progressReceiver)
                 where TProgress : IProgress<float>
             {
@@ -630,38 +712,6 @@ namespace ItemQualities.Items
             }
 
             coroutine.AddProgressCoroutine(impBossBlinkScaleFixAsync);
-
-            static IEnumerator impBossGroundPoundScaleFixAsync<TProgress>(TProgress progressReceiver)
-                where TProgress : IProgress<float>
-            {
-                AsyncOperationHandle<EntityStateConfiguration> impBossGroundPoundConfigurationLoad = AddressableUtil.LoadTempAssetAsync<EntityStateConfiguration>(RoR2_Base_ImpBoss.EntityStates_ImpBossMonster_GroundPound_asset);
-
-                yield return impBossGroundPoundConfigurationLoad.AsProgressCoroutine(progressReceiver);
-
-                if (!impBossGroundPoundConfigurationLoad.AssertLoaded("EntityStates.ImpBossMonster.GroundPound"))
-                    yield break;
-
-                if (!impBossGroundPoundConfigurationLoad.Result.TryGetFieldValue(nameof(EntityStates.ImpBossMonster.GroundPound.blastAttackRadius), out float baseRadius))
-                {
-                    Log.Error("Failed to get EntityStates.ImpBossMonster.GroundPound.blastAttackRadius field");
-                    yield break;
-                }
-
-                if (impBossGroundPoundConfigurationLoad.Result.TryGetFieldValue(nameof(EntityStates.ImpBossMonster.GroundPound.slamEffectPrefab), out GameObject impBossGroundPoundSlamPrefab))
-                {
-                    EffectDef impBossGroundPoundSlamScaleFixPrefab = EffectScalingFixer.GetOrCreateFixedScalingCopy(impBossGroundPoundSlamPrefab, baseRadius);
-                    if (impBossGroundPoundSlamScaleFixPrefab != null)
-                    {
-                        _impBossGroundPoundSlamScaleFixPrefab = impBossGroundPoundSlamScaleFixPrefab.prefab;
-                    }
-                }
-                else
-                {
-                    Log.Error("Failed to get EntityStates.ImpBossMonster.GroundPound.slamEffectPrefab field");
-                }
-            }
-
-            coroutine.AddProgressCoroutine(impBossGroundPoundScaleFixAsync);
 
             static IEnumerator parentGroundSlamScaleFixAsync<TProgress>(TProgress progressReceiver)
                 where TProgress : IProgress<float>
@@ -727,234 +777,286 @@ namespace ItemQualities.Items
 
             coroutine.AddProgressCoroutine(parentGroundSlamScaleFixAsync);
 
-            static IEnumerator mageFlyUpBlinkScaleFixAsync<TProgress>(TProgress progressReceiver)
+            static IEnumerator commandoSabotageExplosionScaleFixAsync<TProgress>(ExtendedContentPack contentPack, TProgress progressReceiver)
                 where TProgress : IProgress<float>
             {
-                AsyncOperationHandle<EntityStateConfiguration> mageFlyUpStateConfigurationLoad = AddressableUtil.LoadAssetAsync<EntityStateConfiguration>(RoR2_Base_Mage.EntityStates_Mage_FlyUpState_asset);
-
-                yield return mageFlyUpStateConfigurationLoad.AsProgressCoroutine(progressReceiver);
-
-                if (!mageFlyUpStateConfigurationLoad.AssertLoaded("EntityStates.Mage.FlyUpState"))
-                    yield break;
-
-                if (!mageFlyUpStateConfigurationLoad.Result.TryGetFieldValue(nameof(EntityStates.Mage.FlyUpState.blastAttackRadius), out float baseRadius))
+                AsyncOperationHandle<GameObject> sabotageExplosionPrefabLoad = AddressableUtil.LoadTempAssetAsync<GameObject>(RoR2_Base_Commando.CommandoStickyGrenadeExplosion2_prefab);
+                sabotageExplosionPrefabLoad.OnSuccess(sabotageExplosionPrefab =>
                 {
-                    Log.Error("Failed to get EntityStates.Mage.FlyUpState.blastAttackRadius field");
-                    yield break;
-                }
+                    _commandoSabotageExplosionScalingFixPrefab = sabotageExplosionPrefab.InstantiateClone(sabotageExplosionPrefab.name + "_ScaleFix", false);
 
-                if (mageFlyUpStateConfigurationLoad.Result.TryGetFieldValue(nameof(EntityStates.Mage.FlyUpState.blinkPrefab), out GameObject mageFlyUpBlinkPrefab))
-                {
-                    EffectDef mageFlyUpBlinkScaleFixPrefab = EffectScalingFixer.GetOrCreateFixedScalingCopy(mageFlyUpBlinkPrefab, baseRadius);
-                    if (mageFlyUpBlinkScaleFixPrefab != null)
+                    if (_commandoSabotageExplosionScalingFixPrefab.ExpectComponent(out EffectComponent effectComponent))
                     {
-                        _mageFlyUpBlinkScaleFixPrefab = mageFlyUpBlinkScaleFixPrefab.prefab;
+                        effectComponent.applyScale = true;
                     }
-                }
-                else
-                {
-                    Log.Error("Failed to get EntityStates.Mage.FlyUpState.blinkPrefab field");
-                }
+
+                    contentPack.effectDefs.Add(new EffectDef(_commandoSabotageExplosionScalingFixPrefab));
+                });
+
+                return sabotageExplosionPrefabLoad.AsProgressCoroutine(progressReceiver);
             }
 
-            coroutine.AddProgressCoroutine(mageFlyUpBlinkScaleFixAsync);
+            coroutine.AddProgressCoroutine(commandoSabotageExplosionScaleFixAsync, args.ContentPack);
 
-            static IEnumerator junkCubeDamageImpactScaleFixAsync<TProgress>(TProgress progressReceiver)
+            static IEnumerator warpGateTeleportEffectScaleFixAsync<TProgress>(TProgress progressReceiver)
                 where TProgress : IProgress<float>
             {
-                AssetReferenceT<EntityStateConfiguration>[] junkCubeDamageConfigurationReferences = new AssetReferenceT<EntityStateConfiguration>[]
-                {
-                    new AssetReferenceT<EntityStateConfiguration>(RoR2_DLC3_Drifter.JunkCube_DamageSmall_asset),
-                    new AssetReferenceT<EntityStateConfiguration>(RoR2_DLC3_Drifter.JunkCube_DamageMedium_asset),
-                    new AssetReferenceT<EntityStateConfiguration>(RoR2_DLC3_Drifter.JunkCube_DamageLarge_asset)
-                };
+                AsyncOperationHandle<GameObject> warpGateVehicleLoad = AddressableUtil.LoadTempAssetAsync<GameObject>(RoR2_DLC4_CursedBook.WarpGateVehicle_prefab);
 
-                AsyncOperationHandle<EntityStateConfiguration>[] junkCubeDamageConfigurationLoadHandles = Array.ConvertAll(junkCubeDamageConfigurationReferences, r => AssetAsyncReferenceManager<EntityStateConfiguration>.LoadAsset(r));
+                yield return warpGateVehicleLoad.AsProgressCoroutine(progressReceiver);
 
-                ParallelProgressCoroutine coroutine = new ParallelProgressCoroutine(progressReceiver);
-                foreach (AsyncOperationHandle<EntityStateConfiguration> handle in junkCubeDamageConfigurationLoadHandles)
+                if (!warpGateVehicleLoad.AssertLoaded())
                 {
-                    coroutine.Add(handle);
+                    yield break;
                 }
 
-                yield return coroutine;
-
-                for (int i = 0; i < junkCubeDamageConfigurationLoadHandles.Length; i++)
+                if (warpGateVehicleLoad.Result.ExpectComponent(out WarpGateVehicleController warpGateVehicleController) && warpGateVehicleController.teleportEffectPrefab)
                 {
-                    AsyncOperationHandle<EntityStateConfiguration> handle = junkCubeDamageConfigurationLoadHandles[i];
-
-                    bool modified = false;
-
-                    string assetName = i switch
+                    EffectDef fixedScalingEffectDef = EffectScalingFixer.GetOrCreateFixedScalingCopy(warpGateVehicleController.teleportEffectPrefab, warpGateVehicleController.blastRadius);
+                    if (fixedScalingEffectDef != null)
                     {
-                        0 => "EntityStates.JunkCube.DamageSmall",
-                        1 => "EntityStates.JunkCube.DamageMedium",
-                        2 => "EntityStates.JunkCube.DamageLarge",
-                        _ => throw new NotImplementedException()
-                    };
-
-                    if (handle.AssertLoaded(assetName))
-                    {
-                        EntityStateConfiguration stateConfiguration = handle.Result;
-                        if (stateConfiguration.TryGetFieldValue(nameof(EntityStates.JunkCube.Damage.DamageRadius), out float baseRadius))
-                        {
-                            if (stateConfiguration.TryGetFieldValue(nameof(EntityStates.JunkCube.Damage.AttackVfxPrefab), out GameObject explosionEffectPrefab))
-                            {
-                                EffectDef explosionEffectScaleFixPrefab = EffectScalingFixer.GetOrCreateFixedScalingCopy(explosionEffectPrefab, baseRadius);
-                                if (explosionEffectScaleFixPrefab != null)
-                                {
-                                    if (stateConfiguration.TrySetFieldValue(nameof(EntityStates.JunkCube.Damage.AttackVfxPrefab), explosionEffectScaleFixPrefab.prefab))
-                                    {
-                                        modified = true;
-                                    }
-                                    else
-                                    {
-                                        Log.Error($"Failed to set EntityStates.{stateConfiguration.name}.AttackVfxPrefab field");
-                                    }
-                                }
-                            }
-                            else
-                            {
-                                Log.Error($"Failed to get EntityStates.{stateConfiguration.name}.AttackVfxPrefab field");
-                            }
-                        }
-                        else
-                        {
-                            Log.Error($"Failed to get EntityStates.{stateConfiguration.name}.DamageRadius field");
-                        }
-                    }
-
-                    if (!modified)
-                    {
-                        AssetAsyncReferenceManager<EntityStateConfiguration>.UnloadAsset(junkCubeDamageConfigurationReferences[i]);
+                        _warpGateTeleportEffectScalingFixPrefab = fixedScalingEffectDef.prefab;
                     }
                 }
             }
 
-            coroutine.AddProgressCoroutine(junkCubeDamageImpactScaleFixAsync);
+            coroutine.AddProgressCoroutine(warpGateTeleportEffectScaleFixAsync);
 
-            static IEnumerator junkCubeLaunchedImpactScaleFixAsync<TProgress>(TProgress progressReceiver)
+            static IEnumerator simplePrefabEffectScaleFixAsync<TProgress, TPipelineFixProvider, TPipelineOutputHandler, TPipelineResult>(string effectAssetGuid, float baseRadius, EffectScaleFixPipeline<TPipelineFixProvider, TPipelineOutputHandler, TPipelineResult> pipeline, TProgress progressReceiver)
                 where TProgress : IProgress<float>
+                where TPipelineFixProvider : IEffectScaleFixProvider<TPipelineResult>
+                where TPipelineOutputHandler : IEffectScaleFixOutput<TPipelineResult>
             {
-                AssetReferenceT<EntityStateConfiguration> junkCubeLaunchedConfigurationReference = new AssetReferenceT<EntityStateConfiguration>(RoR2_DLC3_Drifter.EntityStates_JunkCube_Launched_asset);
-                AsyncOperationHandle<EntityStateConfiguration> junkCubeLaunchedConfigurationLoad = AssetAsyncReferenceManager<EntityStateConfiguration>.LoadAsset(junkCubeLaunchedConfigurationReference);
+                AsyncOperationHandle<GameObject> effectPrefabLoad = AddressableUtil.LoadAssetAsync<GameObject>(effectAssetGuid, pipeline.AllowUnloadingSourceAsset ? AsyncReferenceHandleUnloadType.Preload : AsyncReferenceHandleUnloadType.AtWill);
 
-                yield return junkCubeLaunchedConfigurationLoad.AsProgressCoroutine(progressReceiver);
+                yield return effectPrefabLoad.AsProgressCoroutine(progressReceiver);
 
-                bool modified = false;
+                if (!effectPrefabLoad.AssertLoaded())
+                    yield break;
 
-                if (junkCubeLaunchedConfigurationLoad.AssertLoaded("EntityStates.JunkCube.Launched"))
+                pipeline.Run(effectPrefabLoad.Result, baseRadius, null);
+            }
+
+            static IEnumerator simpleEntityStateEffectScaleFixAsync<TProgress, TPipelineFixProvider, TPipelineOutputHandler, TPipelineResult>(string stateConfigAssetGuid, string baseRadiusFieldName, string effectPrefabFieldName, EffectScaleFixPipeline<TPipelineFixProvider, TPipelineOutputHandler, TPipelineResult> pipeline, TProgress progressReceiver)
+                where TProgress : IProgress<float>
+                where TPipelineFixProvider : IEffectScaleFixProvider<TPipelineResult>
+                where TPipelineOutputHandler : IEffectScaleFixOutput<TPipelineResult>
+            {
+                AsyncOperationHandle<EntityStateConfiguration> entityStateConfigLoad = AddressableUtil.LoadAssetAsync<EntityStateConfiguration>(stateConfigAssetGuid, pipeline.AllowUnloadingSourceAsset ? AsyncReferenceHandleUnloadType.Preload : AsyncReferenceHandleUnloadType.AtWill);
+
+                PartitionedProgress<TProgress> totalProgress = new PartitionedProgress<TProgress>(progressReceiver);
+                ProgressPartition entityStateConfigLoadProgress = totalProgress.AddPartition();
+                ProgressPartition effectPrefabLoadProgress = totalProgress.AddPartition();
+
+                yield return entityStateConfigLoad.AsProgressCoroutine(entityStateConfigLoadProgress);
+
+                if (!entityStateConfigLoad.AssertLoaded())
                 {
-                    EntityStateConfiguration stateConfiguration = junkCubeLaunchedConfigurationLoad.Result;
-                    if (stateConfiguration.TryGetFieldValue(nameof(EntityStates.JunkCube.Launched.blastRadius), out float baseRadius))
+                    yield break;
+                }
+
+                if (!entityStateConfigLoad.Result.TryGetFieldValue(baseRadiusFieldName, out float baseRadius))
+                {
+                    Log.Error($"Failed to find field '{baseRadiusFieldName}' in {entityStateConfigLoad.Result}");
+                    yield break;
+                }
+
+                FieldInfo effectPrefabField = entityStateConfigLoad.Result.GetSerializedFieldInfo(effectPrefabFieldName);
+                if (effectPrefabField == null)
+                {
+                    Log.Error($"Failed to find serialized field '{effectPrefabFieldName}' in {entityStateConfigLoad.Result}");
+                    yield break;
+                }
+
+                GameObject effectPrefab;
+
+                if (effectPrefabField.FieldType == typeof(GameObject))
+                {
+                    if (!entityStateConfigLoad.Result.TryGetFieldValue(effectPrefabFieldName, out effectPrefab))
                     {
-                        if (stateConfiguration.TryGetFieldValue(nameof(EntityStates.JunkCube.Launched.impactEffectPrefab), out GameObject impactEffectPrefab))
+                        effectPrefab = null;
+                    }
+
+                    effectPrefabLoadProgress.Report(1f);
+                }
+                else if (effectPrefabField.FieldType == typeof(EntityStateGameObject))
+                {
+                    if (entityStateConfigLoad.Result.TryGetFieldValue(effectPrefabFieldName, out EntityStateGameObject effectPrefabReference))
+                    {
+                        CoroutineResult<GameObject> effectPrefabLoadResult = CoroutineResultPool<GameObject>.instance.Request();
+                        try
                         {
-                            EffectDef impactEffectScaleFixPrefab = EffectScalingFixer.GetOrCreateFixedScalingCopy(impactEffectPrefab, baseRadius);
-                            if (impactEffectScaleFixPrefab != null)
-                            {
-                                if (stateConfiguration.TrySetFieldValue(nameof(EntityStates.JunkCube.Launched.impactEffectPrefab), impactEffectScaleFixPrefab.prefab))
-                                {
-                                    modified = true;
-                                }
-                                else
-                                {
-                                    Log.Error($"Failed to set EntityStates.JunkCube.Launched.impactEffectPrefab field");
-                                }
-                            }
+                            yield return AddressableUtil.LoadTempAssetOrDirectReferenceAsync(effectPrefabReference, effectPrefabLoadProgress, effectPrefabLoadResult);
                         }
-                        else
+                        finally
                         {
-                            Log.Error($"Failed to get EntityStates.JunkCube.Launched.impactEffectPrefab field");
+                            effectPrefab = effectPrefabLoadResult.Value;
+                            effectPrefabLoadResult = CoroutineResultPool<GameObject>.instance.Return(effectPrefabLoadResult);
                         }
                     }
                     else
                     {
-                        Log.Error("Failed to get EntityStates.JunkCube.Launched.blastRadius field");
+                        effectPrefab = null;
                     }
                 }
-
-                if (!modified)
+                else
                 {
-                    AssetAsyncReferenceManager<EntityStateConfiguration>.UnloadAsset(junkCubeLaunchedConfigurationReference);
+                    effectPrefabLoadProgress.Report(1f);
+                    Log.Error($"Unsupported field type {effectPrefabField.FieldType.FullName} ({effectPrefabFieldName}) in {entityStateConfigLoad.Result}");
+                    yield break;
+                }
+
+                if (effectPrefab)
+                {
+                    pipeline.Run(effectPrefab, baseRadius, new EntityStateEffectScaleFixContext(entityStateConfigLoad.Result, effectPrefabFieldName));
+                }
+                else
+                {
+                    Log.Warning($"Null effect prefab at '{effectPrefabFieldName}' in {entityStateConfigLoad.Result}");
                 }
             }
 
-            coroutine.AddProgressCoroutine(junkCubeLaunchedImpactScaleFixAsync);
+            coroutine.AddProgressCoroutine(
+                simplePrefabEffectScaleFixAsync, RoR2_Base_Lightning.LightningStrikeImpact_prefab,
+                LightningStrikeOrbRadius,
+                EffectScaleFixPipelineFactory<EffectDef>.Create(
+                    new CachedEffectDefScaleFixProvider(),
+                    EffectScaleFixTransformerFactory.EffectDefToPrefab(
+                        new EffectScaleFixAssignFieldOutput<GameObject>(nameof(_lightningStrikeScalingFixPrefab)))));
 
-            static IEnumerator junkCubeDeathImpactScaleFixAsync<TProgress>(TProgress progressReceiver)
-                where TProgress : IProgress<float>
+            coroutine.AddProgressCoroutine(
+                simplePrefabEffectScaleFixAsync, RoR2_Base_LightningStrikeOnHit.SimpleLightningStrikeImpact_prefab,
+                SimpleLightningStrikeOrbRadius,
+                EffectScaleFixPipelineFactory<EffectDef>.Create(
+                    new CachedEffectDefScaleFixProvider(),
+                    EffectScaleFixTransformerFactory.EffectDefToPrefab(
+                        new EffectScaleFixAssignFieldOutput<GameObject>(nameof(_simpleLightningStrikeScalingFixPrefab)))));
+
+            coroutine.AddProgressCoroutine(
+                simpleEntityStateEffectScaleFixAsync, RoR2_Base_Bandit2.EntityStates_Bandit2_StealthMode_asset,
+                nameof(EntityStates.Bandit2.StealthMode.blastAttackRadius),
+                nameof(EntityStates.Bandit2.StealthMode.smokeBombEffectPrefab),
+                EffectScaleFixPipelineFactory<EffectDef>.Create(
+                    new CachedEffectDefScaleFixProvider(),
+                    EffectScaleFixTransformerFactory.EffectDefToPrefab(
+                        new EffectScaleFixAssignFieldOutput<GameObject>(nameof(_banditSmokeBombScalingFixPrefab)))));
+
+            coroutine.AddProgressCoroutine(
+                simpleEntityStateEffectScaleFixAsync, RoR2_Base_Brother.EntityStates_BrotherMonster_FistSlam_asset,
+                nameof(EntityStates.BrotherMonster.FistSlam.radius),
+                nameof(EntityStates.BrotherMonster.FistSlam.slamImpactEffect),
+                EffectScaleFixPipelineFactory<EffectDef>.Create(
+                    new CachedEffectDefScaleFixProvider(),
+                    EffectScaleFixTransformerFactory.EffectDefToPrefab(
+                        new EffectScaleFixAssignFieldOutput<GameObject>(nameof(_brotherFistSlamImpactScaleFixPrefab)))));
+
+            coroutine.AddProgressCoroutine(
+                simpleEntityStateEffectScaleFixAsync, RoR2_Base_Brother.EntityStates_BrotherMonster_WeaponSlam_asset,
+                nameof(EntityStates.BrotherMonster.WeaponSlam.radius),
+                nameof(EntityStates.BrotherMonster.WeaponSlam.slamImpactEffect),
+                EffectScaleFixPipelineFactory<EffectDef>.Create(
+                    new CachedEffectDefScaleFixProvider(),
+                    EffectScaleFixTransformerFactory.EffectDefToPrefab(
+                        new EffectScaleFixAssignFieldOutput<GameObject>(nameof(_brotherWeaponSlamImpactScaleFixPrefab)))));
+
+            coroutine.AddProgressCoroutine(
+                simpleEntityStateEffectScaleFixAsync, RoR2_Base_Golem.EntityStates_GolemMonster_FireLaser_asset,
+                nameof(EntityStates.GolemMonster.FireLaser.blastRadius),
+                nameof(EntityStates.GolemMonster.FireLaser.hitEffectPrefab),
+                EffectScaleFixPipelineFactory<EffectDef>.Create(
+                    new CachedEffectDefScaleFixProvider(),
+                    EffectScaleFixTransformerFactory.EffectDefToPrefab(
+                        new EffectScaleFixAssignFieldOutput<GameObject>(nameof(_golemLaserImpactScaleFixPrefab)))));
+
+            coroutine.AddProgressCoroutine(
+                simpleEntityStateEffectScaleFixAsync, RoR2_DLC2_Halcyonite.EntityStates_HalcyoniteMonster_TriLaser_asset,
+                nameof(EntityStates.Halcyonite.TriLaser.blastRadius),
+                nameof(EntityStates.Halcyonite.TriLaser.hitEffectPrefab),
+                EffectScaleFixPipelineFactory<EffectDef>.Create(
+                    new CachedEffectDefScaleFixProvider(),
+                    EffectScaleFixTransformerFactory.EffectDefToPrefab(
+                        new EffectScaleFixAssignFieldOutput<GameObject>(nameof(_halcyoniteTriLaserImpactScaleFixPrefab)))));
+
+            coroutine.AddProgressCoroutine(
+                simpleEntityStateEffectScaleFixAsync, RoR2_Base_ImpBoss.EntityStates_ImpBossMonster_GroundPound_asset,
+                nameof(EntityStates.ImpBossMonster.GroundPound.blastAttackRadius),
+                nameof(EntityStates.ImpBossMonster.GroundPound.slamEffectPrefab),
+                EffectScaleFixPipelineFactory<EffectDef>.Create(
+                    new CachedEffectDefScaleFixProvider(),
+                    EffectScaleFixTransformerFactory.EffectDefToPrefab(
+                        new EffectScaleFixAssignFieldOutput<GameObject>(nameof(_impBossGroundPoundSlamScaleFixPrefab)))));
+
+            coroutine.AddProgressCoroutine(
+                simpleEntityStateEffectScaleFixAsync, RoR2_Base_Mage.EntityStates_Mage_FlyUpState_asset,
+                nameof(EntityStates.Mage.FlyUpState.blastAttackRadius),
+                nameof(EntityStates.Mage.FlyUpState.blinkPrefab),
+                EffectScaleFixPipelineFactory<EffectDef>.Create(
+                    new CachedEffectDefScaleFixProvider(),
+                    EffectScaleFixTransformerFactory.EffectDefToPrefab(
+                        new EffectScaleFixAssignFieldOutput<GameObject>(nameof(_mageFlyUpBlinkScaleFixPrefab)))));
+
+            coroutine.AddProgressCoroutine(
+                simpleEntityStateEffectScaleFixAsync, RoR2_DLC4_Enforcer.EntityStates_Enforcer_ShieldSlamImpact_asset,
+                nameof(EntityStates.Enforcer.ShieldSlamImpact.slamRadius),
+                nameof(EntityStates.Enforcer.ShieldSlamImpact.slamEffectPrefab),
+                EffectScaleFixPipelineFactory<EffectDef>.Create(
+                    new CachedEffectDefScaleFixProvider(),
+                    EffectScaleFixTransformerFactory.EffectDefToPrefab(
+                        new EffectScaleFixAssignFieldOutput<GameObject>(nameof(_enforcerLeapImpactScalingFixPrefab)))));
+
+            coroutine.AddProgressCoroutine(
+                simpleEntityStateEffectScaleFixAsync, RoR2_DLC4_LilReaper.EntityStates_LilReaper_SpawnState_asset,
+                nameof(EntityStates.LilReaper.SpawnState.stunRadius),
+                nameof(EntityStates.LilReaper.SpawnState.effectPrefab),
+                EffectScaleFixPipelineFactory<GameObject>.Create(
+                    new GameObjectEffectScaleFixProvider(),
+                    new EffectScaleFixAssignFieldOutput<GameObject>(nameof(_lilReaperSpawnVFXScalingFixPrefab))));
+
+            coroutine.AddProgressCoroutine(
+                simpleEntityStateEffectScaleFixAsync, RoR2_DLC3_Drone_Tech.EntityStates_Drone_Command_CommandCleanup_asset,
+                nameof(EntityStates.Drone.Command.CommandCleanup.radius),
+                nameof(EntityStates.Drone.Command.CommandCleanup.effectPrefab),
+                EffectScaleFixPipelineFactory<GameObject>.Create(
+                    new GameObjectEffectScaleFixProvider(),
+                    new EffectScaleFixAssignFieldOutput<GameObject>(nameof(_droneTechCommandCleanupDroneVacuumScalingFixPrefab))));
+
+            void addJunkCubeDamageStateScaleFix(string damageStateGuid)
             {
-                AssetReferenceT<EntityStateConfiguration>[] junkCubeDeathConfigurationReferences = new AssetReferenceT<EntityStateConfiguration>[]
-                {
-                    new AssetReferenceT<EntityStateConfiguration>(RoR2_DLC3_Drifter.JunkCube_DeathSmall_asset),
-                    new AssetReferenceT<EntityStateConfiguration>(RoR2_DLC3_Drifter.JunkCube_DeathMedium_asset),
-                    new AssetReferenceT<EntityStateConfiguration>(RoR2_DLC3_Drifter.JunkCube_DeathLarge_asset)
-                };
-
-                AsyncOperationHandle<EntityStateConfiguration>[] junkCubeDeathConfigurationLoadHandles = Array.ConvertAll(junkCubeDeathConfigurationReferences, r => AssetAsyncReferenceManager<EntityStateConfiguration>.LoadAsset(r));
-
-                ParallelProgressCoroutine coroutine = new ParallelProgressCoroutine(progressReceiver);
-                foreach (AsyncOperationHandle<EntityStateConfiguration> handle in junkCubeDeathConfigurationLoadHandles)
-                {
-                    coroutine.Add(handle);
-                }
-
-                yield return coroutine;
-
-                for (int i = 0; i < junkCubeDeathConfigurationLoadHandles.Length; i++)
-                {
-                    AsyncOperationHandle<EntityStateConfiguration> handle = junkCubeDeathConfigurationLoadHandles[i];
-
-                    bool modified = false;
-
-                    string assetName = i switch
-                    {
-                        0 => "EntityStates.JunkCube.DeathSmall",
-                        1 => "EntityStates.JunkCube.DeathMedium",
-                        2 => "EntityStates.JunkCube.DeathLarge",
-                        _ => throw new NotImplementedException()
-                    };
-
-                    if (handle.AssertLoaded(assetName))
-                    {
-                        EntityStateConfiguration stateConfiguration = handle.Result;
-                        if (stateConfiguration.TryGetFieldValue(nameof(EntityStates.JunkCube.DeathState.explosionRadius), out float baseRadius))
-                        {
-                            if (stateConfiguration.TryGetFieldValue(nameof(EntityStates.JunkCube.DeathState.explosionEffectPrefab), out GameObject explosionEffectPrefab))
-                            {
-                                EffectDef explosionEffectScaleFixPrefab = EffectScalingFixer.GetOrCreateFixedScalingCopy(explosionEffectPrefab, baseRadius);
-                                if (explosionEffectScaleFixPrefab != null)
-                                {
-                                    if (stateConfiguration.TrySetFieldValue(nameof(EntityStates.JunkCube.DeathState.explosionEffectPrefab), explosionEffectScaleFixPrefab.prefab))
-                                    {
-                                        modified = true;
-                                    }
-                                    else
-                                    {
-                                        Log.Error($"Failed to set EntityStates.{stateConfiguration.name}.explosionEffectPrefab field");
-                                    }
-                                }
-                            }
-                            else
-                            {
-                                Log.Error($"Failed to get EntityStates.{stateConfiguration.name}.explosionEffectPrefab field");
-                            }
-                        }
-                        else
-                        {
-                            Log.Error($"Failed to get EntityStates.{stateConfiguration.name}.explosionRadius field");
-                        }
-                    }
-
-                    if (!modified)
-                    {
-                        AssetAsyncReferenceManager<EntityStateConfiguration>.UnloadAsset(junkCubeDeathConfigurationReferences[i]);
-                    }
-                }
+                coroutine.AddProgressCoroutine(
+                    simpleEntityStateEffectScaleFixAsync, damageStateGuid,
+                    nameof(EntityStates.JunkCube.Damage.DamageRadius),
+                    nameof(EntityStates.JunkCube.Damage.AttackVfxPrefab),
+                    EffectScaleFixPipelineFactory<EffectDef>.Create(
+                        new CachedEffectDefScaleFixProvider(),
+                        EffectScaleFixTransformerFactory.EffectDefToPrefab(new EffectScaleFixEntityStateFieldOutput())));
             }
 
-            coroutine.AddProgressCoroutine(junkCubeDeathImpactScaleFixAsync);
+            addJunkCubeDamageStateScaleFix(RoR2_DLC3_Drifter.JunkCube_DamageSmall_asset);
+            addJunkCubeDamageStateScaleFix(RoR2_DLC3_Drifter.JunkCube_DamageMedium_asset);
+            addJunkCubeDamageStateScaleFix(RoR2_DLC3_Drifter.JunkCube_DamageLarge_asset);
+
+            coroutine.AddProgressCoroutine(
+                simpleEntityStateEffectScaleFixAsync, RoR2_DLC3_Drifter.EntityStates_JunkCube_Launched_asset,
+                nameof(EntityStates.JunkCube.Launched.blastRadius),
+                nameof(EntityStates.JunkCube.Launched.impactEffectPrefab),
+                EffectScaleFixPipelineFactory<EffectDef>.Create(
+                    new CachedEffectDefScaleFixProvider(),
+                    EffectScaleFixTransformerFactory.EffectDefToPrefab(new EffectScaleFixEntityStateFieldOutput())));
+
+            void addJunkCubeDeathStateScaleFix(string deathStateGuid)
+            {
+                coroutine.AddProgressCoroutine(
+                    simpleEntityStateEffectScaleFixAsync, deathStateGuid,
+                    nameof(EntityStates.JunkCube.DeathState.explosionRadius),
+                    nameof(EntityStates.JunkCube.DeathState.explosionEffectPrefab),
+                    EffectScaleFixPipelineFactory<EffectDef>.Create(
+                        new CachedEffectDefScaleFixProvider(),
+                        EffectScaleFixTransformerFactory.EffectDefToPrefab(new EffectScaleFixEntityStateFieldOutput())));
+            }
+
+            addJunkCubeDeathStateScaleFix(RoR2_DLC3_Drifter.JunkCube_DeathSmall_asset);
+            addJunkCubeDeathStateScaleFix(RoR2_DLC3_Drifter.JunkCube_DeathMedium_asset);
+            addJunkCubeDeathStateScaleFix(RoR2_DLC3_Drifter.JunkCube_DeathLarge_asset);
 
             return coroutine;
         }
@@ -1152,7 +1254,7 @@ namespace ItemQualities.Items
             IL.EntityStates.Mage.FlyUpState.OnEnter += getSimpleBlastAttackRadiusManipulator(emitGetEntityStateAttackerBody);
             IL.EntityStates.Mage.FlyUpState.CreateBlinkEffect += Mage_FlyUpState_CreateBlinkEffect_ReplaceEffectRadius;
 
-            IL.EntityStates.Seeker.Meditate.Update += Seeker_Meditate_Update_ReplaceRadius;
+            On.EntityStates.Seeker.Meditate.CalculateBlastEffectScale += Seeker_Meditate_CalculateBlastEffectScale;
 
             IL.EntityStates.SolusAmalgamator.ShockArmor.OnEnter += getSimpleEffectDataScaleManipulator(emitGetEntityStateAttackerBody);
             IL.EntityStates.SolusAmalgamator.ShockArmor.StartShock += getSimpleEffectDataScaleManipulator(emitGetEntityStateAttackerBody);
@@ -1174,6 +1276,7 @@ namespace ItemQualities.Items
             IL.RoR2.GlobalEventManager.OnHitAllProcess += getVisualBlastAttackRadiusManipulator(emitGetMethodParameterDamageInfoAttackerBody);
 
             IL.RoR2.GlobalEventManager.ProcIgniteOnKill += groupManipulators(getVisualBlastAttackRadiusManipulator(emitGetMethodParameterDamageReportAttackerBody), getSimpleSphereSearchRadiusManipulator(emitGetMethodParameterDamageReportAttackerBody));
+            IL.RoR2.GlobalEventManager.ProcMidasTouch += getVisualBlastAttackRadiusManipulator(emitGetMethodParameterBody);
 
             On.RoR2.Items.JumpDamageStrikeBodyBehavior.GetRadius += JumpDamageStrikeBodyBehavior_GetRadius_ReplaceRadius;
 
@@ -1204,6 +1307,8 @@ namespace ItemQualities.Items
 
             On.EntityStates.FalseSon.MeridiansWillAim.OnEnter += MeridiansWillAim_OnEnter_SetIndicatorOwner;
             On.EntityStates.FalseSon.MeridiansWillAim.OnExit += MeridiansWillAim_OnExit_UnsetIndicatorOwner;
+
+            IL.EntityStates.FalseSon.StepBrothers.FixedUpdate += getSimpleBlastAttackRadiusManipulator(emitGetEntityStateAttackerBody);
 
             IL.RoR2.Orbs.LightningStrikeOrb.OnArrival += LightningStrikeOrb_OnArrival_ReplaceRadius;
 
@@ -1242,6 +1347,37 @@ namespace ItemQualities.Items
 
             IL.RoR2.Projectile.LunarStakesLightningController.FireLightning += LunarStakesLightningController_FixProjectileInitializeDispatch;
             IL.RoR2.Projectile.LunarStakesLightningController.FireLastLightning += LunarStakesLightningController_FixProjectileInitializeDispatch;
+
+            On.RoR2.LightningStrikeInstance.Initialize += LightningStrikeInstance_Initialize;
+
+            On.EntityStates.Commando.StickyGrenade.StickyGrenadeExplodeState.OnEnter += Commando_StickyGrenade_StickyGrenadeExplodeState_OnEnter_SetChargeEffectScale;
+            IL.EntityStates.Commando.StickyGrenade.StickyGrenadeExplodeState.Fire += groupManipulators(getSimpleBlastAttackRadiusManipulator(emitGetEntityStateAttackerBody), Commando_StickyGrenade_StickyGrenadeExplodeState_Fire_ReplaceExplodeChainRadius, Commando_StickyGrenade_StickyGrenadeExplodeState_Fire_ReplaceEffectRadius);
+
+            IL.EntityStates.Enforcer.KineticChargeExplode.FixedUpdate += getVisualBlastAttackRadiusManipulator(emitGetEntityStateAttackerBody, false);
+
+            On.EntityStates.Enforcer.ShieldLeap.UpdateIndicator += Enforcer_ShieldLeap_UpdateIndicator_ReplaceRadius;
+
+            IL.EntityStates.Enforcer.ShieldSlamImpact.OnEnter += Enforcer_ShieldSlamImpact_OnEnter_ReplaceRadius;
+
+            On.RoR2.Items.BigmanController.GetCurrentSize += BigmanController_GetCurrentSize_ReplaceRadius;
+
+            On.EntityStates.Acolyte.FinishReturn.OnEnter += Acolyte_FinishReturn_OnEnter;
+            On.EntityStates.Acolyte.TransformBackpack.OnEnter += Acolyte_TransformBackpack_OnEnter;
+
+            IL.RoR2.Projectile.AcolyteJavelinProjectile.Detonate += getVisualBlastAttackRadiusManipulator(emitGetProjectileOwner, false);
+
+            On.EntityStates.LilReaper.SpawnState.OnEnter += LilReaper_SpawnState_OnEnter_ReplaceStunRadius;
+            IL.EntityStates.LilReaper.SpawnState.OnEnter += LilReaper_SpawnState_OnEnter_ReplaceSpawnEffectRadius;
+
+            IL.EntityStates.LilReaper.Weapon.SoulStorm.Fire += getSimpleBlastAttackRadiusManipulator(emitGetEntityStateAttackerBody);
+            On.EntityStates.LilReaper.Weapon.AimSoulStorm.UpdateAreaIndicator += LilReaper_AimSoulStorm_UpdateAreaIndicator_ReplaceRadius;
+
+            IL.EntityStates.Drone.Command.CommandCleanup.Fire += getSimpleBlastAttackRadiusManipulator(emitGetEntityStateAttackerBody);
+            On.EntityStates.Drone.Command.CommandCleanup.FixedUpdate += Drone_CommandCleanup_CommandCleanup_FixedUpdate_UpdateIndicatorRadius;
+
+            IL.RoR2.WarpGateVehicleController.DoBlastAttackAuthority += getSimpleBlastAttackRadiusManipulator(emitGetVehicleSeatPassengerBody);
+            On.RoR2.WarpGateVehicleController.UpdateVisuals += WarpGateVehicleController_UpdateVisuals_ReplaceIndicatorRadius;
+            IL.RoR2.WarpGateVehicleController.OnPassengerExit += WarpGateVehicleController_OnPassengerExit_ReplaceEffectRadius;
 
             EntityStatePatcher.AddPatcher(new EntityStatePatcher.PatcherInfo("ExplodeOnDeath", getVisualBlastAttackRadiusManipulator(emitGetEntityStateAttackerBody))
             {
@@ -1868,7 +2004,7 @@ namespace ItemQualities.Items
                 if (!isScaledExplosion(EntityStates.BrotherMonster.FistSlam.radius, self?.characterBody) || !_brotherFistSlamImpactScaleFixPrefab)
                     return false;
 
-                spawnEffectAtMuzzle(_banditSmokeBombScalingFixPrefab, new EffectData
+                spawnEffectAtMuzzle(_brotherWeaponSlamImpactScaleFixPrefab, new EffectData
                 {
                     scale = GetExplosionRadius(EntityStates.BrotherMonster.FistSlam.radius, self.characterBody)
                 }, self.gameObject, EntityStates.BrotherMonster.FistSlam.muzzleString, false);
@@ -1906,7 +2042,7 @@ namespace ItemQualities.Items
                 if (!isScaledExplosion(EntityStates.BrotherMonster.WeaponSlam.radius, self?.characterBody) || !_brotherWeaponSlamImpactScaleFixPrefab)
                     return false;
 
-                spawnEffectAtMuzzle(_banditSmokeBombScalingFixPrefab, new EffectData
+                spawnEffectAtMuzzle(_brotherWeaponSlamImpactScaleFixPrefab, new EffectData
                 {
                     scale = GetExplosionRadius(EntityStates.BrotherMonster.WeaponSlam.radius, self.characterBody)
                 }, self.gameObject, EntityStates.BrotherMonster.WeaponSlam.muzzleString, false);
@@ -2178,29 +2314,9 @@ namespace ItemQualities.Items
             }
         }
 
-        private static void Seeker_Meditate_Update_ReplaceRadius(ILContext il)
+        private static float Seeker_Meditate_CalculateBlastEffectScale(On.EntityStates.Seeker.Meditate.orig_CalculateBlastEffectScale orig, EntityStates.Seeker.Meditate self, int chakraAmount)
         {
-            ILCursor c = new ILCursor(il);
-
-            int patchCount = 0;
-
-            while (c.TryGotoNext(MoveType.After,
-                                 x => x.MatchLdfld<EntityStates.Seeker.Meditate>(nameof(EntityStates.Seeker.Meditate.blastRadius))))
-            {
-                emitGetEntityStateAttackerBody(c);
-                c.EmitDelegate<Func<float, CharacterBody, float>>(GetExplosionRadius);
-
-                patchCount++;
-            }
-
-            if (patchCount == 0)
-            {
-                Log.PatchError(il, "Failed to find patch location");
-            }
-            else
-            {
-                Log.Debug($"Found {patchCount} patch location(s)");
-            }
+            return GetExplosionRadius(orig(self, chakraAmount), self.characterBody);
         }
 
         private static void JunkCube_DeathState_Explode_ReplaceRadius(ILContext il)
@@ -2280,6 +2396,320 @@ namespace ItemQualities.Items
             }
         }
 
+        private static bool LightningStrikeInstance_Initialize(On.RoR2.LightningStrikeInstance.orig_Initialize orig, LightningStrikeInstance self, Vector3 _impactPosition, BlastAttack _blastInfo, float _impactDelay, bool _isIndependentOfStorm)
+        {
+            bool result = orig(self, _impactPosition, _blastInfo, _impactDelay, _isIndependentOfStorm);
+
+            if (self.blastAttack != null && self.blastAttack.attacker && self.blastAttack.attacker.TryGetComponent(out CharacterBody attackerBody))
+            {
+                self.blastAttack.radius = GetExplosionRadius(self.blastAttack.radius, attackerBody);
+            }
+
+            return result;
+        }
+
+        private static void Commando_StickyGrenade_StickyGrenadeExplodeState_OnEnter_SetChargeEffectScale(On.EntityStates.Commando.StickyGrenade.StickyGrenadeExplodeState.orig_OnEnter orig, EntityStates.Commando.StickyGrenade.StickyGrenadeExplodeState self)
+        {
+            orig(self);
+
+            if (self.chargeEffectInstance &&
+                self.projectileController &&
+                self.projectileController.owner &&
+                self.projectileController.owner.TryGetComponent(out CharacterBody ownerBody))
+            {
+                float explosionRadius = GetExplosionRadius(EntityStates.Commando.StickyGrenade.StickyGrenadeExplodeState.blastRadius, ownerBody);
+
+                float chargeEffectScaleMultiplier = explosionRadius / EntityStates.Commando.StickyGrenade.StickyGrenadeExplodeState.blastRadius;
+                if (Mathf.Abs(1f - chargeEffectScaleMultiplier) >= Mathf.Epsilon)
+                {
+                    self.chargeEffectInstance.transform.localScale *= chargeEffectScaleMultiplier;
+                }
+            }
+        }
+
+        private static void Commando_StickyGrenade_StickyGrenadeExplodeState_Fire_ReplaceExplodeChainRadius(ILContext il)
+        {
+            ILCursor c = new ILCursor(il);
+
+            if (c.TryGotoNext(MoveType.Before,
+                              x => x.MatchCallOrCallvirt<SabotageProjectileController>(nameof(SabotageProjectileController.KillAllProjectilesOfComboAndAttacker)))
+                && c.TryGotoPrev(MoveType.After, x => x.MatchLdsfld(typeof(EntityStates.Commando.StickyGrenade.StickyGrenadeExplodeState), nameof(EntityStates.Commando.StickyGrenade.StickyGrenadeExplodeState.blastRadius))))
+            {
+                emitGetEntityStateAttackerBody(c);
+                c.EmitDelegate<Func<float, CharacterBody, float>>(GetExplosionRadius);
+            }
+            else
+            {
+                Log.PatchError(il, "Failed to find patch location");
+            }
+        }
+
+        private static void Commando_StickyGrenade_StickyGrenadeExplodeState_Fire_ReplaceEffectRadius(ILContext il)
+        {
+            ILCursor c = new ILCursor(il);
+
+            ILLabel afterSpawnExplosionEffectLabel = null;
+            if (!c.TryGotoNext(MoveType.AfterLabel,
+                               x => x.MatchLdsfld<EntityStates.Commando.StickyGrenade.StickyGrenadeExplodeState>(nameof(EntityStates.Commando.StickyGrenade.StickyGrenadeExplodeState.explosionEffectPrefab)),
+                               x => x.MatchImplicitConversion<UnityEngine.Object, bool>(),
+                               x => x.MatchBrfalse(out afterSpawnExplosionEffectLabel)))
+            {
+                Log.PatchError(il, "Failed to find patch location");
+                return;
+            }
+
+            c.Emit(OpCodes.Ldarg_0);
+            c.EmitDelegate<Func<EntityStates.Commando.StickyGrenade.StickyGrenadeExplodeState, bool>>(trySpawnEffectScaled);
+            c.Emit(OpCodes.Brtrue, afterSpawnExplosionEffectLabel);
+
+            static bool trySpawnEffectScaled(EntityStates.Commando.StickyGrenade.StickyGrenadeExplodeState explodeState)
+            {
+                if (!_commandoSabotageExplosionScalingFixPrefab)
+                    return false;
+
+                CharacterBody attackerBody = entityStateGetAttackerBody(explodeState);
+                if (!isScaledExplosion(EntityStates.Commando.StickyGrenade.StickyGrenadeExplodeState.blastRadius, attackerBody))
+                    return false;
+
+                EffectManager.SpawnEffect(_commandoSabotageExplosionScalingFixPrefab, new EffectData
+                {
+                    origin = explodeState.transform.position,
+                    rotation = Util.QuaternionSafeLookRotation(explodeState.direction),
+                    scale = GetExplosionRadius(EntityStates.Commando.StickyGrenade.StickyGrenadeExplodeState.blastRadius, attackerBody)
+                }, true);
+
+                return true;
+            }
+        }
+
+        private static void Enforcer_ShieldLeap_UpdateIndicator_ReplaceRadius(On.EntityStates.Enforcer.ShieldLeap.orig_UpdateIndicator orig, EntityStates.Enforcer.ShieldLeap self)
+        {
+            orig(self);
+
+            if (self.indicatorInstance)
+            {
+                self.indicatorInstance.transform.localScale = Vector3.one * GetExplosionRadius(self.indicatorRadius, self.characterBody);
+            }
+        }
+
+        private static void Enforcer_ShieldSlamImpact_OnEnter_ReplaceRadius(ILContext il)
+        {
+            if (!simpleBlastAttackRadiusManipulator(il, emitGetEntityStateAttackerBody))
+            {
+                return;
+            }
+
+            ILCursor c = new ILCursor(il);
+
+            ILLabel afterSpawnSlamEffectLabel = null;
+            if (!c.TryFindNext(out ILCursor[] foundCursors,
+                               x => x.MatchLdfld<EntityStates.Enforcer.ShieldSlamImpact>(nameof(EntityStates.Enforcer.ShieldSlamImpact.slamEffectPrefab)),
+                               x => x.MatchBrfalse(out afterSpawnSlamEffectLabel)))
+            {
+                Log.PatchError(il, "Failed to find patch location");
+                return;
+            }
+
+            c.Goto(foundCursors[^1].Next, MoveType.After);
+
+            c.Emit(OpCodes.Ldarg_0);
+            c.EmitDelegate<Func<EntityStates.Enforcer.ShieldSlamImpact, bool>>(trySpawnEffectScaled);
+            c.Emit(OpCodes.Brtrue, afterSpawnSlamEffectLabel);
+
+            static bool trySpawnEffectScaled(EntityStates.Enforcer.ShieldSlamImpact slamImpactState)
+            {
+                if (!_enforcerLeapImpactScalingFixPrefab)
+                    return false;
+
+                CharacterBody attackerBody = slamImpactState.characterBody;
+                if (!isScaledExplosion(slamImpactState.slamRadius, attackerBody))
+                    return false;
+
+                EffectManager.SpawnEffect(_enforcerLeapImpactScalingFixPrefab, new EffectData
+                {
+                    origin = slamImpactState.crashPoint,
+                    rotation = Quaternion.identity,
+                    scale = GetExplosionRadius(slamImpactState.slamRadius, attackerBody)
+                }, false);
+
+                return true;
+            }
+        }
+
+        private static float BigmanController_GetCurrentSize_ReplaceRadius(On.RoR2.Items.BigmanController.orig_GetCurrentSize orig, BigmanController self, float yVelocity)
+        {
+            return GetExplosionRadius(orig(self, yVelocity), self.body);
+        }
+
+        private static void Acolyte_FinishReturn_OnEnter(On.EntityStates.Acolyte.FinishReturn.orig_OnEnter orig, EntityStates.Acolyte.FinishReturn self)
+        {
+            self.stunRadius = GetExplosionRadius(self.stunRadius, self.characterBody);
+
+            orig(self);
+        }
+
+        private static void Acolyte_TransformBackpack_OnEnter(On.EntityStates.Acolyte.TransformBackpack.orig_OnEnter orig, EntityStates.Acolyte.TransformBackpack self)
+        {
+            self.stunRadius = GetExplosionRadius(self.stunRadius, self.characterBody);
+
+            orig(self);
+        }
+
+        private static void LilReaper_SpawnState_OnEnter_ReplaceStunRadius(On.EntityStates.LilReaper.SpawnState.orig_OnEnter orig, EntityStates.LilReaper.SpawnState self)
+        {
+            self.stunRadius = GetExplosionRadius(self.stunRadius, self.characterBody);
+
+            orig(self);
+        }
+
+        private static void LilReaper_SpawnState_OnEnter_ReplaceSpawnEffectRadius(ILContext il)
+        {
+            ILCursor c = new ILCursor(il);
+
+            ILLabel afterCreateSpawnEffectLabel = null;
+            if (!c.TryFindNext(out ILCursor[] foundCursors,
+                               x => x.MatchLdsfld<EntityStates.LilReaper.SpawnState>(nameof(EntityStates.LilReaper.SpawnState.effectPrefab)),
+                               x => x.MatchBrfalse(out afterCreateSpawnEffectLabel)))
+            {
+                Log.PatchError(il, "Failed to find patch location");
+                return;
+            }
+
+            c.Goto(foundCursors[0].Next, MoveType.Before);
+
+            int effectPrefabPatchCount = 0;
+
+            while (c.TryGotoNext(MoveType.After,
+                                 x => x.MatchLdsfld<EntityStates.LilReaper.SpawnState>(nameof(EntityStates.LilReaper.SpawnState.effectPrefab)),
+                                 x => x.MatchCallOrCallvirt<EntityStateGameObject>("get_" + nameof(EntityStateGameObject.gameObject)))
+                && c.IsBefore(afterCreateSpawnEffectLabel.Target))
+            {
+                c.Emit(OpCodes.Ldarg_0);
+                c.EmitDelegate<Func<GameObject, EntityStates.LilReaper.SpawnState, GameObject>>(getEffectPrefab);
+
+                static GameObject getEffectPrefab(GameObject effectPrefab, EntityStates.LilReaper.SpawnState spawnState)
+                {
+                    if (_lilReaperSpawnVFXScalingFixPrefab)
+                    {
+                        effectPrefab = _lilReaperSpawnVFXScalingFixPrefab;
+                    }
+
+                    return effectPrefab;
+                }
+
+                effectPrefabPatchCount++;
+            }
+
+            if (effectPrefabPatchCount == 0)
+            {
+                Log.PatchError(il, "Failed to find effectPrefab instantiation");
+            }
+            else
+            {
+                Log.Debug($"Found {effectPrefabPatchCount} effectPrefab instantiation patch location(s)");
+            }
+
+            c.Goto(foundCursors[0].Next, MoveType.Before);
+
+            if (c.TryGotoNext(MoveType.After,
+                              x => x.MatchStfld<EntityStates.LilReaper.SpawnState>(nameof(EntityStates.LilReaper.SpawnState.effectInstance)))
+                && c.IsBefore(afterCreateSpawnEffectLabel.Target))
+            {
+                c.Emit(OpCodes.Ldarg_0);
+                c.EmitDelegate<Action<EntityStates.LilReaper.SpawnState>>(setSpawnEffectScale);
+
+                static void setSpawnEffectScale(EntityStates.LilReaper.SpawnState spawnState)
+                {
+                    if (spawnState.effectInstance)
+                    {
+                        spawnState.effectInstance.transform.localScale = Vector3.one * spawnState.stunRadius;
+                    }
+                }
+            }
+        }
+
+        private static void LilReaper_AimSoulStorm_UpdateAreaIndicator_ReplaceRadius(On.EntityStates.LilReaper.Weapon.AimSoulStorm.orig_UpdateAreaIndicator orig, EntityStates.LilReaper.Weapon.AimSoulStorm self)
+        {
+            orig(self);
+
+            if (self.areaIndicatorInstance)
+            {
+                self.areaIndicatorInstance.transform.localScale = Vector3.one * GetExplosionRadius(EntityStates.LilReaper.Weapon.AimSoulStorm.radius, self.characterBody);
+            }
+        }
+
+        private static void Drone_CommandCleanup_CommandCleanup_FixedUpdate_UpdateIndicatorRadius(On.EntityStates.Drone.Command.CommandCleanup.orig_FixedUpdate orig, EntityStates.Drone.Command.CommandCleanup self)
+        {
+            orig(self);
+
+            if (self.effectInstance)
+            {
+                self.effectInstance.transform.localScale = Vector3.one * GetExplosionRadius(self.radius, self.GetAttackerBody());
+            }
+        }
+
+        private static void WarpGateVehicleController_UpdateVisuals_ReplaceIndicatorRadius(On.RoR2.WarpGateVehicleController.orig_UpdateVisuals orig, WarpGateVehicleController self)
+        {
+            orig(self);
+
+            if (self.currentEndPointScalar)
+            {
+                self.currentEndPointScalar.localScale = Vector3.one * GetExplosionRadius(self.blastRadius, self.currentPassenger.body);
+            }
+        }
+
+        private static void WarpGateVehicleController_OnPassengerExit_ReplaceEffectRadius(ILContext il)
+        {
+            ILCursor c = new ILCursor(il);
+
+            ILLabel afterSpawnTeleportEffectLabel = null;
+            if (!c.TryFindNext(out ILCursor[] foundCursors,
+                               x => x.MatchLdfld<WarpGateVehicleController>(nameof(WarpGateVehicleController.teleportEffectPrefab)),
+                               x => x.MatchBrfalse(out afterSpawnTeleportEffectLabel)))
+            {
+                Log.PatchError(il, "Failed to find patch location");
+                return;
+            }
+
+            c.Goto(foundCursors[1].Next, MoveType.After);
+
+            c.Emit(OpCodes.Ldarg_0);
+            c.EmitDelegate<Func<WarpGateVehicleController, bool>>(trySpawnScaledEffect);
+            c.Emit(OpCodes.Brtrue, afterSpawnTeleportEffectLabel);
+
+            static bool trySpawnScaledEffect(WarpGateVehicleController warpGateVehicleController)
+            {
+                if (!_warpGateTeleportEffectScalingFixPrefab)
+                {
+                    return false;
+                }
+
+                if (!isScaledExplosion(warpGateVehicleController.blastRadius, warpGateVehicleController.currentPassenger.body))
+                {
+                    Log.Debug($"Warp gate explosion from {warpGateVehicleController.currentPassenger.body} is not scaled");
+                    return false;
+                }
+
+                float blastRadius = GetExplosionRadius(warpGateVehicleController.blastRadius, warpGateVehicleController.currentPassenger.body);
+
+                Log.Debug($"Warp gate explosion from {warpGateVehicleController.currentPassenger.body} is scaled ({blastRadius / warpGateVehicleController.blastRadius}x)");
+
+                EffectManager.SpawnEffect(_warpGateTeleportEffectScalingFixPrefab, new EffectData
+                {
+                    origin = warpGateVehicleController.transform.position,
+                    scale = blastRadius,
+                }, true);
+
+                EffectManager.SpawnEffect(_warpGateTeleportEffectScalingFixPrefab, new EffectData
+                {
+                    origin = warpGateVehicleController.targetPositionAuthority,
+                    scale = blastRadius,
+                }, true);
+
+                return true;
+            }
+        }
+
         private static ILContext.Manipulator groupManipulators(params ILContext.Manipulator[] manipulators)
         {
             return il =>
@@ -2354,7 +2784,8 @@ namespace ItemQualities.Items
             c.EmitDelegate<Func<EntityState, CharacterBody>>(entityStateGetAttackerBody);
         }
 
-        private static T tryGetAsComponent<T>(Component component) where T : Component
+        private static T tryGetAsComponent<T>(Component component)
+            where T : Component
         {
             if (component)
             {

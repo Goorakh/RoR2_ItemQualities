@@ -43,6 +43,7 @@
         "R2API.Dot.dll",
         "R2API.Items.dll",
         "R2API.Networking.dll",
+        "R2API.StringSerializerExtensions.dll",
         "MMHOOK_RoR2.dll",
         "Newtonsoft.Json.dll",
         "AK.Wwise.Unity.MonoBehaviour.dll",

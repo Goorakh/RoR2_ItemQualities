@@ -23,6 +23,11 @@ namespace ItemQualities.ContentManagement
                         tryFixProjectileEffectPrefab(ref projectileImpactExplosion.impactEffect, projectileImpactExplosion.blastRadius);
                     }
 
+                    if (projectilePrefab.TryGetComponent(out AcolyteJavelinProjectile acolyteJavelinProjectile))
+                    {
+                        tryFixProjectileEffectPrefab(ref acolyteJavelinProjectile.explosionEffect, acolyteJavelinProjectile.blastRadius);
+                    }
+                    
                     void tryFixProjectileEffectPrefab(ref GameObject effectPrefab, float defaultRadius)
                     {
                         if (!effectPrefab || !effectPrefab.TryGetComponent(out EffectComponent effectComponent) || effectComponent.applyScale)

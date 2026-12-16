@@ -1,5 +1,6 @@
 ﻿using ItemQualities.Utilities.Extensions;
 using RoR2.AddressableAssets;
+using RoR2.AsyncManagement;
 using RoR2.ContentManagement;
 using System;
 using System.Collections;
@@ -17,25 +18,29 @@ namespace ItemQualities.Utilities
         private static readonly Dictionary<Type, AssetAsyncReferenceManagerInstance> _assetAsyncReferenceManagerCache = new Dictionary<Type, AssetAsyncReferenceManagerInstance>();
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static AsyncOperationHandle<T> LoadTempAssetAsync<T>(string assetKey) where T : UnityEngine.Object
+        public static AsyncOperationHandle<T> LoadTempAssetAsync<T>(string assetKey)
+            where T : UnityEngine.Object
         {
             return AssetAsyncReferenceManager<T>.LoadAsset(assetKey, AsyncReferenceHandleUnloadType.Preload);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static AsyncOperationHandle<T> LoadTempAssetAsync<T>(AssetReferenceT<T> assetReference) where T : UnityEngine.Object
+        public static AsyncOperationHandle<T> LoadTempAssetAsync<T>(AssetReferenceT<T> assetReference)
+            where T : UnityEngine.Object
         {
             return AssetAsyncReferenceManager<T>.LoadAsset(assetReference, AsyncReferenceHandleUnloadType.Preload);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static AsyncOperationHandle<T> LoadAssetAsync<T>(string assetKey, AsyncReferenceHandleUnloadType unloadType = AsyncReferenceHandleUnloadType.AtWill) where T : UnityEngine.Object
+        public static AsyncOperationHandle<T> LoadAssetAsync<T>(string assetKey, AsyncReferenceHandleUnloadType unloadType = AsyncReferenceHandleUnloadType.AtWill)
+            where T : UnityEngine.Object
         {
             return AssetAsyncReferenceManager<T>.LoadAsset(assetKey, unloadType);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static AsyncOperationHandle<T> LoadAssetAsync<T>(AssetReferenceT<T> assetReference, AsyncReferenceHandleUnloadType unloadType = AsyncReferenceHandleUnloadType.AtWill) where T : UnityEngine.Object
+        public static AsyncOperationHandle<T> LoadAssetAsync<T>(AssetReferenceT<T> assetReference, AsyncReferenceHandleUnloadType unloadType = AsyncReferenceHandleUnloadType.AtWill)
+            where T : UnityEngine.Object
         {
             return AssetAsyncReferenceManager<T>.LoadAsset(assetReference, unloadType);
         }
@@ -70,11 +75,41 @@ namespace ItemQualities.Utilities
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static IEnumerator LoadTempAssetOrDirectReferenceAsync<TProgress>(EntityStateGameObject entityStateGameObject, TProgress progressReceiver, CoroutineResult<GameObject> result)
+            where TProgress : IProgress<float>
+        {
+            return LoadAssetOrDirectReferenceAsync(entityStateGameObject.addressableReference, entityStateGameObject.directReference, progressReceiver, result, AsyncReferenceHandleUnloadType.Preload);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static IEnumerator LoadTempAssetOrDirectReferenceAsync<TAsset, TProgress>(AssetOrDirectReference<TAsset> assetOrDirectReference, TProgress progressReceiver, CoroutineResult<TAsset> result)
+            where TAsset : UnityEngine.Object
+            where TProgress : IProgress<float>
+        {
+            return LoadAssetOrDirectReferenceAsync(assetOrDirectReference.address, assetOrDirectReference.directRef, progressReceiver, result, AsyncReferenceHandleUnloadType.Preload);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static IEnumerator LoadTempAssetOrDirectReferenceAsync<TAsset, TProgress>(AssetReferenceT<TAsset> assetReference, TAsset directReference, TProgress progressReceiver, CoroutineResult<TAsset> result)
             where TAsset : UnityEngine.Object
             where TProgress : IProgress<float>
         {
             return LoadAssetOrDirectReferenceAsync(assetReference, directReference, progressReceiver, result, AsyncReferenceHandleUnloadType.Preload);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static IEnumerator LoadAssetOrDirectReferenceAsync<TProgress>(EntityStateGameObject entityStateGameObject, TProgress progressReceiver, CoroutineResult<GameObject> result, AsyncReferenceHandleUnloadType unloadType = AsyncReferenceHandleUnloadType.AtWill)
+            where TProgress : IProgress<float>
+        {
+            return LoadAssetOrDirectReferenceAsync(entityStateGameObject.addressableReference, entityStateGameObject.directReference, progressReceiver, result, unloadType);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static IEnumerator LoadAssetOrDirectReferenceAsync<TAsset, TProgress>(AssetOrDirectReference<TAsset> assetOrDirectReference, TProgress progressReceiver, CoroutineResult<TAsset> result, AsyncReferenceHandleUnloadType unloadType = AsyncReferenceHandleUnloadType.AtWill)
+            where TAsset : UnityEngine.Object
+            where TProgress : IProgress<float>
+        {
+            return LoadAssetOrDirectReferenceAsync(assetOrDirectReference.address, assetOrDirectReference.directRef, progressReceiver, result, unloadType);
         }
 
         public static IEnumerator LoadAssetOrDirectReferenceAsync<TAsset, TProgress>(AssetReferenceT<TAsset> assetReference, TAsset directReference, TProgress progressReceiver, CoroutineResult<TAsset> result, AsyncReferenceHandleUnloadType unloadType = AsyncReferenceHandleUnloadType.AtWill)
