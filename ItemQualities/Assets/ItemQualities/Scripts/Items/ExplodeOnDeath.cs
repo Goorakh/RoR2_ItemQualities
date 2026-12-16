@@ -132,6 +132,12 @@ namespace ItemQualities.Items
         #region EffectScaleFix
         private class EffectScaleFixContext
         {
+            public static readonly EffectScaleFixContext instance = new EffectScaleFixContext();
+
+            protected EffectScaleFixContext()
+            {
+            }
+
             public bool ExpectType<TContext>(out TContext context)
             {
                 if (this is TContext tContext)
@@ -389,6 +395,49 @@ namespace ItemQualities.Items
                 where TOutputC : IEffectScaleFixOutput<TResult>
             {
                 return Combine(Combine(outputA, outputB), outputC);
+            }
+        }
+
+        private interface IEffectScaleFixBaseRadiusProvider
+        {
+            bool TryGetBaseRadius(EffectScaleFixContext context, out float baseRadius);
+        }
+
+        private readonly struct EffectScaleFixEntityStateFieldBaseRadiusProvider : IEffectScaleFixBaseRadiusProvider
+        {
+            private readonly string fieldName;
+
+            public EffectScaleFixEntityStateFieldBaseRadiusProvider(string fieldName)
+            {
+                this.fieldName = fieldName;
+            }
+
+            public readonly bool TryGetBaseRadius(EffectScaleFixContext context, out float baseRadius)
+            {
+                if (context.ExpectType(out EntityStateEffectScaleFixContext entityStateContext) &&
+                    entityStateContext.entityStateConfiguration.TryGetFieldValue(fieldName, out baseRadius))
+                {
+                    return true;
+                }
+
+                baseRadius = default;
+                return false;
+            }
+        }
+
+        private readonly struct EffectScaleFixConstantBaseRadiusProvider : IEffectScaleFixBaseRadiusProvider
+        {
+            private readonly float baseRadius;
+
+            public EffectScaleFixConstantBaseRadiusProvider(float baseRadius)
+            {
+                this.baseRadius = baseRadius;
+        }
+
+            public readonly bool TryGetBaseRadius(EffectScaleFixContext context, out float baseRadius)
+            {
+                baseRadius = this.baseRadius;
+                return true;
             }
         }
         #endregion
@@ -822,8 +871,9 @@ namespace ItemQualities.Items
 
             coroutine.AddProgressCoroutine(warpGateTeleportEffectScaleFixAsync);
 
-            static IEnumerator simplePrefabEffectScaleFixAsync<TProgress, TPipelineFixProvider, TPipelineOutputHandler, TPipelineResult>(string effectAssetGuid, float baseRadius, EffectScaleFixPipeline<TPipelineFixProvider, TPipelineOutputHandler, TPipelineResult> pipeline, TProgress progressReceiver)
+            static IEnumerator simplePrefabEffectScaleFixAsync<TProgress, TBaseRadiusProvider, TPipelineFixProvider, TPipelineOutputHandler, TPipelineResult>(string effectAssetGuid, TBaseRadiusProvider baseRadiusProvider, EffectScaleFixPipeline<TPipelineFixProvider, TPipelineOutputHandler, TPipelineResult> pipeline, TProgress progressReceiver)
                 where TProgress : IProgress<float>
+                where TBaseRadiusProvider : IEffectScaleFixBaseRadiusProvider
                 where TPipelineFixProvider : IEffectScaleFixProvider<TPipelineResult>
                 where TPipelineOutputHandler : IEffectScaleFixOutput<TPipelineResult>
             {
@@ -834,11 +884,19 @@ namespace ItemQualities.Items
                 if (!effectPrefabLoad.AssertLoaded())
                     yield break;
 
-                pipeline.Run(effectPrefabLoad.Result, baseRadius, null);
+                EffectScaleFixContext context = EffectScaleFixContext.instance;
+
+                if (!baseRadiusProvider.TryGetBaseRadius(context, out float baseRadius))
+                {
+                    yield break;
             }
 
-            static IEnumerator simpleEntityStateEffectScaleFixAsync<TProgress, TPipelineFixProvider, TPipelineOutputHandler, TPipelineResult>(string stateConfigAssetGuid, string baseRadiusFieldName, string effectPrefabFieldName, EffectScaleFixPipeline<TPipelineFixProvider, TPipelineOutputHandler, TPipelineResult> pipeline, TProgress progressReceiver)
+                pipeline.Run(effectPrefabLoad.Result, baseRadius, context);
+            }
+
+            static IEnumerator simpleEntityStateEffectScaleFixAsync<TProgress, TBaseRadiusProvider, TPipelineFixProvider, TPipelineOutputHandler, TPipelineResult>(string stateConfigAssetGuid, TBaseRadiusProvider baseRadiusProvider, string effectPrefabFieldName, EffectScaleFixPipeline<TPipelineFixProvider, TPipelineOutputHandler, TPipelineResult> pipeline, TProgress progressReceiver)
                 where TProgress : IProgress<float>
+                where TBaseRadiusProvider : IEffectScaleFixBaseRadiusProvider
                 where TPipelineFixProvider : IEffectScaleFixProvider<TPipelineResult>
                 where TPipelineOutputHandler : IEffectScaleFixOutput<TPipelineResult>
             {
@@ -855,9 +913,10 @@ namespace ItemQualities.Items
                     yield break;
                 }
 
-                if (!entityStateConfigLoad.Result.TryGetFieldValue(baseRadiusFieldName, out float baseRadius))
+                EntityStateEffectScaleFixContext context = new EntityStateEffectScaleFixContext(entityStateConfigLoad.Result, effectPrefabFieldName);
+
+                if (!baseRadiusProvider.TryGetBaseRadius(context, out float baseRadius))
                 {
-                    Log.Error($"Failed to find field '{baseRadiusFieldName}' in {entityStateConfigLoad.Result}");
                     yield break;
                 }
 
@@ -908,7 +967,7 @@ namespace ItemQualities.Items
 
                 if (effectPrefab)
                 {
-                    pipeline.Run(effectPrefab, baseRadius, new EntityStateEffectScaleFixContext(entityStateConfigLoad.Result, effectPrefabFieldName));
+                    pipeline.Run(effectPrefab, baseRadius, context);
                 }
                 else
                 {
@@ -918,7 +977,7 @@ namespace ItemQualities.Items
 
             coroutine.AddProgressCoroutine(
                 simplePrefabEffectScaleFixAsync, RoR2_Base_Lightning.LightningStrikeImpact_prefab,
-                LightningStrikeOrbRadius,
+                new EffectScaleFixConstantBaseRadiusProvider(LightningStrikeOrbRadius),
                 EffectScaleFixPipelineFactory<EffectDef>.Create(
                     new CachedEffectDefScaleFixProvider(),
                     EffectScaleFixTransformerFactory.EffectDefToPrefab(
@@ -926,7 +985,7 @@ namespace ItemQualities.Items
 
             coroutine.AddProgressCoroutine(
                 simplePrefabEffectScaleFixAsync, RoR2_Base_LightningStrikeOnHit.SimpleLightningStrikeImpact_prefab,
-                SimpleLightningStrikeOrbRadius,
+                new EffectScaleFixConstantBaseRadiusProvider(SimpleLightningStrikeOrbRadius),
                 EffectScaleFixPipelineFactory<EffectDef>.Create(
                     new CachedEffectDefScaleFixProvider(),
                     EffectScaleFixTransformerFactory.EffectDefToPrefab(
@@ -934,7 +993,7 @@ namespace ItemQualities.Items
 
             coroutine.AddProgressCoroutine(
                 simpleEntityStateEffectScaleFixAsync, RoR2_Base_Bandit2.EntityStates_Bandit2_StealthMode_asset,
-                nameof(EntityStates.Bandit2.StealthMode.blastAttackRadius),
+                new EffectScaleFixEntityStateFieldBaseRadiusProvider(nameof(EntityStates.Bandit2.StealthMode.blastAttackRadius)),
                 nameof(EntityStates.Bandit2.StealthMode.smokeBombEffectPrefab),
                 EffectScaleFixPipelineFactory<EffectDef>.Create(
                     new CachedEffectDefScaleFixProvider(),
@@ -943,7 +1002,7 @@ namespace ItemQualities.Items
 
             coroutine.AddProgressCoroutine(
                 simpleEntityStateEffectScaleFixAsync, RoR2_Base_Brother.EntityStates_BrotherMonster_FistSlam_asset,
-                nameof(EntityStates.BrotherMonster.FistSlam.radius),
+                new EffectScaleFixEntityStateFieldBaseRadiusProvider(nameof(EntityStates.BrotherMonster.FistSlam.radius)),
                 nameof(EntityStates.BrotherMonster.FistSlam.slamImpactEffect),
                 EffectScaleFixPipelineFactory<EffectDef>.Create(
                     new CachedEffectDefScaleFixProvider(),
@@ -952,7 +1011,7 @@ namespace ItemQualities.Items
 
             coroutine.AddProgressCoroutine(
                 simpleEntityStateEffectScaleFixAsync, RoR2_Base_Brother.EntityStates_BrotherMonster_WeaponSlam_asset,
-                nameof(EntityStates.BrotherMonster.WeaponSlam.radius),
+                new EffectScaleFixEntityStateFieldBaseRadiusProvider(nameof(EntityStates.BrotherMonster.WeaponSlam.radius)),
                 nameof(EntityStates.BrotherMonster.WeaponSlam.slamImpactEffect),
                 EffectScaleFixPipelineFactory<EffectDef>.Create(
                     new CachedEffectDefScaleFixProvider(),
@@ -961,7 +1020,7 @@ namespace ItemQualities.Items
 
             coroutine.AddProgressCoroutine(
                 simpleEntityStateEffectScaleFixAsync, RoR2_Base_Golem.EntityStates_GolemMonster_FireLaser_asset,
-                nameof(EntityStates.GolemMonster.FireLaser.blastRadius),
+                new EffectScaleFixEntityStateFieldBaseRadiusProvider(nameof(EntityStates.GolemMonster.FireLaser.blastRadius)),
                 nameof(EntityStates.GolemMonster.FireLaser.hitEffectPrefab),
                 EffectScaleFixPipelineFactory<EffectDef>.Create(
                     new CachedEffectDefScaleFixProvider(),
@@ -970,7 +1029,7 @@ namespace ItemQualities.Items
 
             coroutine.AddProgressCoroutine(
                 simpleEntityStateEffectScaleFixAsync, RoR2_DLC2_Halcyonite.EntityStates_HalcyoniteMonster_TriLaser_asset,
-                nameof(EntityStates.Halcyonite.TriLaser.blastRadius),
+                new EffectScaleFixEntityStateFieldBaseRadiusProvider(nameof(EntityStates.Halcyonite.TriLaser.blastRadius)),
                 nameof(EntityStates.Halcyonite.TriLaser.hitEffectPrefab),
                 EffectScaleFixPipelineFactory<EffectDef>.Create(
                     new CachedEffectDefScaleFixProvider(),
@@ -979,7 +1038,7 @@ namespace ItemQualities.Items
 
             coroutine.AddProgressCoroutine(
                 simpleEntityStateEffectScaleFixAsync, RoR2_Base_ImpBoss.EntityStates_ImpBossMonster_GroundPound_asset,
-                nameof(EntityStates.ImpBossMonster.GroundPound.blastAttackRadius),
+                new EffectScaleFixEntityStateFieldBaseRadiusProvider(nameof(EntityStates.ImpBossMonster.GroundPound.blastAttackRadius)),
                 nameof(EntityStates.ImpBossMonster.GroundPound.slamEffectPrefab),
                 EffectScaleFixPipelineFactory<EffectDef>.Create(
                     new CachedEffectDefScaleFixProvider(),
@@ -988,7 +1047,7 @@ namespace ItemQualities.Items
 
             coroutine.AddProgressCoroutine(
                 simpleEntityStateEffectScaleFixAsync, RoR2_Base_Mage.EntityStates_Mage_FlyUpState_asset,
-                nameof(EntityStates.Mage.FlyUpState.blastAttackRadius),
+                new EffectScaleFixEntityStateFieldBaseRadiusProvider(nameof(EntityStates.Mage.FlyUpState.blastAttackRadius)),
                 nameof(EntityStates.Mage.FlyUpState.blinkPrefab),
                 EffectScaleFixPipelineFactory<EffectDef>.Create(
                     new CachedEffectDefScaleFixProvider(),
@@ -997,7 +1056,7 @@ namespace ItemQualities.Items
 
             coroutine.AddProgressCoroutine(
                 simpleEntityStateEffectScaleFixAsync, RoR2_DLC4_Enforcer.EntityStates_Enforcer_ShieldSlamImpact_asset,
-                nameof(EntityStates.Enforcer.ShieldSlamImpact.slamRadius),
+                new EffectScaleFixEntityStateFieldBaseRadiusProvider(nameof(EntityStates.Enforcer.ShieldSlamImpact.slamRadius)),
                 nameof(EntityStates.Enforcer.ShieldSlamImpact.slamEffectPrefab),
                 EffectScaleFixPipelineFactory<EffectDef>.Create(
                     new CachedEffectDefScaleFixProvider(),
@@ -1006,7 +1065,7 @@ namespace ItemQualities.Items
 
             coroutine.AddProgressCoroutine(
                 simpleEntityStateEffectScaleFixAsync, RoR2_DLC4_LilReaper.EntityStates_LilReaper_SpawnState_asset,
-                nameof(EntityStates.LilReaper.SpawnState.stunRadius),
+                new EffectScaleFixEntityStateFieldBaseRadiusProvider(nameof(EntityStates.LilReaper.SpawnState.stunRadius)),
                 nameof(EntityStates.LilReaper.SpawnState.effectPrefab),
                 EffectScaleFixPipelineFactory<GameObject>.Create(
                     new GameObjectEffectScaleFixProvider(),
@@ -1014,7 +1073,7 @@ namespace ItemQualities.Items
 
             coroutine.AddProgressCoroutine(
                 simpleEntityStateEffectScaleFixAsync, RoR2_DLC3_Drone_Tech.EntityStates_Drone_Command_CommandCleanup_asset,
-                nameof(EntityStates.Drone.Command.CommandCleanup.radius),
+                new EffectScaleFixEntityStateFieldBaseRadiusProvider(nameof(EntityStates.Drone.Command.CommandCleanup.radius)),
                 nameof(EntityStates.Drone.Command.CommandCleanup.effectPrefab),
                 EffectScaleFixPipelineFactory<GameObject>.Create(
                     new GameObjectEffectScaleFixProvider(),
@@ -1024,7 +1083,7 @@ namespace ItemQualities.Items
             {
                 coroutine.AddProgressCoroutine(
                     simpleEntityStateEffectScaleFixAsync, damageStateGuid,
-                    nameof(EntityStates.JunkCube.Damage.DamageRadius),
+                    new EffectScaleFixEntityStateFieldBaseRadiusProvider(nameof(EntityStates.JunkCube.Damage.DamageRadius)),
                     nameof(EntityStates.JunkCube.Damage.AttackVfxPrefab),
                     EffectScaleFixPipelineFactory<EffectDef>.Create(
                         new CachedEffectDefScaleFixProvider(),
@@ -1037,7 +1096,7 @@ namespace ItemQualities.Items
 
             coroutine.AddProgressCoroutine(
                 simpleEntityStateEffectScaleFixAsync, RoR2_DLC3_Drifter.EntityStates_JunkCube_Launched_asset,
-                nameof(EntityStates.JunkCube.Launched.blastRadius),
+                new EffectScaleFixEntityStateFieldBaseRadiusProvider(nameof(EntityStates.JunkCube.Launched.blastRadius)),
                 nameof(EntityStates.JunkCube.Launched.impactEffectPrefab),
                 EffectScaleFixPipelineFactory<EffectDef>.Create(
                     new CachedEffectDefScaleFixProvider(),
@@ -1047,7 +1106,7 @@ namespace ItemQualities.Items
             {
                 coroutine.AddProgressCoroutine(
                     simpleEntityStateEffectScaleFixAsync, deathStateGuid,
-                    nameof(EntityStates.JunkCube.DeathState.explosionRadius),
+                    new EffectScaleFixEntityStateFieldBaseRadiusProvider(nameof(EntityStates.JunkCube.DeathState.explosionRadius)),
                     nameof(EntityStates.JunkCube.DeathState.explosionEffectPrefab),
                     EffectScaleFixPipelineFactory<EffectDef>.Create(
                         new CachedEffectDefScaleFixProvider(),
