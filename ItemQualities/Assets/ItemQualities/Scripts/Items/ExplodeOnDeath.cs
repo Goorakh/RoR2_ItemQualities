@@ -70,6 +70,9 @@ namespace ItemQualities.Items
         // RoR2.Orbs.SimpleLightningStrikeOrb.OnArrival
         private const float SimpleLightningStrikeOrbRadius = 3f;
 
+        // EntityStates.DefectiveUnit.Detonate.FixedUpdate
+        private const float DefectiveUnitDetonateBlastRadius = 12f;
+
         public static float GetExplosionRadius(float radius, CharacterBody attacker)
         {
             if (attacker)
@@ -1117,6 +1120,24 @@ namespace ItemQualities.Items
             addJunkCubeDeathStateScaleFix(RoR2_DLC3_Drifter.JunkCube_DeathMedium_asset);
             addJunkCubeDeathStateScaleFix(RoR2_DLC3_Drifter.JunkCube_DeathLarge_asset);
 
+            coroutine.AddProgressCoroutine(
+                simpleEntityStateEffectScaleFixAsync, RoR2_DLC3_DefectiveUnit.DefectiveUnit_Detonate_asset,
+                new EffectScaleFixConstantBaseRadiusProvider(DefectiveUnitDetonateBlastRadius),
+                nameof(EntityStates.DefectiveUnit.Detonate.chargeEffectPrefab),
+                EffectScaleFixPipelineFactory<EffectDef>.Create(
+                    new CachedEffectDefScaleFixProvider(),
+                    EffectScaleFixTransformerFactory.EffectDefToPrefab(
+                        new EffectScaleFixEntityStateFieldOutput())));
+
+            coroutine.AddProgressCoroutine(
+                simpleEntityStateEffectScaleFixAsync, RoR2_DLC3_DefectiveUnit.DefectiveUnit_Detonate_asset,
+                new EffectScaleFixConstantBaseRadiusProvider(DefectiveUnitDetonateBlastRadius),
+                nameof(EntityStates.DefectiveUnit.Detonate.detonateVFX),
+                EffectScaleFixPipelineFactory<EffectDef>.Create(
+                    new CachedEffectDefScaleFixProvider(),
+                    EffectScaleFixTransformerFactory.EffectDefToPrefab(
+                        new EffectScaleFixEntityStateFieldOutput())));
+
             return coroutine;
         }
 
@@ -1298,6 +1319,42 @@ namespace ItemQualities.Items
                 }
             });
 
+            // Invalidator projectile
+            AddressableUtil.LoadAssetAsync<GameObject>(RoR2_DLC3_DefectiveUnit.ArtilleryLandedChildProjectileGhost_prefab).OnSuccess(artilleryLandedChildProjectileGhost =>
+            {
+                using var _ = ListPool<Transform>.RentCollection(out List<Transform> indicatorTransforms);
+
+                for (int i = artilleryLandedChildProjectileGhost.transform.childCount - 1; i >= 0; i--)
+                {
+                    indicatorTransforms.Add(artilleryLandedChildProjectileGhost.transform.GetChild(i));
+                }
+
+                if (indicatorTransforms.Count > 0)
+                {
+                    if (!artilleryLandedChildProjectileGhost.TryGetComponent(out ExplosionRangeIndicatorScaler indicatorScaler))
+                    {
+                        indicatorScaler = artilleryLandedChildProjectileGhost.AddComponent<ExplosionRangeIndicatorScaler>();
+                        indicatorScaler.IndicatorTransforms = indicatorTransforms.ToArray();
+                    }
+                }
+                else
+                {
+                    Log.Warning($"Failed to find indicator transforms for {artilleryLandedChildProjectileGhost}");
+                }
+            });
+
+            AddressableUtil.LoadAssetAsync<GameObject>(RoR2_DLC1_ClayGrenadier.ClayGrenadierMortarProjectile_prefab).OnSuccess(mortarProjectilePrefab =>
+            {
+                if (mortarProjectilePrefab.transform.ExpectChild("Expander", out Transform expanderTransform))
+                {
+                    if (!mortarProjectilePrefab.TryGetComponent(out ExplosionRangeIndicatorScaler indicatorScaler))
+                    {
+                        indicatorScaler = mortarProjectilePrefab.AddComponent<ExplosionRangeIndicatorScaler>();
+                        indicatorScaler.IndicatorTransforms = new Transform[] { expanderTransform };
+                    }
+                }
+            });
+
             IL.EntityStates.Chef.RolyPoly.GearShift += getVisualBlastAttackRadiusManipulator(emitGetEntityStateAttackerBody, false);
 
             IL.EntityStates.Chef.YesChef.OnEnter += getSimpleEffectDataScaleManipulator(emitGetEntityStateAttackerBody);
@@ -1437,6 +1494,9 @@ namespace ItemQualities.Items
             IL.RoR2.WarpGateVehicleController.DoBlastAttackAuthority += getSimpleBlastAttackRadiusManipulator(emitGetVehicleSeatPassengerBody);
             On.RoR2.WarpGateVehicleController.UpdateVisuals += WarpGateVehicleController_UpdateVisuals_ReplaceIndicatorRadius;
             IL.RoR2.WarpGateVehicleController.OnPassengerExit += WarpGateVehicleController_OnPassengerExit_ReplaceEffectRadius;
+
+            IL.EntityStates.DefectiveUnit.Detonate.FixedUpdate += groupManipulators(getSimpleBlastAttackRadiusManipulator(emitGetEntityStateAttackerBody), DefectiveUnit_Detonate_SetEffectDataScale);
+            IL.EntityStates.DefectiveUnit.Detonate.OnEnter += DefectiveUnit_Detonate_SetEffectDataScale;
 
             EntityStatePatcher.AddPatcher(new EntityStatePatcher.PatcherInfo("ExplodeOnDeath", getVisualBlastAttackRadiusManipulator(emitGetEntityStateAttackerBody))
             {
@@ -2766,6 +2826,37 @@ namespace ItemQualities.Items
                 }, true);
 
                 return true;
+            }
+        }
+
+        private static void DefectiveUnit_Detonate_SetEffectDataScale(ILContext il)
+        {
+            ILCursor c = new ILCursor(il);
+
+            int patchCount = 0;
+
+            while (c.TryGotoNext(MoveType.After,
+                                 x => x.MatchNewobj<EffectData>()))
+            {
+                c.Emit(OpCodes.Dup);
+                c.Emit(OpCodes.Ldarg_0);
+                c.EmitDelegate<Action<EffectData, EntityStates.DefectiveUnit.Detonate>>(setScale);
+
+                static void setScale(EffectData effectData, EntityStates.DefectiveUnit.Detonate detonateState)
+                {
+                    effectData.scale = GetExplosionRadius(DefectiveUnitDetonateBlastRadius, detonateState.characterBody);
+                }
+
+                patchCount++;
+            }
+
+            if (patchCount == 0)
+            {
+                Log.PatchError(il, "Failed to find patch location");
+            }
+            else
+            {
+                Log.Debug($"[{il.Method.FullName}] Found {patchCount} patch location(s)");
             }
         }
 
