@@ -4,6 +4,7 @@ using RoR2;
 using RoR2.ContentManagement;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using UnityEngine;
 
 namespace ItemQualities
@@ -38,8 +39,17 @@ namespace ItemQualities
 
         public static EffectDef GetOrCreateFixedScalingCopy(GameObject effectPrefab, float defaultRadius)
         {
-            if (!effectPrefab || !effectPrefab.TryGetComponent(out EffectComponent effectComponent) || effectComponent.applyScale)
+            if (!effectPrefab || !effectPrefab.TryGetComponent(out EffectComponent effectComponent))
+            {
+                Log.Warning($"Null or invalid effect prefab {effectPrefab}, cannot create fixed scaling copy. {new StackTrace()}");
                 return null;
+            }
+
+            if (effectComponent.applyScale)
+            {
+                Log.Debug($"Effect prefab {effectPrefab} already has scaling applied, nothing to do. {new StackTrace()}");
+                return null;
+            }
 
             if (_contentLock)
             {

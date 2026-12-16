@@ -105,6 +105,24 @@ namespace ItemQualities.Utilities.Extensions
             parallelProgressCoroutine.Add(coroutine(arg, progressReceiver), progressReceiver);
         }
 
+        public static void AddProgressCoroutine<TArg0, TArg1>(this ParallelProgressCoroutine parallelProgressCoroutine, Func<TArg0, TArg1, ReadableProgress<float>, IEnumerator> coroutine, TArg0 arg0, TArg1 arg1)
+        {
+            ReadableProgress<float> progressReceiver = new ReadableProgress<float>();
+            parallelProgressCoroutine.Add(coroutine(arg0, arg1, progressReceiver), progressReceiver);
+        }
+
+        public static void AddProgressCoroutine<TArg0, TArg1, TArg2>(this ParallelProgressCoroutine parallelProgressCoroutine, Func<TArg0, TArg1, TArg2, ReadableProgress<float>, IEnumerator> coroutine, TArg0 arg0, TArg1 arg1, TArg2 arg2)
+        {
+            ReadableProgress<float> progressReceiver = new ReadableProgress<float>();
+            parallelProgressCoroutine.Add(coroutine(arg0, arg1, arg2, progressReceiver), progressReceiver);
+        }
+
+        public static void AddProgressCoroutine<TArg0, TArg1, TArg2, TArg3>(this ParallelProgressCoroutine parallelProgressCoroutine, Func<TArg0, TArg1, TArg2, TArg3, ReadableProgress<float>, IEnumerator> coroutine, TArg0 arg0, TArg1 arg1, TArg2 arg2, TArg3 arg3)
+        {
+            ReadableProgress<float> progressReceiver = new ReadableProgress<float>();
+            parallelProgressCoroutine.Add(coroutine(arg0, arg1, arg2, arg3, progressReceiver), progressReceiver);
+        }
+
         public static void Add(this ParallelProgressCoroutine parallelProgressCoroutine, AsyncOperation asyncOperation)
         {
             ReadableProgress<float> progressReceiver = new ReadableProgress<float>();

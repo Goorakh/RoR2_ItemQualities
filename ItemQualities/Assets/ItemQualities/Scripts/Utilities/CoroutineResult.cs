@@ -2,7 +2,7 @@
 
 namespace ItemQualities.Utilities
 {
-    internal class CoroutineResult<T>
+    internal sealed class CoroutineResult<T>
     {
         public T Value;
 
