@@ -137,10 +137,27 @@ namespace ItemQualities
 
         private void onPulseHitAuthority(CharacterBody body)
         {
-            if (body.characterMotor && body.characterMotor.isGrounded)
+            if (isBodyGrounded(body))
             {
                 body.AddTimedBuffAuthority(pulseBuff.buffIndex, pulseBuffDuration);
             }
+        }
+
+        private static bool isBodyGrounded(CharacterBody body)
+        {
+            if (body.characterMotor)
+            {
+                // If its a character motor, don't do any additional collision overlap changes, jumping always being safe feels better.
+                return body.characterMotor.isGrounded;
+            }
+
+            // For bodies without a motor, check if they're near the ground
+            if (Util.CharacterRaycast(body.gameObject, new Ray(body.corePosition, Vector3.down), out _, Mathf.Max(1f, body.radius + 0.1f), LayerIndex.world.mask, QueryTriggerInteraction.Ignore))
+            {
+                return true;
+            }
+
+            return false;
         }
 
 #if UNITY_EDITOR
