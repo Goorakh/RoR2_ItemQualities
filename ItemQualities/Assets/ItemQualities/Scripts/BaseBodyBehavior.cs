@@ -129,7 +129,7 @@ namespace ItemQualities
             OnDisable();
         }
 
-        private void staticFixedUpdate()
+        private static void staticFixedUpdate()
         {
             float deltaTime = Time.fixedDeltaTime;
 
