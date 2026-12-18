@@ -140,7 +140,14 @@ namespace ItemQualities
 
             AsyncOperationHandle assetLoadHandle = AddressableUtil.LoadAssetAsync(componentFieldAssignment.AssetReference, assetType);
 
+            if (progressReceiver != null)
+            {
             yield return assetLoadHandle.AsProgressCoroutine(progressReceiver);
+            }
+            else
+            {
+                yield return assetLoadHandle;
+            }
 
             if (assetLoadHandle.AssertLoaded($"{componentFieldAssignment.AssetReference.RuntimeKey} for {componentFieldAssignment.FieldName} on component {componentFieldAssignment.TargetObject}"))
             {
