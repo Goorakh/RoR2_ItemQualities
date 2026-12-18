@@ -31,6 +31,7 @@ namespace ItemQualities
 
         private void Awake()
         {
+#if UNITY_EDITOR
             if (!_hasLoaded)
             {
                 Log.Warning($"{Util.GetGameObjectHierarchyName(gameObject)}: Addressable references were not assigned to prefab during init, loading assets now");
@@ -40,7 +41,18 @@ namespace ItemQualities
                 {
                 }
             }
+#endif
         }
+
+#if UNITY_EDITOR
+        [ContextMenu("Assign Fields")]
+        private void AssignFields()
+        {
+            // For some reason this cant be done synchronously in editor (method just straight up doesnt run somehow), but starting a coroutine works
+            IEnumerator assignFieldsOperation = AssignFieldsAsync<IProgress<float>>();
+            StartCoroutine(assignFieldsOperation);
+        }
+#endif
 
         IEnumerator IAsyncContentLoadCallback.OnContentLoad<TProgress>(TProgress progressReceiver)
         {
@@ -142,7 +154,7 @@ namespace ItemQualities
 
             if (progressReceiver != null)
             {
-            yield return assetLoadHandle.AsProgressCoroutine(progressReceiver);
+                yield return assetLoadHandle.AsProgressCoroutine(progressReceiver);
             }
             else
             {
