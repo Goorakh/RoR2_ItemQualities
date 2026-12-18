@@ -34,7 +34,9 @@ namespace ItemQualities
         public UnityEvent onPulseEnd;
 
         [SyncVar]
-        private float startTime;
+        private float serverStartTime;
+
+        private float clientAge;
 
         private float currentRadius;
 
@@ -46,7 +48,7 @@ namespace ItemQualities
         {
             if (NetworkServer.active)
             {
-                startTime = PlatformSystems.networkManager.serverFixedTime;
+                serverStartTime = PlatformSystems.networkManager.serverFixedTime;
             }
 
             hitBodies = ListPool<CharacterBody>.RentCollection();
@@ -59,10 +61,15 @@ namespace ItemQualities
 
         private void FixedUpdate()
         {
-            float age = PlatformSystems.networkManager.serverFixedTime - startTime;
+            clientAge += Time.fixedDeltaTime;
+            float serverAge = PlatformSystems.networkManager.serverFixedTime - serverStartTime;
+
+            // Catch up over time rather than snapping to server time immediately
+            float age = Mathf.Lerp(clientAge, serverAge, Mathf.Clamp01(clientAge / 2f));
+
             float totalDuration = maxRadius / speed;
-            float t = pulseCurve.Evaluate(age / totalDuration);
-            float radius = maxRadius * t;
+            float normalizedRadius = pulseCurve.Evaluate(age / totalDuration);
+            float radius = maxRadius * normalizedRadius;
 
             currentRadius = radius;
             rangeIndicator.localScale = new Vector3(currentRadius, currentRadius, currentRadius);
@@ -96,7 +103,7 @@ namespace ItemQualities
                 }
             }
 
-            if (t >= 1f)
+            if (normalizedRadius >= 1f)
             {
                 if (!pulseEndedLocally)
                 {
