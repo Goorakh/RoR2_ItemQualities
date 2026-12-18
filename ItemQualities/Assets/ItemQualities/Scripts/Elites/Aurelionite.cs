@@ -35,9 +35,9 @@ namespace ItemQualities.Elites
                         indicatorMaterial = new Material(indicatorRenderer.sharedMaterial);
                         indicatorMaterial.name = "matEliteAurelioniteWardSphereIndicator";
 
-                        indicatorMaterial.SetColor("_TintColor", new Color32(255, 66, 0, 255));
-                        indicatorMaterial.SetFloat("_InvFade", 0.75f);
-                        indicatorMaterial.SetFloat("_IntersectionStrength", 0.65f);
+                        indicatorMaterial.SetColor(ShaderProperties._TintColor, new Color32(255, 66, 0, 255));
+                        indicatorMaterial.SetFloat(ShaderProperties._InvFade, 0.75f);
+                        indicatorMaterial.SetFloat(ShaderProperties._IntersectionStrength, 0.65f);
 
                         args.ContentPack.materials.Add(indicatorMaterial);
                     }
@@ -51,7 +51,7 @@ namespace ItemQualities.Elites
                         flagMaterial = new Material(flagRenderer.sharedMaterial);
                         flagMaterial.name = "matEliteAurelioniteQualityWardFlag";
 
-                        flagMaterial.SetTexture("_MainTex", flagTexture);
+                        flagMaterial.SetTexture(ShaderProperties._MainTex, flagTexture);
 
                         args.ContentPack.materials.Add(flagMaterial);
                     }
@@ -128,7 +128,7 @@ namespace ItemQualities.Elites
                     {
                         Material symbolMaterial = new Material(symbolParticleRenderer.sharedMaterial);
 
-                        symbolMaterial.SetTexture("_MainTex", symbolMask);
+                        symbolMaterial.SetTexture(ShaderProperties._MainTex, symbolMask);
 
                         symbolParticleRenderer.sharedMaterial = symbolMaterial;
                         args.ContentPack.materials.Add(symbolMaterial);

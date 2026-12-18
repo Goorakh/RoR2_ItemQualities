@@ -22,6 +22,16 @@ namespace ItemQualities
 
         public static readonly int _EliteRamp = Shader.PropertyToID("_EliteRamp");
 
+        public static readonly int _AlphaBoost = Shader.PropertyToID("_AlphaBoost");
+
+        public static readonly int _OffsetAmount = Shader.PropertyToID("_OffsetAmount");
+
+        public static readonly int _MainTex = Shader.PropertyToID("_MainTex");
+
+        public static readonly int _InvFade = Shader.PropertyToID("_InvFade");
+
+        public static readonly int _IntersectionStrength = Shader.PropertyToID("_IntersectionStrength");
+
         public static readonly int _SliceBandHeight = Shader.PropertyToID("_SliceBandHeight");
     }
 }
