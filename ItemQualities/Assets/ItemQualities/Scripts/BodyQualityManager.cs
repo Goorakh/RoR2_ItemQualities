@@ -174,9 +174,13 @@ namespace ItemQualities
             private CameraTargetParams _cameraTargetParams;
             private Interactor _interactor;
 
+            private Transform[] _modelScaleTransforms = Array.Empty<Transform>();
+
             private Transform[] _modelOffsetTransforms = Array.Empty<Transform>();
 
             private PrintController _modelPrintController;
+
+            private DynamicRoll _dynamicRoll;
 
             private float _previousDesiredScale = 1f;
 
@@ -187,7 +191,8 @@ namespace ItemQualities
                 _cameraTargetParams = GetComponent<CameraTargetParams>();
                 _interactor = GetComponent<Interactor>();
 
-                using var _ = ListPool<Transform>.RentCollection(out List<Transform> modelOffsetTransformsList);
+                using var _0 = ListPool<Transform>.RentCollection(out List<Transform> modelScaleTransformsList);
+                using var _1 = ListPool<Transform>.RentCollection(out List<Transform> modelOffsetTransformsList);
 
                 ModelLocator modelLocator = _body.modelLocator;
                 Transform modelTransform = _body.modelLocator ? _body.modelLocator.modelTransform : null;
@@ -219,6 +224,19 @@ namespace ItemQualities
                     }
 
                     _modelPrintController = modelLocator.GetModelComponent<PrintController>();
+
+                    if (modelTransform)
+                    {
+                        _dynamicRoll = modelTransform.GetComponentInChildren<DynamicRoll>();
+
+                        foreach (ParticleSystem particleSystem in modelTransform.GetComponentsInChildren<ParticleSystem>())
+                        {
+                            if (particleSystem.main.scalingMode == ParticleSystemScalingMode.Local)
+                            {
+                                modelScaleTransformsList.Add(particleSystem.transform);
+                            }
+                        }
+                    }
                 }
                 
                 // Offset the aimOriginTransform unless it is already part of the model hierarchy
@@ -243,6 +261,11 @@ namespace ItemQualities
                     _modelOffsetTransforms = modelOffsetTransformsList.ToArray();
                 }
 
+                if (modelScaleTransformsList.Count > 0)
+                {
+                    _modelScaleTransforms = modelScaleTransformsList.ToArray();
+                }
+
                 _body.onRecalculateStats += onRecalculateStats;
                 updateDesiredScale();
             }
@@ -265,6 +288,21 @@ namespace ItemQualities
                 float scaleMult = newDesiredScale / _previousDesiredScale;
 
                 _previousDesiredScale = newDesiredScale;
+
+                // Some bodies have a ModelLocator component that is disabled, and thus their desired scale from the body is never acted on.
+                // So just apply the scaling ourselves if this is the case.
+                if (_body.modelLocator && !_body.modelLocator.enabled)
+                {
+                    _body.modelLocator.modelTransform.localScale *= scaleMult;
+                }
+
+                foreach (Transform scaleTransform in _modelScaleTransforms)
+                {
+                    if (scaleTransform)
+                    {
+                        scaleTransform.localScale *= scaleMult;
+                    }
+                }
 
                 foreach (Transform offsetTransform in _modelOffsetTransforms)
                 {
@@ -309,7 +347,11 @@ namespace ItemQualities
                 {
                     // A print height of 0 is the model's origin point, we need to keep the print at the same local space when the model has been scaled
                     _modelPrintController.startingPrintHeight *= scaleMult;
-                    _modelPrintController.maxPrintHeight *= scaleMult;
+                }
+
+                if (_dynamicRoll)
+                {
+                    _dynamicRoll.radius *= scaleMult;
                 }
             }
         }
