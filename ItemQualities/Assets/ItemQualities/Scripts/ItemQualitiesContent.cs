@@ -996,6 +996,8 @@ namespace ItemQualities
             public static BuffDef EliteLightningArmorDisabled;
 
             public static BuffDef DamageHealthThresholdConsumed;
+
+            public static BuffDef EliteIceSlow;
         }
 
         public static class Prefabs
@@ -1094,6 +1096,8 @@ namespace ItemQualities
             public static GameObject EliteLightningWave;
 
             public static GameObject EliteLightningPulse;
+
+            public static GameObject QualityEliteIceBubble;
         }
 
         public static class ProjectilePrefabs
