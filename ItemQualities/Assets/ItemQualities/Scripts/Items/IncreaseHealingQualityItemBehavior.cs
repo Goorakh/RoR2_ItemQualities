@@ -14,29 +14,36 @@ namespace ItemQualities.Items
             _healTimer = 0f;
         }
 
+        protected override void OnDisable()
+        {
+            bodyExtraStats.IncreaseHealingPreImmunityIndicator = false;
+        }
+
         public void FixedUpdate(float delta)
         {
-            if (body.HasBuff(RoR2Content.Buffs.Immune))
-                return;
+            bool isImmunityActive = body.HasBuff(RoR2Content.Buffs.Immune);
 
-            _healTimer -= delta;
-            
-            if (_healTimer < 2)
+            bool hasAnyStoredHealingEnergy = bodyExtraStats.IncreaseHealingStoredEnergy >= 1f / 30f;
+
+            if (!isImmunityActive)
             {
-                bodyExtraStats.IncreaseHealingPreImmunityIndicator = true;
+                _healTimer -= delta;
 
                 if (_healTimer < 0)
                 {
                     _healTimer = 10;
 
-                    bodyExtraStats.IncreaseHealingPreImmunityIndicator = false;
-                    if (bodyExtraStats.IncreaseHealingStoredEnergy >= 1f / 60f)
+                    if (hasAnyStoredHealingEnergy)
                     {
                         body.AddTimedBuff(RoR2Content.Buffs.Immune, bodyExtraStats.IncreaseHealingStoredEnergy);
                         bodyExtraStats.IncreaseHealingStoredEnergy = 0;
+                        hasAnyStoredHealingEnergy = false;
+                        isImmunityActive = true;
                     }
                 }
             }
+
+            bodyExtraStats.IncreaseHealingPreImmunityIndicator = _healTimer < 2 && hasAnyStoredHealingEnergy;
         }
     }
 }
