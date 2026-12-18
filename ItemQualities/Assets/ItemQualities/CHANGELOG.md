@@ -210,6 +210,8 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
 <details>
 <summary>Tentabauble</summary>
 
+* Slightly reduced the opacity of the root area.
+
 * Root radius:
     * Uncommon: 4m (+4m per stack) -> 7m (+7m per stack)
     * Rare: 7m (+7m per stack) -> 10m (+10m per stack)

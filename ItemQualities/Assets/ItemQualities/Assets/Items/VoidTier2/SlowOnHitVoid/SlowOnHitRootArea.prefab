@@ -358,8 +358,8 @@ ParticleSystem:
     startSize:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 0.2
-      minScalar: 0.4
+      scalar: 0.1
+      minScalar: 0.2
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -5147,7 +5147,7 @@ ParticleSystem:
       serializedVersion: 2
       minMaxState: 0
       minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 1, g: 1, b: 1, a: 1}
+      maxColor: {r: 1, g: 1, b: 1, a: 0.5686275}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -9798,6 +9798,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   defaultTeam: 1
+  maintainDefault: 0
 --- !u!114 &-1261990198844878506
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9812,10 +9813,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   shape: 1
   radius: 4
+  TubeHeight: Infinity
+  CubeSize: {x: 1, y: 1, z: 1}
   interval: 1
   rangeIndicator: {fileID: 2949733902290305494}
   buffDef: {fileID: 0}
   buffDuration: 1.4
+  permanentBuff: 0
   floorWard: 0
   expires: 1
   invertTeamFilter: 1
@@ -9845,6 +9849,10 @@ MonoBehaviour:
           m_BoolArgument: 0
         m_CallState: 2
   requireGrounded: 0
+  requireAlive: 0
+  resetStopwatchOnDisable: 0
+  useTeamMemberFeetPosition: 0
+  useTeamMemberBodyRadius: 0
 --- !u!114 &7805376287371240756
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9932,6 +9940,7 @@ GameObject:
   - component: {fileID: 1609532773109588667}
   - component: {fileID: 6723154757728997683}
   - component: {fileID: 7304649088453817079}
+  - component: {fileID: 8528255804407449358}
   - component: {fileID: 3283462881935351536}
   m_Layer: 0
   m_Name: Cylinder
@@ -10005,6 +10014,22 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &8528255804407449358
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7064307041309427244}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8514fa39a53324a4887b2892128a8b9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _meshReference:
+    m_AssetGUID: a0ce346ce1a826e4a912f35f9ef705a0
+    m_SubObjectName: 
+    m_SubObjectType: 
 --- !u!114 &3283462881935351536
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10022,7 +10047,7 @@ MonoBehaviour:
     _targetObjectComponent: {fileID: 0}
     TargetObjectComponentType:
       assemblyQualifiedName: 
-    FieldName: mesh
+    FieldName: sharedMesh
     AssetReference:
       m_AssetGUID: a0ce346ce1a826e4a912f35f9ef705a0
       m_SubObjectName: 
