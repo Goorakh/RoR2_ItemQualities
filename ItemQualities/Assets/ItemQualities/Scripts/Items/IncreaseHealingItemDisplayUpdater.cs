@@ -9,13 +9,18 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 
 namespace ItemQualities
 {
-    public class IncreaseHealingItemDisplayUpdater : MonoBehaviour
+    public sealed class IncreaseHealingItemDisplayUpdater : MonoBehaviour
     {
-        private static int _immuneMatPos;
+        private static int _glowMaterialIndex;
 
-        public MeshRenderer meshRenderer;
+        [SerializeField]
+        private MeshRenderer _meshRenderer;
 
         private CharacterBodyExtraStatsTracker _bodyStats;
+
+        private MaterialPropertyBlock _materialPropertyBlock;
+
+        private float _lastDisplayedIndicatorAlpha = 0f;
 
         [SystemInitializer]
         private static IEnumerator Init()
@@ -27,17 +32,24 @@ namespace ItemQualities
             if (!matImmuneHandle.AssertLoaded("matImmune"))
                 yield break;
 
-            AddressableUtil.LoadAssetAsync<GameObject>(RoR2_Base_IncreaseHealing.DisplayAntler_prefab).OnSuccess(AntlerDisplay =>
+            AddressableUtil.LoadAssetAsync<GameObject>(RoR2_Base_IncreaseHealing.DisplayAntler_prefab).OnSuccess(antlerDisplayPrefab =>
             {
-                IncreaseHealingItemDisplayUpdater displayUpdater = AntlerDisplay.AddComponent<IncreaseHealingItemDisplayUpdater>();
-                Transform antlerMeshDual = AntlerDisplay.transform.Find("AntlerMeshDual");
-                if (antlerMeshDual.TryGetComponent(out MeshRenderer meshRenderer))
+                IncreaseHealingItemDisplayUpdater displayUpdater = antlerDisplayPrefab.AddComponent<IncreaseHealingItemDisplayUpdater>();
+                if (antlerDisplayPrefab.transform.ExpectChildComponent("AntlerMeshDual", out MeshRenderer meshRenderer))
                 {
-                    displayUpdater.meshRenderer = meshRenderer;
+                    displayUpdater._meshRenderer = meshRenderer;
+
                     List<Material> materials = new List<Material>();
+                    
                     meshRenderer.GetSharedMaterials(materials);
-                    _immuneMatPos = materials.Count;
-                    materials.Add(new Material(matImmuneHandle.Result));
+                    
+                    Material glowMaterial = new Material(matImmuneHandle.Result);
+                    glowMaterial.SetFloat(ShaderProperties._AlphaBoost, 0f);
+                    glowMaterial.SetFloat(ShaderProperties._OffsetAmount, 0.5f);
+
+                    materials.Add(glowMaterial);
+                    _glowMaterialIndex = materials.Count - 1;
+
                     meshRenderer.SetSharedMaterials(materials);
                 }
             });
@@ -45,8 +57,6 @@ namespace ItemQualities
 
         private void Start()
         {
-            if (!meshRenderer)
-                return;
             CharacterModel characterModel = GetComponentInParent<CharacterModel>();
             if (characterModel)
             {
@@ -55,18 +65,25 @@ namespace ItemQualities
                 {
                     _bodyStats = body.GetComponentCached<CharacterBodyExtraStatsTracker>();
                 }
-                meshRenderer.materials[_immuneMatPos].SetFloat("_AlphaBoost", 0f);
-                meshRenderer.materials[_immuneMatPos].SetFloat("_OffsetAmount", 0.5f);
             }
+
+            _materialPropertyBlock = new MaterialPropertyBlock();
         }
 
         private void FixedUpdate()
         {
-            if (!meshRenderer || !_bodyStats)
+            if (!_meshRenderer || !_bodyStats)
                 return;
 
-            float indicatorAlpha = _bodyStats.IncreaseHealingPreImmunityIndicator ? 1 : 0;
-            meshRenderer.materials[_immuneMatPos].SetFloat("_AlphaBoost", indicatorAlpha);
+            float targetIndicatorAlpha = _bodyStats.IncreaseHealingPreImmunityIndicator ? 1 : 0;
+            if (Mathf.Abs(_lastDisplayedIndicatorAlpha - targetIndicatorAlpha) > Mathf.Epsilon)
+            {
+                _meshRenderer.GetPropertyBlock(_materialPropertyBlock, _glowMaterialIndex);
+                _materialPropertyBlock.SetFloat(ShaderProperties._AlphaBoost, targetIndicatorAlpha);
+                _meshRenderer.SetPropertyBlock(_materialPropertyBlock, _glowMaterialIndex);
+
+                _lastDisplayedIndicatorAlpha = targetIndicatorAlpha;
+            }
         }
     }
 }
