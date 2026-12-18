@@ -24,7 +24,7 @@ namespace ItemQualities.Utilities
                 }
 
                 public static class OfType<T>
-                    where T : Component
+                    where T : UnityEngine.Component
                 {
                     public static readonly MethodInfo Method = AddComponent.Method?.MakeGenericMethod(typeof(T));
                 }
@@ -45,7 +45,31 @@ namespace ItemQualities.Utilities
                 }
 
                 public static class OfType<T>
-                    where T : Component
+                    where T : UnityEngine.Component
+                {
+                    public static readonly MethodInfo Method = GetComponent.Method?.MakeGenericMethod(typeof(T));
+                }
+            }
+        }
+
+        public static class Component
+        {
+            public static class GetComponent
+            {
+                public static readonly MethodInfo Method;
+
+                static GetComponent()
+                {
+                    Method = typeof(UnityEngine.Component).GetMethod(nameof(UnityEngine.Component.GetComponent), BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly, null, Array.Empty<Type>(), Array.Empty<ParameterModifier>());
+                    if (Method == null || !Method.IsGenericMethodDefinition)
+                    {
+                        Log.Error("Failed to find method Component.GetComponent<T>()");
+                        Method = null;
+                    }
+                }
+
+                public static class OfType<T>
+                    where T : UnityEngine.Component
                 {
                     public static readonly MethodInfo Method = GetComponent.Method?.MakeGenericMethod(typeof(T));
                 }

@@ -1,6 +1,8 @@
 ﻿using HG;
-using ItemQualities.Items;
+using ItemQualities.Utilities;
 using ItemQualities.Utilities.Extensions;
+using Mono.Cecil.Cil;
+using MonoMod.Cil;
 using R2API;
 using RoR2;
 using System;
@@ -33,6 +35,15 @@ namespace ItemQualities
             {
                 bodyPrefab.EnsureComponent<QualityBodyScaleController>();
             }
+
+            On.RoR2.CharacterModel.UpdateMaterials += CharacterModel_UpdateMaterials;
+
+            EntityStatePatcher.AddPatcher(new EntityStatePatcher.PatcherInfo("FixPrintControllerScale", FixPrintControllerScaleManipulator)
+            {
+                ShouldApplyPredicate = matchSetPrintHeight
+            });
+
+            IL.EntityStates.GolemMonster.SpawnState.OnEnter += GolemMonster_SpawnState_OnEnter_RemoveGildedPrintHack;
         }
 
         private static void getStatCoefficients(CharacterBody sender, RecalculateStatsAPI.StatHookEventArgs args)
@@ -167,6 +178,164 @@ namespace ItemQualities
             return bodyName;
         }
 
+        private static event Action<CharacterModel> onCharacterModelUpdateMaterials;
+
+        private static void CharacterModel_UpdateMaterials(On.RoR2.CharacterModel.orig_UpdateMaterials orig, CharacterModel self)
+        {
+            orig(self);
+            onCharacterModelUpdateMaterials?.Invoke(self);
+        }
+
+        private static void GolemMonster_SpawnState_OnEnter_RemoveGildedPrintHack(ILContext il)
+        {
+            ILCursor c = new ILCursor(il);
+
+            ILLabel afterEliteAurelionitePrintHackLabel = null;
+            if (!c.TryFindNext(out ILCursor[] foundCursors,
+                               x => x.MatchLdsfld(typeof(DLC2Content.Buffs), nameof(DLC2Content.Buffs.EliteAurelionite)),
+                               x => x.MatchCallOrCallvirt<CharacterBody>(nameof(CharacterBody.HasBuff)),
+                               x => x.MatchBrfalse(out afterEliteAurelionitePrintHackLabel)))
+            {
+                Log.PatchError(il, "Failed to find patch location");
+                return;
+            }
+
+            c.Goto(foundCursors[2].Next, MoveType.After);
+
+            // This issue is fixed by our other patches
+            c.Emit(OpCodes.Br, afterEliteAurelionitePrintHackLabel);
+        }
+
+        private static bool matchSetPrintHeight(ILContext il)
+        {
+            ILCursor c = new ILCursor(il);
+            return c.TryGotoNext(matchSetPrintHeightField);
+        }
+
+        private static bool matchSetPrintHeightField(Instruction instruction)
+        {
+            return instruction.MatchStfld<PrintController>(nameof(PrintController.startingPrintHeight)) ||
+                   instruction.MatchStfld<PrintController>(nameof(PrintController.maxPrintHeight));
+        }
+
+        private static void FixPrintControllerScaleManipulator(ILContext il)
+        {
+            ILCursor c = new ILCursor(il);
+
+            static bool matchGetOrAddPrintController(Instruction instruction)
+            {
+                return instruction.MatchCallOrCallvirt(StaticReflectionCache.GameObject.GetComponent.OfType<PrintController>.Method) ||
+                       instruction.MatchCallOrCallvirt(StaticReflectionCache.GameObject.AddComponent.OfType<PrintController>.Method) ||
+                       instruction.MatchCallOrCallvirt(StaticReflectionCache.Component.GetComponent.OfType<PrintController>.Method);
+            }
+
+            List<(Instruction getOrAddPrintControllerInstruction, VariableDefinition printControllerVar)> printControllerInstructions = new();
+
+            while (c.TryGotoNext(MoveType.Before, matchGetOrAddPrintController))
+            {
+                printControllerInstructions.Add((c.Next, null));
+            }
+
+            int patchCount = 0;
+
+            c.Goto(0);
+
+            while (c.TryGotoNext(MoveType.Before, matchSetPrintHeightField))
+            {
+                VariableDefinition printControllerVar = null;
+                for (int i = printControllerInstructions.Count - 1; i >= 0; i--)
+                {
+                    if (c.IsAfter(printControllerInstructions[i].getOrAddPrintControllerInstruction))
+                    {
+                        printControllerVar = printControllerInstructions[i].printControllerVar;
+                        if (printControllerVar == null)
+                        {
+                            printControllerVar = il.AddVariable<PrintController>();
+
+                            ILCursor cursor = c.Clone();
+                            cursor.Goto(printControllerInstructions[i].getOrAddPrintControllerInstruction, MoveType.After);
+                            cursor.Emit(OpCodes.Dup);
+                            cursor.Emit(OpCodes.Stloc, printControllerVar);
+
+                            var tuple = printControllerInstructions[i];
+                            tuple.printControllerVar = printControllerVar;
+                            printControllerInstructions[i] = tuple;
+                        }
+
+                        break;
+                    }
+                }
+
+                if (printControllerVar != null)
+                {
+                    c.Emit(OpCodes.Ldloc, printControllerVar);
+                    c.EmitDelegate<Func<float, PrintController, float>>(getBodyScaledPrintHeight);
+                    static float getBodyScaledPrintHeight(float printHeight, PrintController printController)
+                    {
+                        CharacterBody body = printController.characterModel ? printController.characterModel.body : null;
+                        if (body)
+                        {
+                            float bodyScale = GetBodyScale(GetBodyHeldQualityTier(body));
+                            if (Mathf.Abs(bodyScale - 1f) > Mathf.Epsilon)
+                            {
+                                printHeight = getScaledPrintHeight(printController, printHeight, bodyScale);
+                            }
+                        }
+
+                        return printHeight;
+                    }
+
+                    patchCount++;
+                }
+                else
+                {
+                    Log.PatchError(c, "Failed to find PrintController instance");
+                }
+
+                c.SearchTarget = SearchTarget.Next;
+            }
+
+            if (patchCount == 0)
+            {
+                Log.PatchError(il, "Failed to find patch location");
+            }
+            else
+            {
+                Log.Debug($"{il.Method.FullName}: Found {patchCount} patch location(s)");
+            }
+        }
+
+        private static float getPrintBandHeight(PrintController printController)
+        {
+            float printBandHeight = 0f;
+            for (int i = 0; i < printController.rendererMaterialPairs.Length; i++)
+            {
+                PrintController.RendererMaterialPair rendererMaterialPair = printController.rendererMaterialPairs[i];
+                if (rendererMaterialPair.renderer)
+                {
+                    printBandHeight = Mathf.Max(printBandHeight, rendererMaterialPair.renderer.sharedMaterial.GetFloat(ShaderProperties._SliceBandHeight));
+                }
+            }
+
+            return printBandHeight;
+        }
+
+        private static float getScaledPrintHeight(float printBandHeight, float printHeight, float scalar)
+        {
+            float printBandHeightOffset = printBandHeight / 2f;
+
+            return ((printHeight + printBandHeightOffset) * scalar) - printBandHeightOffset;
+        }
+
+        private static float getScaledPrintHeight(PrintController printController, float printHeight, float scalar)
+        {
+            float printBandHeight = getPrintBandHeight(printController);
+
+            Log.Debug($"Scaling print height for {printController}: printHeight={printHeight}, bandHeight={printBandHeight}, scalar={scalar}");
+
+            return getScaledPrintHeight(printBandHeight, printHeight, scalar);
+        }
+        
         private sealed class QualityBodyScaleController : MonoBehaviour
         {
             private CharacterBody _body;
@@ -182,6 +351,8 @@ namespace ItemQualities
 
             private DynamicRoll _dynamicRoll;
 
+            private float _previousPrintBandHeight;
+
             private float _previousDesiredScale = 1f;
 
             private void Start()
@@ -190,12 +361,12 @@ namespace ItemQualities
                 _collider = GetComponent<Collider>();
                 _cameraTargetParams = GetComponent<CameraTargetParams>();
                 _interactor = GetComponent<Interactor>();
-
+                
                 using var _0 = ListPool<Transform>.RentCollection(out List<Transform> modelScaleTransformsList);
                 using var _1 = ListPool<Transform>.RentCollection(out List<Transform> modelOffsetTransformsList);
 
                 ModelLocator modelLocator = _body.modelLocator;
-                Transform modelTransform = _body.modelLocator ? _body.modelLocator.modelTransform : null;
+                Transform modelTransform = _body.modelLocator ? _body.modelLocator.modelTransform.AsValidOrNull() : null;
                 if (modelLocator)
                 {
                     // In order to maintain model offsets when scaling a body, the local position of a model may need to be adjusted. Since if a model is placed at (0, 0.1, 0) at 1.0 scale, it should be placed at (0, 0.2, 0) when at 2.0 scale.
@@ -266,8 +437,52 @@ namespace ItemQualities
                     _modelScaleTransforms = modelScaleTransformsList.ToArray();
                 }
 
+                if (_modelPrintController)
+                {
+                    _previousPrintBandHeight = getPrintBandHeight(_modelPrintController);
+
+                    onCharacterModelUpdateMaterials += QualityBodyScaleController_onCharacterModelUpdateMaterials;
+                }
+
                 _body.onRecalculateStats += onRecalculateStats;
                 updateDesiredScale();
+            }
+
+            private void OnDestroy()
+            {
+                onCharacterModelUpdateMaterials -= QualityBodyScaleController_onCharacterModelUpdateMaterials;
+            }
+
+            private void QualityBodyScaleController_onCharacterModelUpdateMaterials(CharacterModel characterModel)
+            {
+                if (!_modelPrintController)
+                {
+                    return;
+                }
+
+                if (ReferenceEquals(characterModel.gameObject, _modelPrintController.gameObject))
+                {
+                    float newPrintBandHeight = getPrintBandHeight(_modelPrintController);
+                    if (Mathf.Abs(_previousPrintBandHeight - newPrintBandHeight) > Mathf.Epsilon)
+                    {
+                        Log.Debug($"Adjusting {_modelPrintController} print height: _previousPrintBandHeight={_previousPrintBandHeight}, newPrintBandHeight={newPrintBandHeight}");
+
+                        void adjustPrintHeightOffset(ref float printHeight)
+                        {
+                            float newPrintHeightOffset = newPrintBandHeight / 2f;
+                            float previousPrintHeightOffset = _previousPrintBandHeight / 2f;
+
+                            float basePrintHeight = ((printHeight + previousPrintHeightOffset) / _previousDesiredScale) - previousPrintHeightOffset;
+                            basePrintHeight -= newPrintHeightOffset - previousPrintHeightOffset;
+                            printHeight = getScaledPrintHeight(newPrintBandHeight, basePrintHeight, _previousDesiredScale);
+                        }
+
+                        adjustPrintHeightOffset(ref _modelPrintController.startingPrintHeight);
+                        adjustPrintHeightOffset(ref _modelPrintController.maxPrintHeight);
+
+                        _previousPrintBandHeight = newPrintBandHeight;
+                    }
+                }
             }
 
             private void onRecalculateStats(CharacterBody body)
@@ -345,8 +560,8 @@ namespace ItemQualities
 
                 if (_modelPrintController)
                 {
-                    // A print height of 0 is the model's origin point, we need to keep the print at the same local space when the model has been scaled
-                    _modelPrintController.startingPrintHeight *= scaleMult;
+                    _modelPrintController.startingPrintHeight = getScaledPrintHeight(_modelPrintController, _modelPrintController.startingPrintHeight, scaleMult);
+                    _modelPrintController.maxPrintHeight = getScaledPrintHeight(_modelPrintController, _modelPrintController.maxPrintHeight, scaleMult);
                 }
 
                 if (_dynamicRoll)

@@ -21,5 +21,7 @@ namespace ItemQualities
         public static readonly int _FresnelEmissionEnabled = Shader.PropertyToID("_FEON");
 
         public static readonly int _EliteRamp = Shader.PropertyToID("_EliteRamp");
+
+        public static readonly int _SliceBandHeight = Shader.PropertyToID("_SliceBandHeight");
     }
 }
