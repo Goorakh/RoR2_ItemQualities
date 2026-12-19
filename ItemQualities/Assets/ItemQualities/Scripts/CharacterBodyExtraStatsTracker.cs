@@ -273,8 +273,6 @@ namespace ItemQualities
                     _gatewayTeleportCooldown = 0.3f;
                 }
             }
-
-            updateOverlays();
         }
 
         private void updateTargets()
@@ -357,44 +355,6 @@ namespace ItemQualities
         private void onSkillActivatedServer(GenericSkill skill)
         {
             OnSkillActivatedServerGlobal?.Invoke(this, skill);
-        }
-
-        private void updateOverlays()
-        {
-            void setOverlay(ref TemporaryOverlayInstance overlayInstance, Material material, bool active)
-            {
-                if (!material)
-                    return;
-
-                if (!_cachedCharacterModel)
-                {
-                    active = false;
-                }
-
-                bool overlayActive = overlayInstance != null && overlayInstance.assignedCharacterModel == _cachedCharacterModel;
-                if (overlayActive == active)
-                    return;
-
-                if (overlayInstance != null)
-                {
-                    overlayInstance.RemoveFromCharacterModel();
-                    overlayInstance = null;
-                }
-
-                if (active)
-                {
-                    overlayInstance = new TemporaryOverlayInstance(gameObject)
-                    {
-                        duration = float.PositiveInfinity,
-                        destroyComponentOnEnd = true,
-                        originalMaterial = material
-                    };
-
-                    overlayInstance.AddToCharacterModel(_cachedCharacterModel);
-                }
-            }
-
-            setOverlay(ref _healCritBoostOverlay, ItemQualitiesContent.Materials.HealCritBoost, _body.HasBuff(ItemQualitiesContent.Buffs.HealCritBoost));
         }
 
         private void onBodyRecalculateStats(CharacterBody body)
