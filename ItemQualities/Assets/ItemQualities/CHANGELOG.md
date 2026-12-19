@@ -342,6 +342,13 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
 </details>
 
 <details>
+<summary>Pocket I.C.B.M</summary>
+
+* Mini-missiles now spawn on skill cooldown instead of on skill use.
+ 
+</details>
+
+<details>
 <summary>Genesis Loop</summary>
 
 * Lesser nova chance on explosion:
