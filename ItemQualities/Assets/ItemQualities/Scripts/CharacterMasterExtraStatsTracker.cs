@@ -1,4 +1,5 @@
 ﻿using HG;
+using ItemQualities.Items;
 using ItemQualities.SaveData;
 using ItemQualities.Utilities.Extensions;
 using RoR2;
@@ -516,6 +517,12 @@ namespace ItemQualities
                 {
                     _upgradeItemIndices.Add((uint)upgradeItemIndex);
                 }
+            }
+
+            if (masterSaveData.DuplicatorInventory.itemStacks.Length > 0)
+            {
+                QualityDuplicatorMinionInventoryController duplicatorInventoryController = QualityDuplicatorMinionInventoryController.EnsureMinionInventoryControllerServer(_master);
+                masterSaveData.DuplicatorInventory.GrantItemsTo(duplicatorInventoryController);
             }
         }
 

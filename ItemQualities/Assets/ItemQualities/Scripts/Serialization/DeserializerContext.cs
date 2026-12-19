@@ -49,6 +49,15 @@ namespace ItemQualities.Serialization
             return bitValue;
         }
 
+        public void ReadSharedBits(Span<bool> dest)
+        {
+            int length = dest.Length;
+            for (int i = 0; i < length; i++)
+            {
+                dest[i] = ReadSharedBit();
+            }
+        }
+
         public void Dispose()
         {
             Reader.Dispose();

@@ -3,6 +3,7 @@ using System;
 using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using UnityEngine;
 
 namespace ItemQualities.Serialization
 {
@@ -15,6 +16,85 @@ namespace ItemQualities.Serialization
             T value = new T();
             value.Deserialize(context);
             return value;
+        }
+
+        public static void Write(this SerializerContext context, in Inventory.ItemAndStackValues itemAndStackValues)
+        {
+            context.WritePackedIndex32((int)itemAndStackValues.itemIndex);
+            context.Write(itemAndStackValues.stackValues);
+        }
+
+        public static Inventory.ItemAndStackValues ReadItemAndStackValues(this DeserializerContext context)
+        {
+            return new Inventory.ItemAndStackValues
+            {
+                itemIndex = (ItemIndex)context.ReadPackedIndex32(),
+                stackValues = context.ReadItemStackValues()
+            };
+        }
+
+        public static void Write(this SerializerContext context, in Inventory.ItemStackValues itemStackValues)
+        {
+            BinaryWriter writer = context.Writer;
+
+            bool hasTemp = itemStackValues.temporaryStacksValue > 0f;
+            bool hasPermanent = itemStackValues.permanentStacks > 0;
+            bool hasRental = itemStackValues.rentalStacks > 0;
+
+            context.WriteSharedBits(stackalloc bool[3] { hasTemp, hasPermanent, hasRental });
+
+            if (hasTemp)
+            {
+                writer.Write(itemStackValues.temporaryStacksValue);
+            }
+
+            if (hasPermanent)
+            {
+                writer.WritePackedUInt32((uint)itemStackValues.permanentStacks);
+            }
+
+            if (hasRental)
+            {
+                writer.WritePackedUInt32((uint)itemStackValues.rentalStacks);
+            }
+        }
+
+        public static Inventory.ItemStackValues ReadItemStackValues(this DeserializerContext context)
+        {
+            BinaryReader reader = context.Reader;
+
+            float tempCount = 0f;
+            int permanentCount = 0;
+            int rentalCount = 0;
+
+            Span<bool> hasStackValueBits = stackalloc bool[3];
+            context.ReadSharedBits(hasStackValueBits);
+
+            bool hasTemp = hasStackValueBits[0];
+            if (hasTemp)
+            {
+                tempCount = reader.ReadSingle();
+            }
+
+            bool hasPermanent = hasStackValueBits[1];
+            if (hasPermanent)
+            {
+                permanentCount = (int)reader.ReadPackedUInt32();
+            }
+
+            bool hasRental = hasStackValueBits[2];
+            if (hasRental)
+            {
+                rentalCount = (int)reader.ReadPackedUInt32();
+            }
+
+            return new Inventory.ItemStackValues
+            {
+                temporaryStacksValue = tempCount,
+                permanentStacks = permanentCount,
+                rentalStacks = rentalCount,
+                totalStacks = Mathf.CeilToInt(tempCount) + permanentCount + rentalCount,
+            };
         }
 
         public static void Write(this SerializerContext context, in NetworkUserId networkUserId)
