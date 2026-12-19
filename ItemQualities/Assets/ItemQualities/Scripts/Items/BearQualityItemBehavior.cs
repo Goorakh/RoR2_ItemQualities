@@ -1,4 +1,4 @@
-﻿using ItemQualities.Utilities.Extensions;
+﻿using ItemQualities.Utilities;
 using RoR2;
 using System;
 
@@ -28,18 +28,8 @@ namespace ItemQualities.Items
         public void OnDamageRejectedServer(DamageInfo damageInfo)
         {
             ref readonly ItemQualityCounts bear = ref stacks;
-            if (bear.TotalQualityCount == 0)
-            {
-                return;
-            }
 
-            bool isInvincible = body.HasBuff(RoR2Content.Buffs.Immune) ||
-                                body.HasBuff(DLC2Content.Buffs.SojournVehicle) ||
-                                body.HasBuff(RoR2Content.Buffs.HiddenInvincibility) ||
-                                // No enforcer shield
-                                (damageInfo.inflictedHurtbox && damageInfo.inflictedHurtbox.hasAttackHitRejector);
-
-            if (!isInvincible || damageInfo.IsParried())
+            if (DamageUtil.WasBlocked(body, damageInfo))
             {
                 Log.Debug($"Damage rejected! inflictedHurtbox={(damageInfo.inflictedHurtbox ? Util.GetGameObjectHierarchyName(damageInfo.inflictedHurtbox.gameObject) : "null")}");
 
