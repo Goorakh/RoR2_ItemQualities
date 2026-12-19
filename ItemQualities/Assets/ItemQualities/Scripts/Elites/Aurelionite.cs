@@ -147,6 +147,8 @@ namespace ItemQualities.Elites
             return 1;
         }
 
+        private const float postDeathBannerDuration = 10f;
+
         [SystemInitializer]
         private static void Init()
         {
@@ -165,7 +167,13 @@ namespace ItemQualities.Elites
         {
             if (damageReport.victimMaster)
             {
-                damageReport.victimMaster.DestroyDeployablesInSlot(gildedBannerDeployableSlot);
+                foreach (DeployableInfo deployableInfo in damageReport.victimMaster.GetDeployables())
+                {
+                    if (deployableInfo.slot == gildedBannerDeployableSlot && deployableInfo.deployable)
+                    {
+                        deployableInfo.deployable.gameObject.AddComponent<DestroyOnTimer>().duration = postDeathBannerDuration;
+                    }
+                }
             }
         }
 
@@ -174,16 +182,19 @@ namespace ItemQualities.Elites
             BuffQualityGroupIndex buffGroupIndex = QualityCatalog.FindBuffQualityGroupIndex(buffDef.buffIndex);
             if (buffGroupIndex == ItemQualitiesContent.BuffQualityGroups.EliteAurelioniteWardBuff.GroupIndex)
             {
-                if (NetworkServer.active)
+                if (body.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.EliteAurelionite).TotalQualityCount == 0)
                 {
-                    body.healthComponent.AddBarrier(body.healthComponent.fullCombinedHealth * 0.3f);
-                }
-
-                if (body.hasEffectiveAuthority)
-                {
-                    foreach (GenericSkill skill in body.skillLocator.AllSkills)
+                    if (NetworkServer.active)
                     {
-                        skill.AddOneStock();
+                        body.healthComponent.AddBarrier(body.healthComponent.fullCombinedHealth * 0.5f);
+                    }
+
+                    if (body.hasEffectiveAuthority)
+                    {
+                        foreach (GenericSkill skill in body.skillLocator.AllSkills)
+                        {
+                            skill.AddOneStock();
+                        }
                     }
                 }
             }
@@ -191,36 +202,50 @@ namespace ItemQualities.Elites
 
         private static void getStatCoefficients(CharacterBody sender, RecalculateStatsAPI.StatHookEventArgs args)
         {
-            BuffQualityCounts wardBuffCounts = sender.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.EliteAurelioniteWardBuff);
-            QualityTier wardQualityTier = wardBuffCounts.HighestQuality;
-            if (wardQualityTier != QualityTier.None)
+            if (sender.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.EliteAurelionite).TotalQualityCount == 0)
             {
-                float moveSpeedAdd = 0f;
-                float attackSpeedAdd = 0f;
-
-                switch (wardBuffCounts.HighestQuality)
+                BuffQualityCounts wardBuffCounts = sender.GetBuffCounts(ItemQualitiesContent.BuffQualityGroups.EliteAurelioniteWardBuff);
+                QualityTier wardQualityTier = wardBuffCounts.HighestQuality;
+                if (wardQualityTier != QualityTier.None)
                 {
-                    case QualityTier.Uncommon:
-                        moveSpeedAdd = 0.5f;
-                        attackSpeedAdd = 0.5f;
-                        break;
-                    case QualityTier.Rare:
-                        moveSpeedAdd = 0.75f;
-                        attackSpeedAdd = 0.8f;
-                        break;
-                    case QualityTier.Epic:
-                        moveSpeedAdd = 1f;
-                        attackSpeedAdd = 1.2f;
-                        break;
-                    case QualityTier.Legendary:
-                        moveSpeedAdd = 1.25f;
-                        attackSpeedAdd = 1.5f;
-                        break;
-                }
+                    float moveSpeedAdd;
+                    float attackSpeedAdd;
+                    float damageAdd;
+                    switch (wardBuffCounts.HighestQuality)
+                    {
+                        case QualityTier.Uncommon:
+                            moveSpeedAdd = 0.5f;
+                            attackSpeedAdd = 0.5f;
+                            damageAdd = 0.2f;
+                            break;
+                        case QualityTier.Rare:
+                            moveSpeedAdd = 0.75f;
+                            attackSpeedAdd = 0.8f;
+                            damageAdd = 0.5f;
+                            break;
+                        case QualityTier.Epic:
+                            moveSpeedAdd = 1f;
+                            attackSpeedAdd = 1.2f;
+                            damageAdd = 0.7f;
+                            break;
+                        case QualityTier.Legendary:
+                            moveSpeedAdd = 1.25f;
+                            attackSpeedAdd = 1.5f;
+                            damageAdd = 1f;
+                            break;
+                        default:
+                            moveSpeedAdd = 0f;
+                            attackSpeedAdd = 0f;
+                            damageAdd = 0f;
+                            break;
+                    }
 
-                args.moveSpeedMultAdd += moveSpeedAdd;
-                args.attackSpeedMultAdd += attackSpeedAdd;
-                args.allSkills.bonusStockAdd += 1;
+                    args.moveSpeedMultAdd += moveSpeedAdd;
+                    args.attackSpeedMultAdd += attackSpeedAdd;
+                    args.armorAdd += sender.healthComponent.barrier > 0f ? 50f : 0f;
+                    args.damageMultAdd += damageAdd;
+                    args.allSkills.bonusStockAdd += 1;
+                }
             }
         }
 
@@ -273,6 +298,11 @@ namespace ItemQualities.Elites
                     if (attackerBody.master)
                     {
                         attackerBody.master.AddDeployable(wardObj.GetComponent<Deployable>(), gildedBannerDeployableSlot);
+                    }
+
+                    if (!attackerBody.healthComponent.alive)
+                    {
+                        wardObj.AddComponent<DestroyOnTimer>().duration = postDeathBannerDuration;
                     }
                 }
             }
