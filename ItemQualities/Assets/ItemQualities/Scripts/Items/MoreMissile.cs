@@ -159,17 +159,22 @@ namespace ItemQualities.Items
 
         protected override void OnEnable()
         {
-            body.onSkillActivatedAuthority += onSkillActivatedAuthority;
+            BodyHooks.onBodySkillCooldownAuthority += onBodySkillCooldownAuthority;
         }
 
         protected override void OnDisable()
         {
-            body.onSkillActivatedAuthority -= onSkillActivatedAuthority;
+            BodyHooks.onBodySkillCooldownAuthority -= onBodySkillCooldownAuthority;
         }
 
-        private void onSkillActivatedAuthority(GenericSkill skill)
+        private void onBodySkillCooldownAuthority(CharacterBody body, GenericSkill skill, int restocks)
         {
-            if (skill.baseRechargeInterval >= 5f)
+            if (!ReferenceEquals(body, base.body))
+            {
+                return;
+            }
+
+            if (skill.baseRechargeInterval >= 5f && skill.rechargeStock > 0)
             {
                 float damageCoefficient = stacks.HighestQuality switch
                 {
