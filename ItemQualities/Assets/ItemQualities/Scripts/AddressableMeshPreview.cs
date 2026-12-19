@@ -20,7 +20,7 @@ namespace ItemQualities
                 }
                 else
                 {
-                    mesh = _meshReference.OperationHandle.Convert<Mesh>().Result;
+                    mesh = _meshReference.OperationHandle.Convert<Mesh>().WaitForCompletion();
                 }
 
                 if (mesh)
