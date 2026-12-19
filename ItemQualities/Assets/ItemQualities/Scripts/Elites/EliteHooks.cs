@@ -59,6 +59,12 @@ namespace ItemQualities.Elites
                         return;
                     }
 
+                    // A minion should keep inherited quality from owner, if inventory is copied
+                    if (master.minionOwnership.ownerMaster)
+                    {
+                        return;
+                    }
+
                     float eliteQualityChance = Configs.General.EliteQualityChance.Value / 100f;
 
                     Xoroshiro128Plus rng = spawnResult.spawnRequest != null ? spawnResult.spawnRequest.rng : Run.instance.stageRng;
