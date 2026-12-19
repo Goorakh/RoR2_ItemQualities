@@ -153,14 +153,23 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.9493021
-      value: 0.98666686
-      inSlope: -0.30742732
-      outSlope: -0.30742732
+      time: 0.10006097
+      value: 0.99997795
+      inSlope: 0.004010809
+      outSlope: 0.004010809
       tangentMode: 0
       weightedMode: 0
-      inWeight: 0.23455292
-      outWeight: 1
+      inWeight: 0.33333334
+      outWeight: 0.3953831
+    - serializedVersion: 3
+      time: 0.9364484
+      value: 0.99996006
+      inSlope: 0.003463224
+      outSlope: 0.003463224
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.02456646
+      outWeight: 0.16754337
     - serializedVersion: 3
       time: 0.9958191
       value: 0.0047187805
@@ -245,6 +254,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: ce03b63e9034a174eaed3cb657c72b26, type: 2}
+  - {fileID: 2100000, guid: e5fcb815fe5a18c4d95f6498d4c15582, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

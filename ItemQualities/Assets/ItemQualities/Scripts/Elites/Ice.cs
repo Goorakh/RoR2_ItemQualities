@@ -1,9 +1,12 @@
 using HG;
 using ItemQualities.Buffs;
+using ItemQualities.Utilities;
+using ItemQualities.Utilities.Extensions;
 using R2API;
 using RoR2;
 using RoR2.CharacterAI;
 using RoR2.Navigation;
+using RoR2BepInExPack.GameAssetPathsBetter;
 using System.Collections.Generic;
 using UnityEngine;
 using static ItemQualities.ItemQualitiesContent;
@@ -17,25 +20,70 @@ namespace ItemQualities.Elites
 
         private float _bubbleinterval;
 
+        private float _bubbleTimer;
+
         [SystemInitializer]
         static void Init()
         {
             RecalculateStatsAPI.GetStatCoefficients += GetStatCoefficients;
+            On.RoR2.GenericSkill.RunRecharge_float_bool += RunRecharge_float_bool;
+
+            AddressableUtil.LoadAssetAsync<GameObject>(RoR2_Base_Icicle.IcicleAura_prefab).OnSuccess(icicleAura =>
+            {
+                Transform particles = icicleAura.transform.Find("Particles");
+                if (particles)
+                {
+                    GameObject iceBubbleParticles = particles.gameObject.InstantiateClone("Particles", false);
+                    iceBubbleParticles.transform.localScale = Vector3.one * 1.6f;
+
+                    Transform ringProcced = iceBubbleParticles.transform.Find("Ring, Procced");
+                    if (ringProcced)
+                    {
+                        Destroy(ringProcced.gameObject);
+                    }
+
+                    Transform area = iceBubbleParticles.transform.Find("Area");
+                    if (area)
+                    {
+                        Destroy(area.gameObject);
+                    }
+
+                    foreach (ParticleSystem particleSystem in iceBubbleParticles.GetComponentsInChildren<ParticleSystem>())
+                    {
+                        ParticleSystem.MainModule main = particleSystem.main;
+                        main.loop = true;
+                        main.playOnAwake = true;
+                    }
+
+                    iceBubbleParticles.transform.SetParent(NetworkedPrefabs.QualityEliteIceBubble.transform.Find("Scalar"));
+                }
+            });
+        }
+
+        //you cannot increase cooldowns through recalculatestats api
+        //hooking RecalculateFinalRechargeInterval and adding it to run on stat recalc seems to only half work, cooldowns start jumping around weirdly
+        private static void RunRecharge_float_bool(On.RoR2.GenericSkill.orig_RunRecharge_float_bool orig, GenericSkill self, float dt, bool continuous)
+        {
+            float chargeSpeed = dt;
+            if (self.characterBody && self.characterBody.HasBuff(ItemQualitiesContent.Buffs.EliteIceSlow))
+            {
+                chargeSpeed /= 1.5f;
+            }
+            orig(self, chargeSpeed, continuous);
         }
 
         private static void GetStatCoefficients(CharacterBody sender, RecalculateStatsAPI.StatHookEventArgs args)
         {
             if (sender.HasBuff(ItemQualitiesContent.Buffs.EliteIceSlow))
             {
-                args.attackSpeedMultAdd /= 1.5f;
-                args.allSkills.cooldownMultiplier *= 1.5f;
+                args.attackSpeedTotalMult /= 1.5f;
             }
         }
 
         protected override void OnEnable()
         {
             calculateBubbleInterval();
-            timer = 5;
+            _bubbleTimer = 5;
         }
 
         protected override void OnStacksChanged()
@@ -54,12 +102,11 @@ namespace ItemQualities.Elites
             };
         }
 
-        float timer = 0;
         public void FixedUpdate(float delta)
         {
-            timer -= delta;
+            _bubbleTimer -= delta;
             
-            if (timer <= 0) 
+            if (_bubbleTimer <= 0) 
             {
                 CharacterBody target = null;
                 if (body.master && body.master.TryGetComponent(out BaseAI baseAI) && baseAI.currentEnemy != null)
@@ -68,25 +115,25 @@ namespace ItemQualities.Elites
                 }
 
                 if ((target != null || TryGetRandomTarget(body.corePosition, out target)) &&
-                TryGetFreeSpawnPosition(target.corePosition, out var targetPos))
+                TryGetFreeSpawnPosition(target.corePosition + (Vector3.Normalize(target.corePosition - body.corePosition) * 20), out var targetPos))
                 {
-                    timer += _bubbleinterval;
+                    _bubbleTimer += _bubbleinterval;
                     GameObject QualityEliteIceBubble = Instantiate(NetworkedPrefabs.QualityEliteIceBubble, targetPos, Quaternion.identity);
                     QualityEliteIceBubble.GetComponent<TeamFilter>().teamIndex = body.teamComponent.teamIndex;
                     BuffWard buffWard = QualityEliteIceBubble.GetComponent<BuffWard>();
                     buffWard.expireDuration = 60;
                     buffWard.radius = stacks.HighestQuality switch
                     {
-                        QualityTier.Uncommon => 30,
-                        QualityTier.Rare => 60,
-                        QualityTier.Epic => 90,
-                        QualityTier.Legendary => 120,
+                        QualityTier.Uncommon => 25,
+                        QualityTier.Rare => 50,
+                        QualityTier.Epic => 65,
+                        QualityTier.Legendary => 80,
                         _ => 0
                     };
                 }
                 else
                 {
-                    timer += 1;
+                    _bubbleTimer += 1;
                 }
             }
         }
@@ -124,7 +171,7 @@ namespace ItemQualities.Elites
         private bool TryGetFreeSpawnPosition(Vector3 targetPos, out Vector3 ResultPosition)
         {
             NodeGraph nodeGraph = SceneInfo.instance.GetNodeGraph(MapNodeGroup.GraphType.Ground);
-            List<NodeGraph.NodeIndex> list = nodeGraph.FindNodesInRange(targetPos, 5, 25, HullMask.None);
+            List<NodeGraph.NodeIndex> list = nodeGraph.FindNodesInRange(targetPos, 0, 15, HullMask.None);
             Xoroshiro128Plus rng = RoR2Application.rng;
             if (list.Count == 0)
             {
