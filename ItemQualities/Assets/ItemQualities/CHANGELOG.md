@@ -418,6 +418,8 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
 <details>
 <summary>Goobo Jr.</summary>
 
+* Fixed quality goobo engineer being unable to place turrets.
+
 * Max stacks of an item inherited:
     * Uncommon: 1 -> 3
     * Rare: 1 -> 5

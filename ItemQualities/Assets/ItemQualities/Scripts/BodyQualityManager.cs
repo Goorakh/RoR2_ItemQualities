@@ -44,6 +44,8 @@ namespace ItemQualities
             });
 
             IL.EntityStates.GolemMonster.SpawnState.OnEnter += GolemMonster_SpawnState_OnEnter_RemoveGildedPrintHack;
+
+            IL.EntityStates.Engi.EngiWeapon.PlaceTurret.GetPlacementInfo += Engi_PlaceTurret_GetPlacementInfo_FixScalePlacement;
         }
 
         private static void getStatCoefficients(CharacterBody sender, RecalculateStatsAPI.StatHookEventArgs args)
@@ -204,6 +206,31 @@ namespace ItemQualities
 
             // This issue is fixed by our other patches
             c.Emit(OpCodes.Br, afterEliteAurelionitePrintHackLabel);
+        }
+
+        private static void Engi_PlaceTurret_GetPlacementInfo_FixScalePlacement(ILContext il)
+        {
+            ILCursor c = new ILCursor(il);
+
+            if (!c.TryGotoNext(MoveType.After,
+                               x => x.MatchLdcR4(4f)))
+            {
+                Log.PatchError(il, "Failed to find patch location");
+                return;
+            }
+
+            c.Emit(OpCodes.Ldarg_0);
+            c.EmitDelegate<Func<float, EntityStates.Engi.EngiWeapon.PlaceTurret, float>>(getRaycastDistance);
+            static float getRaycastDistance(float distance, EntityStates.Engi.EngiWeapon.PlaceTurret placeTurretState)
+            {
+                CharacterBody engiBody = placeTurretState.characterBody;
+                if (engiBody)
+                {
+                    distance *= engiBody.radius / engiBody.baseRadius;
+                }
+
+                return distance;
+            }
         }
 
         private static bool matchSetPrintHeight(ILContext il)
