@@ -9,6 +9,7 @@ using RoR2.Navigation;
 using RoR2BepInExPack.GameAssetPathsBetter;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Networking;
 using static ItemQualities.ItemQualitiesContent;
 
 namespace ItemQualities.Elites
@@ -83,7 +84,7 @@ namespace ItemQualities.Elites
         protected override void OnEnable()
         {
             calculateBubbleInterval();
-            _bubbleTimer = 5;
+            _bubbleTimer = 3;
         }
 
         protected override void OnStacksChanged()
@@ -121,15 +122,15 @@ namespace ItemQualities.Elites
                     GameObject QualityEliteIceBubble = Instantiate(NetworkedPrefabs.QualityEliteIceBubble, targetPos, Quaternion.identity);
                     QualityEliteIceBubble.GetComponent<TeamFilter>().teamIndex = body.teamComponent.teamIndex;
                     BuffWard buffWard = QualityEliteIceBubble.GetComponent<BuffWard>();
-                    buffWard.expireDuration = 60;
                     buffWard.radius = stacks.HighestQuality switch
                     {
-                        QualityTier.Uncommon => 25,
-                        QualityTier.Rare => 50,
-                        QualityTier.Epic => 65,
-                        QualityTier.Legendary => 80,
+                        QualityTier.Uncommon => 30,
+                        QualityTier.Rare => 40,
+                        QualityTier.Epic => 50,
+                        QualityTier.Legendary => 60,
                         _ => 0
                     };
+                    NetworkServer.Spawn(QualityEliteIceBubble);
                 }
                 else
                 {
@@ -171,7 +172,7 @@ namespace ItemQualities.Elites
         private bool TryGetFreeSpawnPosition(Vector3 targetPos, out Vector3 ResultPosition)
         {
             NodeGraph nodeGraph = SceneInfo.instance.GetNodeGraph(MapNodeGroup.GraphType.Ground);
-            List<NodeGraph.NodeIndex> list = nodeGraph.FindNodesInRange(targetPos, 0, 15, HullMask.None);
+            List<NodeGraph.NodeIndex> list = nodeGraph.FindNodesInRange(targetPos, 0, 10, HullMask.None);
             Xoroshiro128Plus rng = RoR2Application.rng;
             if (list.Count == 0)
             {

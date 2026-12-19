@@ -138,7 +138,7 @@ MonoBehaviour:
   floorWard: 0
   expires: 1
   invertTeamFilter: 1
-  expireDuration: 10
+  expireDuration: 60
   animateRadius: 1
   radiusCoefficientCurve:
     serializedVersion: 2
