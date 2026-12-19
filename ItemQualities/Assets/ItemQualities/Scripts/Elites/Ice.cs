@@ -10,43 +10,34 @@ using RoR2BepInExPack.GameAssetPathsBetter;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
-using static ItemQualities.ItemQualitiesContent;
 
 namespace ItemQualities.Elites
 {
-    public sealed class AffixIceQualityBehavior : QualityBuffBodyBehavior, IBodyBehaviorFixedUpdate
+    internal static class Ice
     {
-        [BuffGroupAssociation(QualityBuffBehaviorUsageFlags.Server)]
-        private static BuffQualityGroup GetBuffGroup() => ItemQualitiesContent.BuffQualityGroups.EliteIce;
-
-        private float _bubbleinterval;
-
-        private float _bubbleTimer;
-
         [SystemInitializer]
-        static void Init()
+        private static void Init()
         {
             RecalculateStatsAPI.GetStatCoefficients += GetStatCoefficients;
-            On.RoR2.GenericSkill.RunRecharge_float_bool += RunRecharge_float_bool;
+            On.RoR2.Skills.SkillDef.GetRechargeRate += SkillDef_GetRechargeRate;
 
-            AddressableUtil.LoadAssetAsync<GameObject>(RoR2_Base_Icicle.IcicleAura_prefab).OnSuccess(icicleAura =>
+            AddressableUtil.LoadTempAssetAsync<GameObject>(RoR2_Base_Icicle.IcicleAura_prefab).OnSuccess(icicleAura =>
             {
-                Transform particles = icicleAura.transform.Find("Particles");
-                if (particles)
+                if (icicleAura.transform.ExpectChild("Particles", out Transform particles))
                 {
-                    GameObject iceBubbleParticles = particles.gameObject.InstantiateClone("Particles", false);
+                    GameObject iceBubbleParticles = particles.gameObject.InstantiateClone("QualityEliteIceParticles", false);
                     iceBubbleParticles.transform.localScale = Vector3.one * 1.6f;
 
                     Transform ringProcced = iceBubbleParticles.transform.Find("Ring, Procced");
                     if (ringProcced)
                     {
-                        Destroy(ringProcced.gameObject);
+                        GameObject.Destroy(ringProcced.gameObject);
                     }
 
                     Transform area = iceBubbleParticles.transform.Find("Area");
                     if (area)
                     {
-                        Destroy(area.gameObject);
+                        GameObject.Destroy(area.gameObject);
                     }
 
                     foreach (ParticleSystem particleSystem in iceBubbleParticles.GetComponentsInChildren<ParticleSystem>())
@@ -56,21 +47,31 @@ namespace ItemQualities.Elites
                         main.playOnAwake = true;
                     }
 
-                    iceBubbleParticles.transform.SetParent(NetworkedPrefabs.QualityEliteIceBubble.transform.Find("Scalar"));
+                    if (ItemQualitiesContent.NetworkedPrefabs.QualityEliteIceBubble.transform.ExpectChild("Scalar", out Transform particleParent))
+                    {
+                        InstantiatePrefabBehavior instantiatePrefabBehavior = particleParent.gameObject.AddComponent<InstantiatePrefabBehavior>();
+                        instantiatePrefabBehavior.prefab = iceBubbleParticles;
+                        instantiatePrefabBehavior.targetTransform = particleParent;
+                        instantiatePrefabBehavior.copyTargetRotation = true;
+                        instantiatePrefabBehavior.parentToTarget = true;
+                        instantiatePrefabBehavior.instantiateOnStart = true;
+                    }
                 }
             });
         }
 
         //you cannot increase cooldowns through recalculatestats api
         //hooking RecalculateFinalRechargeInterval and adding it to run on stat recalc seems to only half work, cooldowns start jumping around weirdly
-        private static void RunRecharge_float_bool(On.RoR2.GenericSkill.orig_RunRecharge_float_bool orig, GenericSkill self, float dt, bool continuous)
+        private static float SkillDef_GetRechargeRate(On.RoR2.Skills.SkillDef.orig_GetRechargeRate orig, RoR2.Skills.SkillDef self, GenericSkill skillSlot)
         {
-            float chargeSpeed = dt;
-            if (self.characterBody && self.characterBody.HasBuff(ItemQualitiesContent.Buffs.EliteIceSlow))
+            float rechargeRate = orig(self, skillSlot);
+
+            if (skillSlot.characterBody && skillSlot.characterBody.HasBuff(ItemQualitiesContent.Buffs.EliteIceSlow))
             {
-                chargeSpeed /= 1.5f;
+                rechargeRate /= 1.5f;
             }
-            orig(self, chargeSpeed, continuous);
+
+            return rechargeRate;
         }
 
         private static void GetStatCoefficients(CharacterBody sender, RecalculateStatsAPI.StatHookEventArgs args)
@@ -80,6 +81,18 @@ namespace ItemQualities.Elites
                 args.attackSpeedTotalMult /= 1.5f;
             }
         }
+    }
+
+    public sealed class AffixIceQualityBehavior : QualityBuffBodyBehavior, IBodyBehaviorFixedUpdate
+    {
+        [BuffGroupAssociation(QualityBuffBehaviorUsageFlags.Server)]
+        private static BuffQualityGroup GetBuffGroup() => ItemQualitiesContent.BuffQualityGroups.EliteIce;
+
+        private static readonly SphereSearch targetSearch = new SphereSearch();
+
+        private float _bubbleinterval;
+
+        private float _bubbleTimer;
 
         protected override void OnEnable()
         {
@@ -94,7 +107,8 @@ namespace ItemQualities.Elites
 
         private void calculateBubbleInterval()
         {
-            _bubbleinterval = stacks.HighestQuality switch {
+            _bubbleinterval = stacks.HighestQuality switch
+            {
                 QualityTier.Uncommon => 20,
                 QualityTier.Rare => 18,
                 QualityTier.Epic => 16,
@@ -116,13 +130,13 @@ namespace ItemQualities.Elites
                 }
 
                 if ((target != null || TryGetRandomTarget(body.corePosition, out target)) &&
-                TryGetFreeSpawnPosition(target.corePosition + (Vector3.Normalize(target.corePosition - body.corePosition) * 20), out var targetPos))
+                    TryGetFreeSpawnPosition(target.corePosition + (Vector3.Normalize(target.corePosition - body.corePosition) * 20), out var targetPos))
                 {
                     _bubbleTimer += _bubbleinterval;
-                    GameObject QualityEliteIceBubble = Instantiate(NetworkedPrefabs.QualityEliteIceBubble, targetPos, Quaternion.identity);
+                    GameObject QualityEliteIceBubble = Instantiate(ItemQualitiesContent.NetworkedPrefabs.QualityEliteIceBubble, targetPos, Quaternion.identity);
                     QualityEliteIceBubble.GetComponent<TeamFilter>().teamIndex = body.teamComponent.teamIndex;
                     BuffWard buffWard = QualityEliteIceBubble.GetComponent<BuffWard>();
-                    buffWard.radius = stacks.HighestQuality switch
+                    buffWard.Networkradius = stacks.HighestQuality switch
                     {
                         QualityTier.Uncommon => 30,
                         QualityTier.Rare => 40,
@@ -141,57 +155,67 @@ namespace ItemQualities.Elites
 
         private bool TryGetRandomTarget(Vector3 position, out CharacterBody targetBody)
         {
-            SphereSearch sphereSearch = new SphereSearch();
-            List<HurtBox> list = CollectionPool<HurtBox, List<HurtBox>>.RentCollection();
-            sphereSearch.mask = LayerIndex.entityPrecise.mask;
-            sphereSearch.origin = body.gameObject.transform.position;
-            sphereSearch.radius = 100;
-            sphereSearch.queryTriggerInteraction = QueryTriggerInteraction.UseGlobal;
-            sphereSearch.RefreshCandidates();
-            sphereSearch.FilterCandidatesByHurtBoxTeam(TeamMask.GetEnemyTeams(body.teamComponent.teamIndex));
-            sphereSearch.OrderCandidatesByDistance();
-            sphereSearch.FilterCandidatesByDistinctHurtBoxEntities();
-            sphereSearch.GetHurtBoxes(list);
-            sphereSearch.ClearCandidates();
-            for (int i = 0; i < list.Count; i++)
+            using var _0 = ListPool<HurtBox>.RentCollection(out List<HurtBox> candidateHurtBoxes);
+
+            targetSearch.mask = LayerIndex.entityPrecise.mask;
+            targetSearch.origin = position;
+            targetSearch.radius = 100;
+            targetSearch.queryTriggerInteraction = QueryTriggerInteraction.UseGlobal;
+            targetSearch.RefreshCandidates();
+            targetSearch.FilterCandidatesByHurtBoxTeam(TeamMask.GetEnemyTeams(body.teamComponent.teamIndex));
+            targetSearch.OrderCandidatesByDistance();
+            targetSearch.FilterCandidatesByDistinctHurtBoxEntities();
+            targetSearch.GetHurtBoxes(candidateHurtBoxes);
+            targetSearch.ClearCandidates();
+
+            for (int i = 0; i < candidateHurtBoxes.Count; i++)
             {
-                HurtBox hurtBox = list[i];
-                CharacterBody characterBody2 = hurtBox.healthComponent?.body;
-                if (!(hurtBox == null) && !(hurtBox.healthComponent == null) && !(characterBody2 == null) && hurtBox.healthComponent.alive && !(characterBody2 == body))
+                HurtBox candidateHurtBox = candidateHurtBoxes[i];
+                if (!candidateHurtBox || !candidateHurtBox.healthComponent || !candidateHurtBox.healthComponent.alive)
                 {
-                    targetBody = characterBody2;
-                    CollectionPool<HurtBox, List<HurtBox>>.ReturnCollection(list);
-                    return true;
+                    continue;
                 }
+
+                CharacterBody candidateBody = candidateHurtBox.healthComponent.body;
+                if (!candidateBody || ReferenceEquals(candidateBody, body))
+                {
+                    continue;
+                }
+
+                targetBody = candidateBody;
+                return true;
             }
-            CollectionPool<HurtBox, List<HurtBox>>.ReturnCollection(list);
+
             targetBody = null;
             return false;
         }
 
-        private bool TryGetFreeSpawnPosition(Vector3 targetPos, out Vector3 ResultPosition)
+        private bool TryGetFreeSpawnPosition(Vector3 targetPos, out Vector3 resultPosition)
         {
             NodeGraph nodeGraph = SceneInfo.instance.GetNodeGraph(MapNodeGroup.GraphType.Ground);
-            List<NodeGraph.NodeIndex> list = nodeGraph.FindNodesInRange(targetPos, 0, 10, HullMask.None);
-            Xoroshiro128Plus rng = RoR2Application.rng;
-            if (list.Count == 0)
+            if (!nodeGraph)
             {
-                ResultPosition = targetPos;
+                resultPosition = default;
                 return false;
             }
-            while (list.Count > 0)
+
+            using var _0 = ListPool<NodeGraph.NodeIndex>.RentCollection(out List<NodeGraph.NodeIndex> candidateNodes);
+            nodeGraph.FindNodesInRange(targetPos, 0, 10, HullMask.None, candidateNodes);
+
+            while (candidateNodes.Count > 0)
             {
-                int index2 = rng.RangeInt(0, list.Count);
-                NodeGraph.NodeIndex nodeIndex = list[index2];
-                if (nodeGraph.GetNodePosition(nodeIndex, out var position) && 
-                !HGPhysics.DoesOverlapSphere(position + (Vector3.up * 2.25f), 2, (int)LayerIndex.world.mask | (int)LayerIndex.CommonMasks.characterBodiesOrDefault | (int)LayerIndex.CommonMasks.fakeActorLayers))
+                NodeGraph.NodeIndex candidateNodeIndex = ListUtils.Take(candidateNodes, RoR2Application.rng.RangeInt(0, candidateNodes.Count));
+
+                if (nodeGraph.GetNodePosition(candidateNodeIndex, out var position) &&
+                    !DirectorCore.instance.CheckNodeOccupied(nodeGraph, candidateNodeIndex) &&
+                    !HGPhysics.DoesOverlapSphere(position + (Vector3.up * 2.25f), 2, LayerIndex.world.mask | LayerIndex.CommonMasks.characterBodiesOrDefault | LayerIndex.CommonMasks.fakeActorLayers))
                 {
-                    ResultPosition = position;
+                    resultPosition = position;
                     return true;
                 }
-                list.RemoveAt(index2);
             }
-            ResultPosition = targetPos;
+
+            resultPosition = targetPos;
             return false;
         }
     }
