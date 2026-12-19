@@ -311,7 +311,9 @@ namespace ItemQualities
             for (int i = 0; i < printController.rendererMaterialPairs.Length; i++)
             {
                 PrintController.RendererMaterialPair rendererMaterialPair = printController.rendererMaterialPairs[i];
-                if (rendererMaterialPair.renderer && rendererMaterialPair.renderer.sharedMaterial)
+                if (rendererMaterialPair.renderer &&
+                    rendererMaterialPair.renderer.sharedMaterial &&
+                    rendererMaterialPair.renderer.sharedMaterial.HasProperty(ShaderProperties._SliceBandHeight))
                 {
                     printBandHeight = Mathf.Max(printBandHeight, rendererMaterialPair.renderer.sharedMaterial.GetFloat(ShaderProperties._SliceBandHeight));
                 }
