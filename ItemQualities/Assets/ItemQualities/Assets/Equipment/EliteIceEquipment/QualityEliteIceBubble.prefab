@@ -44,6 +44,8 @@ GameObject:
   - component: {fileID: 6224523187171020546}
   - component: {fileID: 106066400765702889}
   - component: {fileID: 400992577985690063}
+  - component: {fileID: 8309505894831974040}
+  - component: {fileID: 1297727521554408041}
   m_Layer: 0
   m_Name: QualityEliteIceBubble
   m_TagString: Untagged
@@ -130,7 +132,7 @@ MonoBehaviour:
   radius: 30
   TubeHeight: Infinity
   CubeSize: {x: 1, y: 1, z: 1}
-  interval: 1
+  interval: 0.2
   rangeIndicator: {fileID: 7297043562417332077}
   buffDef: {fileID: 11400000, guid: 5c7d204423267d945b0e32d96e41979a, type: 2}
   buffDuration: 1
@@ -192,6 +194,61 @@ MonoBehaviour:
   resetStopwatchOnDisable: 0
   useTeamMemberFeetPosition: 0
   useTeamMemberBodyRadius: 0
+--- !u!114 &8309505894831974040
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7539503192316938027}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -1630511094, guid: 951ce57ad999ac1f040a4dceb5f8b763, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  action:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1297727521554408041}
+        m_TargetAssemblyTypeName: RoR2.EntityLogic.DelayedEvent, RoR2
+        m_MethodName: CallDelayed
+        m_Mode: 4
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 56
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!114 &1297727521554408041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7539503192316938027}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 924743675, guid: 951ce57ad999ac1f040a4dceb5f8b763, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  action:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1879788439302893821}
+        m_TargetAssemblyTypeName: UnityEngine.Behaviour, UnityEngine
+        m_MethodName: set_enabled
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
+  timeStepType: 0
 --- !u!1 &8323819876366335567
 GameObject:
   m_ObjectHideFlags: 0
@@ -202,7 +259,10 @@ GameObject:
   m_Component:
   - component: {fileID: 4268986830012698048}
   - component: {fileID: 3700915845854420920}
+  - component: {fileID: 8954422724172565154}
   - component: {fileID: 4023348217045467796}
+  - component: {fileID: 1879788439302893821}
+  - component: {fileID: 4753505824452106495}
   m_Layer: 0
   m_Name: Sphere
   m_TagString: Untagged
@@ -217,14 +277,14 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8323819876366335567}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7297043562417332077}
   m_RootOrder: 0
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
 --- !u!33 &3700915845854420920
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -233,6 +293,22 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8323819876366335567}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &8954422724172565154
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8323819876366335567}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8514fa39a53324a4887b2892128a8b9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _meshReference:
+    m_AssetGUID: 1aba5892bab99dd4cb0f5cb2966ed7d5
+    m_SubObjectName: Sphere, Unwrapped
+    m_SubObjectType: 
 --- !u!23 &4023348217045467796
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -276,3 +352,77 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &1879788439302893821
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8323819876366335567}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -2051541306, guid: 951ce57ad999ac1f040a4dceb5f8b763, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  alphaCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: -0.35935825
+      outSlope: -0.35935825
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.065476194
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: -0.59676063
+      outSlope: -0.59676063
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.08214283
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  timeMax: 4
+  decal: {fileID: 0}
+  pauseTime: 0
+  destroyOnEnd: 0
+  disableOnEnd: 0
+  disableObjectOnEnd: 0
+  resetOnEnable: 0
+  time: 0
+  initialyEnabled: 0
+  OnFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  continueExistingAfterTimeMaxIsReached: 0
+--- !u!114 &4753505824452106495
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8323819876366335567}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 099ecf8d44d7a9644b7beb48d3648467, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  FieldAssignments:
+  - _targetObject: {fileID: 3700915845854420920}
+    _targetObjectComponent: {fileID: 0}
+    TargetObjectComponentType:
+      assemblyQualifiedName: 
+    FieldName: sharedMesh
+    AssetReference:
+      m_AssetGUID: 1aba5892bab99dd4cb0f5cb2966ed7d5
+      m_SubObjectName: Sphere, Unwrapped
+      m_SubObjectType: 
+    AssetTypeOverride:
+      assemblyQualifiedName: 
+  _hasLoaded: 0

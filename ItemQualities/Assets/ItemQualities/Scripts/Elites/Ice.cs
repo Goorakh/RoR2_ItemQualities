@@ -83,6 +83,34 @@ namespace ItemQualities.Elites
         }
     }
 
+    internal sealed class EliteIceSlowBehavior : BaseBuffBodyBehavior
+    {
+        [BuffAssociation(BuffBehaviorUsageFlags.All)]
+        private static BuffDef GetBuff() => ItemQualitiesContent.Buffs.EliteIceSlow;
+
+        private TemporaryOverlayInstance overlayInstance;
+
+        protected override void OnEnable()
+        {
+            if (body.modelLocator && body.modelLocator.TryGetModelComponent(out CharacterModel characterModel))
+            {
+                overlayInstance = TemporaryOverlayManager.AddOverlay(body.gameObject);
+                overlayInstance.originalMaterial = CharacterModel.slow80Material;
+
+                overlayInstance.AddToCharacterModel(characterModel);
+            }
+        }
+
+        protected override void OnDisable()
+        {
+            if (overlayInstance != null)
+            {
+                overlayInstance.Destroy();
+                overlayInstance = null;
+            }
+        }
+    }
+
     public sealed class AffixIceQualityBehavior : QualityBuffBodyBehavior, IBodyBehaviorFixedUpdate
     {
         [BuffGroupAssociation(QualityBuffBehaviorUsageFlags.Server)]
