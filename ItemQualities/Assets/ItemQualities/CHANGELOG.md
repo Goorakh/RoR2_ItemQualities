@@ -208,6 +208,13 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
 </details>
 
 <details>
+<summary>Razorwire</summary>
+
+* Added a lower-damage burst of razors when blocking damage.
+
+</details>
+
+<details>
 <summary>Tentabauble</summary>
 
 * Slightly reduced the opacity of the root area.
