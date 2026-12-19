@@ -40,6 +40,15 @@ namespace ItemQualities.Serialization
             }
         }
 
+        public void WriteSharedBits(ReadOnlySpan<bool> bits)
+        {
+            int length = bits.Length;
+            for (int i = 0; i < length; i++)
+            {
+                WriteSharedBit(bits[i]);
+            }
+        }
+
         public void WriteTo(Stream stream)
         {
             // Write header

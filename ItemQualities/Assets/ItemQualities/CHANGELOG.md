@@ -342,9 +342,16 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
 </details>
 
 <details>
-<summary>Pocket I.C.B.M</summary>
+<summary>Pocket I.C.B.M.</summary>
 
 * Mini-missiles now spawn on skill cooldown instead of on skill use.
+ 
+</details>
+
+<details>
+<summary>Substandard Duplicator</summary>
+
+* Fixed items given to allies not being saved with ProperSave.
  
 </details>
 

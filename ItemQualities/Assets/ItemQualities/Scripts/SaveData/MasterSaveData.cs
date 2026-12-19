@@ -1,4 +1,5 @@
 ﻿using HG;
+using ItemQualities.Items;
 using ItemQualities.Serialization;
 using ItemQualities.Utilities.Extensions;
 using RoR2;
@@ -28,6 +29,9 @@ namespace ItemQualities.SaveData
         private readonly List<ItemIndex> _upgradeItemIndices = new List<ItemIndex>();
         public readonly ReadOnlyCollection<ItemIndex> UpgradeItemIndices;
 
+        private DuplicatorInventoryInfo _duplicatorInventory = DuplicatorInventoryInfo.Empty;
+        public ref readonly DuplicatorInventoryInfo DuplicatorInventory => ref _duplicatorInventory;
+
         public MasterSaveData()
         {
             Identifier = new MasterIdentifier();
@@ -47,6 +51,12 @@ namespace ItemQualities.SaveData
                 _cardStoredInteractableInfo = masterExtraStats.CardStoredInteractableInfo;
                 _parryStoredProjectileInfo = masterExtraStats.ParryStoredProjectileInfo;
                 masterExtraStats.GetItemUpgradeIndices(_upgradeItemIndices);
+
+                QualityDuplicatorMinionInventoryController duplicatorInventoryController = QualityDuplicatorMinionInventoryController.FindMinionInventoryController(master);
+                if (duplicatorInventoryController)
+                {
+                    _duplicatorInventory = new DuplicatorInventoryInfo(duplicatorInventoryController);
+                }
             }
         }
 
@@ -65,6 +75,8 @@ namespace ItemQualities.SaveData
             {
                 context.WritePackedIndex32((int)itemIndex);
             }
+
+            _duplicatorInventory.Serialize(context);
         }
 
         public void Deserialize(DeserializerContext context)
@@ -91,6 +103,11 @@ namespace ItemQualities.SaveData
             for (int i = 0; i < itemUpgradeCount; i++)
             {
                 _upgradeItemIndices.Add((ItemIndex)context.ReadPackedIndex32());
+            }
+
+            if (context.SerializedVersion > 2)
+            {
+                _duplicatorInventory.Deserialize(context);
             }
         }
     }

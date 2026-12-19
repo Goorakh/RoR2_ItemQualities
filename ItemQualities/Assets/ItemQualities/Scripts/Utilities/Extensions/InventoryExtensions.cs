@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using UnityEngine;
 
 namespace ItemQualities.Utilities.Extensions
 {
@@ -268,6 +269,27 @@ namespace ItemQualities.Utilities.Extensions
             int legendaryItemCount = inventory.GetItemCountChanneled(itemGroup.LegendaryItemIndex);
 
             return new ItemQualityCounts(baseItemCount, uncommonItemCount, rareItemCount, epicItemCount, legendaryItemCount);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Inventory.ItemStackValues GetItemStackValues(this Inventory inventory, ItemDef itemDef)
+        {
+            return inventory.GetItemStackValues(itemDef ? itemDef.itemIndex : ItemIndex.None);
+        }
+
+        public static Inventory.ItemStackValues GetItemStackValues(this Inventory inventory, ItemIndex itemIndex)
+        {
+            int permanentCount = inventory.GetItemCountPermanent(itemIndex);
+            float tempValue = inventory.GetTempItemRawValue(itemIndex);
+            int rentalCount = inventory.GetItemCountRented(itemIndex);
+
+            return new Inventory.ItemStackValues
+            {
+                permanentStacks = permanentCount,
+                temporaryStacksValue = tempValue,
+                rentalStacks = rentalCount,
+                totalStacks = permanentCount + Mathf.CeilToInt(tempValue) + rentalCount,
+            };
         }
 
         public static bool HasAtLeastXTotalQualityItemsOfTierForPurchase(this Inventory inventory, ItemTier itemTier, int x)
