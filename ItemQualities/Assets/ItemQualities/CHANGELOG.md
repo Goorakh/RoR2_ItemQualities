@@ -6,7 +6,7 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
 
 * Quality Boss Printers will no longer appear before stage 4.
 
-*We felt that players were attributing a sense of credit loss on early stages to quality boss printers so we decided to ascend them to the rank of mili-tech (red) printers, coming into play later and giving time to the player to more reasonably find one of these coveted items.*
+    *We felt that players were attributing a sense of credit loss on early stages to quality boss printers so we decided to ascend them to the rank of mili-tech (red) printers, coming into play later and giving time to the player to more reasonably find one of these coveted items.*
 
 <details>
 <summary>Focus Crystal</summary>
@@ -418,8 +418,11 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
 <details>
 <summary>Goobo Jr.</summary>
 
+<<<<<<< HEAD
 * Fixed quality goobo engineer being unable to place turrets.
 
+=======
+>>>>>>> patch
 * Max stacks of an item inherited:
     * Uncommon: 1 -> 3
     * Rare: 1 -> 5
