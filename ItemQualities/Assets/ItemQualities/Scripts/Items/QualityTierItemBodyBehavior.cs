@@ -1,5 +1,4 @@
 ﻿using RoR2;
-using System.Runtime.CompilerServices;
 using UnityEngine;
 
 namespace ItemQualities.Items
@@ -17,19 +16,19 @@ namespace ItemQualities.Items
 
         private ItemQualityCounts _previousStack;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
             _collider = GetComponent<Collider>();
             _cameraTargetParams = GetComponent<CameraTargetParams>();
             _interactor = GetComponent<Interactor>();
 
-            ModelLocator modelLocator = Body.modelLocator;
+            ModelLocator modelLocator = body.modelLocator;
             if (modelLocator)
             {
                 Transform modelScaleTransform = modelLocator.modelTransform;
 
                 Transform modelOffsetTransform = null;
-                if (modelLocator.modelTransform && modelLocator.modelTransform.parent && modelLocator.modelTransform.parent != Body.transform)
+                if (modelLocator.modelTransform && modelLocator.modelTransform.parent && modelLocator.modelTransform.parent != body.transform)
                 {
                     modelOffsetTransform = modelLocator.modelTransform.parent;
                 }
@@ -42,14 +41,14 @@ namespace ItemQualities.Items
                     modelOffsetTransform = modelScaleTransform;
                 }
 
-                if (modelOffsetTransform && modelOffsetTransform != Body.transform && modelOffsetTransform.parent)
+                if (modelOffsetTransform && modelOffsetTransform != body.transform && modelOffsetTransform.parent)
                 {
                     _modelOffsetTransform = modelOffsetTransform;
                 }
             }
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             setStack(ItemQualityCounts.zero);
         }
@@ -58,7 +57,7 @@ namespace ItemQualities.Items
         {
             base.OnStacksChanged();
 
-            setStack(Stacks);
+            setStack(stacks);
         }
 
         private void setStack(in ItemQualityCounts newStack)
@@ -81,9 +80,9 @@ namespace ItemQualities.Items
                 _modelOffsetTransform.localPosition *= scaleMult;
             }
 
-            if (Body.characterMotor)
+            if (body.characterMotor)
             {
-                Body.characterMotor.Motor.SetCapsuleDimensions(Body.characterMotor.capsuleRadius * scaleMult, Body.characterMotor.capsuleHeight * scaleMult, Body.characterMotor.capsuleYOffset * scaleMult);
+                body.characterMotor.Motor.SetCapsuleDimensions(body.characterMotor.capsuleRadius * scaleMult, body.characterMotor.capsuleHeight * scaleMult, body.characterMotor.capsuleYOffset * scaleMult);
             }
             else
             {
@@ -105,12 +104,12 @@ namespace ItemQualities.Items
                 }
             }
 
-            if (Body.aimOriginTransform && Body.aimOriginTransform != Body.transform)
+            if (body.aimOriginTransform && body.aimOriginTransform != body.transform)
             {
-                Body.aimOriginTransform.localPosition *= scaleMult;
+                body.aimOriginTransform.localPosition *= scaleMult;
             }
 
-            if (_cameraTargetParams && _cameraTargetParams.cameraPivotTransform && _cameraTargetParams.cameraPivotTransform != Body.transform)
+            if (_cameraTargetParams && _cameraTargetParams.cameraPivotTransform && _cameraTargetParams.cameraPivotTransform != body.transform)
             {
                 _cameraTargetParams.cameraPivotTransform.localPosition *= scaleMult;
             }
