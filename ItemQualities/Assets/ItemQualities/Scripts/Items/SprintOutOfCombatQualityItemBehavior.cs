@@ -5,7 +5,7 @@ using UnityEngine.Networking;
 
 namespace ItemQualities.Items
 {
-    public sealed class SprintOutOfCombatQualityItemBehavior : QualityItemBodyBehavior, IBodyBehaviorFixedUpdate
+    public sealed class SprintOutOfCombatQualityItemBehavior : QualityItemBodyBehavior
     {
         private static EffectIndex _whipActivateEffectIndex = EffectIndex.Invalid;
 
@@ -27,27 +27,76 @@ namespace ItemQualities.Items
         protected override void OnEnable()
         {
             _providingBuff = false;
+
+            BossGroup.onBossGroupStartServer += onBossGroupStartServer;
+            BossGroup.onBossGroupDefeatedServer += onBossGroupDefeatedServer;
+
+            updateBuffStatus();
         }
 
         protected override void OnDisable()
         {
+            BossGroup.onBossGroupStartServer -= onBossGroupStartServer;
+            BossGroup.onBossGroupDefeatedServer -= onBossGroupDefeatedServer;
+
             if (NetworkServer.active)
             {
                 setProvidingBuff(false);
             }
         }
 
-        public void FixedUpdate(float delta)
+        private void onBossGroupStartServer(BossGroup bossGroup)
         {
-            if (NetworkServer.active)
+            if (!_providingBuff)
             {
-                setProvidingBuff((TeleporterInteraction.instance && TeleporterInteraction.instance.isCharged) || (MoonBatteryMissionController.instance && MoonBatteryMissionController.instance.numChargedBatteries >= MoonBatteryMissionController.instance.numRequiredBatteries));
+                updateBuffStatus();
             }
+        }
+
+        private void onBossGroupDefeatedServer(BossGroup bossGroup)
+        {
+            if (_providingBuff)
+            {
+                updateBuffStatus();
+            }
+        }
+
+        private static bool isAnyBossGroupActive()
+        {
+            foreach (BossGroup bossGroup in InstanceTracker.GetInstancesList<BossGroup>())
+            {
+                if (bossGroup.shouldDisplayHealthBarOnHud && bossGroup.combatSquad && bossGroup.combatSquad.memberCount > 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void updateBuffStatus()
+        {
+            setProvidingBuff(isAnyBossGroupActive());
         }
 
         protected override void OnStacksChanged()
         {
             body.ConvertQualityBuffsToTier(ItemQualitiesContent.BuffQualityGroups.WhipBoost, stacks.HighestQuality);
+        }
+
+        private Vector3 getForwardDirection()
+        {
+            if (body.characterDirection)
+            {
+                if (body.characterDirection.moveVector.sqrMagnitude > Mathf.Epsilon)
+                {
+                    return body.characterDirection.moveVector.normalized;
+                }
+
+                return body.characterDirection.forward;
+            }
+
+            return body.transform.forward;
         }
 
         private void setProvidingBuff(bool providingBuff)
@@ -65,23 +114,10 @@ namespace ItemQualities.Items
 
                 if (_whipActivateEffectIndex != EffectIndex.Invalid)
                 {
-                    Vector3 bodyForward = body.transform.forward;
-                    if (body.characterDirection)
-                    {
-                        if (body.characterDirection.moveVector.sqrMagnitude > Mathf.Epsilon)
-                        {
-                            bodyForward = body.characterDirection.moveVector.normalized;
-                        }
-                        else
-                        {
-                            bodyForward = body.characterDirection.forward;
-                        }
-                    }
-
                     EffectData effectData = new EffectData
                     {
                         origin = body.corePosition,
-                        rotation = Util.QuaternionSafeLookRotation(bodyForward)
+                        rotation = Util.QuaternionSafeLookRotation(getForwardDirection())
                     };
 
                     if (buffQualityTierDef)
