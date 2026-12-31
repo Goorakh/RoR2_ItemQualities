@@ -93,7 +93,7 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
 
 * Now grants the invisibility at 3 or more buff stacks, instead of only when at max stacks.
 
-*Elusive Antlers prior to this update did two things we never want any item to do: discouraged stacking and was frustrating. Now, instead of needing max stacks to apply the buff, you only need to chain 3 antler wisps together which should help encourage players to stack the item as normal and also alleviate some of the frustrated feelings that accompany losing a large stack and having to work it back up over several minutes.*
+  *Elusive Antlers prior to this update did two things we never want any item to do: discouraged stacking and was frustrating. Now, instead of needing max stacks to apply the buff, you only need to chain 3 antler wisps together which should help encourage players to stack the item as normal and also alleviate some of the frustrated feelings that accompany losing a large stack and having to work it back up over several minutes.*
 </details>
 
 <details>
@@ -113,7 +113,7 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
 
 * Squid Turret upgrade is now guaranteed whenever it gets a kill, instead of only having a chance to upgrade.
 
-*When using Squid Polyp it felt disappointing to see your squid get a kill and fail to earn an upgrade. After a little thought we realized this wasn't a necessary component to the item's experience and removed it.*
+  *When using Squid Polyp it felt disappointing to see your squid get a kill and fail to earn an upgrade. After a little thought we realized this wasn't a necessary component to the item's experience and removed it.*
 </details>
 
 <details>
