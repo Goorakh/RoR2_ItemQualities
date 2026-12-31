@@ -2,6 +2,8 @@
 
 Hey, Race here. Just want to add a little design commentary to the balance decisions in this patch considering there's a lot of them! Quite a lot of changes were introduced this patch to level out many of the items that were either far too strong or simply too weak to be loved, particularly in our uncommon variants. As always we keep the spoilers on for those looking for a surprise, but most items below will have a breakdown of the thought process for those curious!
 
+### General changes:
+
 * Quality Boss Printers will no longer appear before stage 4.
 
     *We felt that players were attributing a sense of credit loss on early stages to quality boss printers so we decided to ascend them to the rank of mili-tech (red) printers, coming into play later and giving time to the player to more reasonably find one of these coveted items.*
