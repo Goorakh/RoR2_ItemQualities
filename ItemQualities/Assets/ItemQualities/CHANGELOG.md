@@ -480,7 +480,7 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
 
 * Reduced healing required per +1% move speed buff: 5% -> 3.5%
 
-*Super Massive Leech is another item that relies heavily on healing thresholds and as such is a very difficult item to get right across multiple modes. A buff to it's healing/speed conversion should help the item feel impactful even at lower tiers.*
+  *Super Massive Leech is another item that relies heavily on healing thresholds and as such is a very difficult item to get right across multiple modes. A buff to it's healing/speed conversion should help the item feel impactful even at lower tiers.*
 </details>
 
 <details>
