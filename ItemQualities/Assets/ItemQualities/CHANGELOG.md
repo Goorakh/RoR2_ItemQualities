@@ -8,8 +8,7 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
 
     *We felt that players were attributing a sense of credit loss on early stages to quality boss printers so we decided to ascend them to the rank of mili-tech (red) printers, coming into play later and giving time to the player to more reasonably find one of these coveted items.*
     
-
-### Reworks (Click to reveal):
+### Reworks & Major changes (Click to reveal):
 
 <details>
 <summary>Red Whip</summary>
@@ -19,7 +18,22 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
 
 </details>
 
-### Balance changes & bugfixes:
+<details>
+<summary>Razorwire</summary>
+
+* Added: **Blocking damage releases a weaker burst of razors, scaling with the amount of damage blocked.**
+
+</details>
+
+<details>
+<summary>Pocket I.C.B.M.</summary>
+
+* Removed: *Fire a mini-missile on skill use.*
+* Added: **Fire a mini-missile on skill cooldown.**
+ 
+</details>
+
+### Balance changes:
 
 <details>
 <summary>Focus Crystal</summary>
@@ -45,7 +59,6 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
 <details>
 <summary>Hiker's Boots</summary>
 
-* Fixed proc effect sometimes appearing with a missing pink texture.
 * Ground pull speed:
     * Uncommon: 30m/s -> 35m/s
     * Rare: 35m/s -> 40m/s
@@ -57,7 +70,6 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
 <details>
 <summary>Armor Piercing Rounds</summary>
 
-* Fixed being able to target invisible enemies.
 * Maximum marks:
     * Uncommon: 15 -> 15 (+5 per stack)
     * Rare: 30 -> 25 (+10 per stack)
@@ -82,12 +94,6 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
 * Now grants the invisibility at 3 or more buff stacks, instead of only when at max stacks.
 
 *Elusive Antlers prior to this update did two things we never want any item to do: discouraged stacking and was frustrating. Now, instead of needing max stacks to apply the buff, you only need to chain 3 antler wisps together which should help encourage players to stack the item as normal and also alleviate some of the frustrated feelings that accompany losing a large stack and having to work it back up over several minutes.*
-</details>
-
-<details>
-<summary>Bustling Fungus</summary>
-
-* Fixed hitscan attacks sometimes being blocked by the shield.
 </details>
 
 <details>
@@ -221,16 +227,7 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
 </details>
 
 <details>
-<summary>Razorwire</summary>
-
-* Added a lower-damage burst of razors when blocking damage.
-
-</details>
-
-<details>
 <summary>Tentabauble</summary>
-
-* Slightly reduced the opacity of the root area.
 
 * Root radius:
     * Uncommon: 4m (+4m per stack) -> 7m (+7m per stack)
@@ -318,7 +315,7 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
 
 * Increased beam distance: 30m -> 35m
 
-*Woosh.*
+  *Woosh.*
 </details>
 
 <details>
@@ -352,20 +349,6 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
     * Legendary: 1000% (+1000% per stack) -> 1200% (+1200% per stack)
   
   *Orphaned Core unfortunately isn't as consistently kickable as we would like so we granted our little masochistic orb a buff on damage for when you do manage to punt him into the crowd. This hopefully helps the item feel like it has more payoff.*
-</details>
-
-<details>
-<summary>Pocket I.C.B.M.</summary>
-
-* Mini-missiles now spawn on skill cooldown instead of on skill use.
- 
-</details>
-
-<details>
-<summary>Substandard Duplicator</summary>
-
-* Fixed items given to allies not being saved with ProperSave.
- 
 </details>
 
 <details>
@@ -495,6 +478,39 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
     * Legendary 15s -> 15s
   
   *You look fabulous and you should be allowed to say it more often.*
+</details>
+
+### Fixes & minor changes:
+
+<details>
+<summary>Hiker's Boots</summary>
+
+* Fixed proc effect sometimes appearing with a missing pink texture.
+</details>
+
+<details>
+<summary>Armor Piercing Rounds</summary>
+
+* Fixed being able to target invisible enemies.
+</details>
+
+<details>
+<summary>Bustling Fungus</summary>
+
+* Fixed hitscan attacks sometimes being blocked by the shield.
+</details>
+
+<details>
+<summary>Tentabauble</summary>
+
+* Slightly reduced the opacity of the root area.
+</details>
+
+<details>
+<summary>Substandard Duplicator</summary>
+
+* Fixed items given to allies not being saved with ProperSave.
+ 
 </details>
 
 ## 0.8.8 Changes
