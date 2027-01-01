@@ -471,6 +471,12 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
 ### Fixes & minor changes:
 
 <details>
+<summary>Chronic Expansion</summary>
+
+* Fixed infinite beeping sound when only quality chronic expansions are in your inventory.
+</details>
+
+<details>
 <summary>Hiker's Boots</summary>
 
 * Fixed proc effect sometimes appearing with a missing pink texture.

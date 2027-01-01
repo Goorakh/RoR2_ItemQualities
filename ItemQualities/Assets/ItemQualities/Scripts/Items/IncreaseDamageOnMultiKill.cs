@@ -74,6 +74,33 @@ namespace ItemQualities.Items
 
         private static void CharacterBody_UpdateMultiKill(ILContext il)
         {
+            CharacterBody_UpdateMultiKill_FixQualityItemCount(il);
+            CharacterBody_UpdateMultiKill_BuffResetPatch(il);
+        }
+
+        private static void CharacterBody_UpdateMultiKill_FixQualityItemCount(ILContext il)
+        {
+            ILCursor c = new ILCursor(il);
+
+            if (!c.TryGotoNext(MoveType.After,
+                               x => x.MatchCallOrCallvirt<Inventory>(nameof(Inventory.GetItemCountTotal))))
+            {
+                Log.PatchError(il, "Failed to find patch location");
+                return;
+            }
+
+            c.Emit(OpCodes.Ldarg_0);
+            c.EmitDelegate<Func<CharacterBody, int>>(getQualityTotalItemStacks);
+            c.Emit(OpCodes.Add);
+
+            static int getQualityTotalItemStacks(CharacterBody body)
+            {
+                return body.inventory.GetItemCountsTotal(ItemQualitiesContent.ItemQualityGroups.IncreaseDamageOnMultiKill).TotalQualityCount;
+            }
+        }
+
+        private static void CharacterBody_UpdateMultiKill_BuffResetPatch(ILContext il)
+        {
             ILCursor c = new ILCursor(il);
 
             if (!c.TryFindNext(out ILCursor[] foundCursors,
