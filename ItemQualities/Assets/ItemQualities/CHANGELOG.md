@@ -263,18 +263,6 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
 </details>
 
 <details>
-<summary>Brainstalks</summary>
-
-* Damage increase for every elite killed during the frenzy:
-    * Uncommon: +10% (+10 per stack) -> +15% (+15 per stack)
-    * Rare: +20% (+20 per stack) -> +25% (+25 per stack)
-    * Epic: +40% (+40 per stack) -> +45% (+45 per stack)
-    * Legendary: +60% (+60 per stack) -> +65% (+65 per stack)
-  
-  *With the newest system addition this patch we felt it fair that Brainstalks receives a buff to damage upon well earned kills.*
-</details>
-
-<details>
 <summary>Rejuvenation Rack</summary>
 
 * Invulnerability duration per 10% max health healed:
