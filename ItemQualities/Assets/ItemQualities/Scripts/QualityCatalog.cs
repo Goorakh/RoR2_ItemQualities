@@ -679,6 +679,12 @@ namespace ItemQualities
             return GetPickupIndexOfQuality(scrapPickupIndex, GetQualityTier(scrappingPickupIndex));
         }
 
+        public static PickupIndex TryUpgradeQualityTier(PickupIndex pickupIndex, QualityTier qualityTier)
+        {
+            QualityTier currentQualityTier = GetQualityTier(pickupIndex);
+            return qualityTier > currentQualityTier ? GetPickupIndexOfQuality(pickupIndex, qualityTier) : pickupIndex;
+        }
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ReadOnlyArray<ItemIndex> GetAllItemsOfQuality(QualityTier qualityTier)
         {

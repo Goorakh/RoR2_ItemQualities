@@ -507,6 +507,8 @@ Hey, Race here. Just want to add a little design commentary to the balance decis
  
 </details>
 
+* Fixed Artifact of Devotion lemurians not dropping quality scrap on death.
+
 ## 0.8.8 Changes
 
 * Milky Chrysalis:
